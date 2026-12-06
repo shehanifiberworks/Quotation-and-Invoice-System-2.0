@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon-32x32.png?v=23" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon-16x16.png?v=23" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=23" sizes="180x180">
-<link rel="manifest" href="site.webmanifest?v=34">
+<link rel="manifest" href="site.webmanifest?v=23">
 <style>
 :root{--blue:#004085;--border:#d9e1e8;--muted:#64748b}
 *{box-sizing:border-box}
@@ -34,11 +34,10 @@ td{padding:9px;border-bottom:1px solid #ddd;vertical-align:middle}tbody tr:hover
 .cloud-status{font-size:12px;color:#526b83;background:#f0f6fc;border:1px solid #dbe6f4;padding:9px 12px;border-radius:9px;margin:8px 0 12px}
 @media(max-width:760px){.cloud-status{font-size:11px}}
 </style>
-<link rel="stylesheet" href="sfw-documents.css?v=34">
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><div class="sfw-docs-heading"><span class="sfw-docs-brand">SFW</span><div><small>INTERNAL RECORDS</small><h2>Quotation &amp; Invoice Register</h2></div></div><button class="btn" onclick="closeSheets()">← Back to editor</button></div><p class="sfw-docs-description">Search, review and update your saved business documents. Payment information is independent of delivery status.</p>
+  <div class="head"><h2>Quotation &amp; Invoice Sheets</h2><button class="btn" onclick="closeSheets()">Close</button></div>
   <div class="tools"><input id="search" placeholder="Search date, subject, RD No, quotation/invoice No..." oninput="render()" aria-label="Search documents"><button class="btn" onclick="loadDocs()">↻ Refresh</button></div>
   <div class="tabs"><button id="tab-all" class="tab active" onclick="setTab('ALL')">All</button><button id="tab-quotation" class="tab" onclick="setTab('QUOTATION')">Quotation</button><button id="tab-invoice" class="tab" onclick="setTab('INVOICE')">Invoice</button></div>
   <p id="cloud-info" class="cloud-status" role="status">☁ Cloud: not configured. Saved files are stored in this browser until you connect Google Sheets in the main editor Settings.</p>

@@ -1,0 +1,63 @@
+/* SFW Step 36: strictly screen-only workspace, keeping Step 24 letterhead and print rules unchanged. */
+@media screen {
+  #sfw-workspace, #sfw-workspace * {box-sizing:border-box}
+  #sfw-workspace {position:fixed;right:10px;top:10px;bottom:10px;width:225px;z-index:1600;display:flex;flex-direction:column;overflow-y:auto;border:1px solid #304c68;border-radius:10px;background:#112c49;color:#e9f2fc;font-family:'Segoe UI',Tahoma,Arial,sans-serif;box-shadow:0 6px 22px rgba(0,28,58,.17);font-size:12px}
+  #sfw-workspace .sfw-ws-heading {padding:17px 14px 12px;border-bottom:1px solid #315272;position:relative;background:#102940}
+  #sfw-workspace .sfw-ws-heading strong{display:block;font-size:17px;letter-spacing:.04em;font-weight:800}
+  #sfw-workspace .sfw-ws-heading small{display:block;margin-top:3px;font-size:10px;color:#acc1d6}
+  #sfw-workspace .sfw-ws-label{font-size:10px;font-weight:800;letter-spacing:.13em;color:#9bb5ca;padding:17px 13px 7px}
+  #sfw-workspace .sfw-ws-link{border:0;width:calc(100% - 16px);margin:2px 8px;padding:10px 9px;display:flex;align-items:center;gap:9px;text-align:left;min-height:35px;color:#e2edf8;background:transparent;border-radius:7px;font-size:11.5px;font-weight:600;cursor:pointer}
+  #sfw-workspace .sfw-ws-link:hover,#sfw-workspace .sfw-ws-link:focus-visible{background:#24486d;outline:0}
+  #sfw-workspace .sfw-ws-link span{width:18px;flex:none;text-align:center;font-size:15px;color:#8fd1df}
+  #sfw-workspace .sfw-ws-links{margin-bottom:6px}
+  #sfw-workspace .sfw-ws-rule{height:1px;background:#315272;margin:9px 13px 2px}
+  #sfw-workspace .sfw-ws-cloud{margin:11px 10px 4px;padding:9px 10px;background:#173b5e;border:1px solid #3f607f;border-radius:7px;color:#c4d7eb;font-size:11px;line-height:1.4}
+  #sfw-workspace .sfw-ws-cloud::before{content:'●';color:#c9af7e;margin-right:7px}
+  #sfw-workspace .sfw-ws-actions{padding:7px 10px 11px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #sfw-workspace .sfw-ws-action{border:1px solid #45617b;border-radius:6px;background:#234868;color:#fff;min-height:36px;padding:7px 5px;font-size:11px;font-weight:700;cursor:pointer}
+  #sfw-workspace .sfw-ws-action:hover{filter:brightness(1.13)}
+  #sfw-workspace .sfw-ws-action.sfw-save{background:#167453;border-color:#167453}
+  #sfw-workspace .sfw-ws-action.sfw-clear{grid-column:1 / -1;background:#56333f;border-color:#87515f}
+  #sfw-workspace .sfw-ws-footer{margin-top:auto;padding:13px;color:#9ab3ca;font-size:10px;border-top:1px solid #315272}
+  #sfw-workspace-toggle{display:none;position:fixed;right:10px;bottom:14px;z-index:1610;background:#0b477f;border:1px solid #b6d6ed;color:#fff;padding:11px 15px;border-radius:30px;font-size:12px;font-weight:800;box-shadow:0 6px 18px #0003}
+  #sfw-workspace-backdrop{display:none;position:fixed;inset:0;background:#00182f91;z-index:1599}
+  #sfw-workspace .sfw-ws-close{display:none;position:absolute;right:7px;top:8px;background:#234766;border:0;color:#fff;border-radius:5px;font-size:20px;padding:2px 9px;cursor:pointer}
+  /* Original paper is A4 exactly; scale only its on-screen preview to fit beside the navigation. */
+  @media (min-width:1201px){
+   body:not(.sheet-view) {display:block;margin:10px 247px 10px 10px!important;max-width:calc(100vw - 257px);padding:0!important;justify-content:initial!important;overflow-x:hidden}
+   body:not(.sheet-view) .main-wrapper {width:100%!important;max-width:calc(100vw - 257px)!important;min-width:0;gap:12px!important;display:flex;align-items:flex-start}
+   body:not(.sheet-view) .form-container{flex:0 0 clamp(345px,37%,480px);width:clamp(345px,37%,480px)!important;max-width:480px;box-sizing:border-box}
+   body:not(.sheet-view) .preview-viewport{flex:1 1 0;width:auto;min-width:0;height:var(--sfw-ws-preview-h,940px)}
+   body:not(.sheet-view) .preview-viewport>.preview-container{transform:scale(var(--sfw-ws-preview-scale,.75));transform-origin:top left;max-width:none}
+  }
+  @media (min-width:901px) and (max-width:1200px){
+   body:not(.sheet-view){display:block;margin:10px 230px 10px 8px!important;max-width:calc(100vw - 238px);overflow-x:hidden}
+   body:not(.sheet-view) .main-wrapper{max-width:100%!important;width:100%!important;gap:9px!important}
+   body:not(.sheet-view) .form-container{flex:0 0 46%;width:46%!important;min-width:320px;box-sizing:border-box}
+   body:not(.sheet-view) .preview-viewport{flex:1 1 auto;min-width:0;width:auto;height:var(--sfw-ws-preview-h,650px)}
+   body:not(.sheet-view) .preview-viewport>.preview-container{transform:scale(var(--sfw-ws-preview-scale,.58));transform-origin:top left}
+   #sfw-workspace{width:210px}
+  }
+  @media (max-width:900px){
+    #sfw-workspace{right:0;top:0;bottom:0;width:min(290px,87vw);border-radius:0;transform:translateX(105%);transition:transform .2s ease;z-index:4200}
+    #sfw-workspace.sfw-open{transform:translateX(0)}
+    #sfw-workspace-toggle{display:block}
+    #sfw-workspace-backdrop.sfw-visible{display:block;z-index:4190}
+    #sfw-workspace .sfw-ws-close{display:block}
+    body:not(.sheet-view) .main-wrapper{max-width:100%!important}
+  }
+  body.sheet-view #sfw-workspace,body.sheet-view #sfw-workspace-toggle,body.sheet-view #sfw-workspace-backdrop{display:none!important}
+  #sfw-workspace .sfw-ws-link:focus-visible,#sfw-workspace .sfw-ws-action:focus-visible{outline:2px solid #a0e5fa;outline-offset:2px}
+  /* Dark theme applies to editor chrome only, never to printable quotation/invoice or delivery documents. */
+  body.sfw-workspace-dark:not(.sheet-view){background:#171e29!important;color:#d9e4f0}
+  body.sfw-workspace-dark .form-container{background:#202c3d;border-color:#3e536a}
+  body.sfw-workspace-dark .form-container .form-content{background:#202c3d;color:#dae5ee}
+  body.sfw-workspace-dark .form-container .header-bar{background:#153755;color:#fff}
+  body.sfw-workspace-dark .doc-type-toggle{background:#293747;border-color:#465c72}
+  body.sfw-workspace-dark .items-pricing-box{background:#354354;border-color:#596b7e}
+  body.sfw-workspace-dark .items-pricing-box>strong,body.sfw-workspace-dark .row label,body.sfw-workspace-dark .terms-box{color:#e1e9f3}
+  body.sfw-workspace-dark .items-pricing-box .item-entry{background:#e8edf1;color:#1a3048}
+  body.sfw-workspace-dark .draft-manager-box,body.sfw-workspace-dark .upload-section{background:#29384a;color:#e1edf8;border-color:#4e6175}
+  body.sfw-workspace-dark .draft-manager-box>p:first-child{color:#e8f1ff}
+}
+@media print {#sfw-workspace,#sfw-workspace-toggle,#sfw-workspace-backdrop{display:none!important}}
