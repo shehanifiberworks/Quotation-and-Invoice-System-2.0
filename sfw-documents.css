@@ -1,0 +1,30 @@
+/* Matching SFW internal document register. Original register behavior unchanged. */
+:root{--navy:#173f68;--teal:#187e8e;--line:#dce5ed;--surface:#fff;--muted:#667c8d}
+body{background:#edf2f7!important;margin:0!important;padding:24px!important;font-family:Inter,'Segoe UI',Arial,sans-serif!important;color:#24394e!important}
+.wrap{max-width:1380px!important;background:#fff!important;border:1px solid #dce5ed!important;border-radius:14px!important;padding:25px!important;box-shadow:0 14px 44px rgba(26,48,74,.06)!important}
+.head{border-bottom:1px solid #e3eaf1!important;margin-bottom:15px!important;padding-bottom:20px!important;gap:16px!important}
+.sfw-docs-heading{display:flex;gap:13px;align-items:center}
+.sfw-docs-brand{display:grid;place-items:center;min-width:49px;height:49px;background:#163f68;border-radius:11px;color:#fff;font-size:15px;font-weight:900;letter-spacing:.02em}
+.sfw-docs-heading small{color:#24848c;font-size:10px;font-weight:850;letter-spacing:.13em}
+.sfw-docs-heading h2{color:#193b5f!important;font-size:23px!important;margin:4px 0 0!important;line-height:1.18!important;letter-spacing:-.018em}
+.sfw-docs-description{color:#748699;font-size:12px;line-height:1.6;margin:0 0 14px}
+.btn{background:#173f68!important;border-radius:7px!important;font-size:12px!important;min-height:35px;box-shadow:none!important}
+.btn:hover{background:#105577!important}
+.btn-edit{background:#236580!important}.btn-delete{background:#a53d49!important}.btn-preview{background:#21805e!important}
+.tools{background:#f7f9fc;border:1px solid #e5ecf1;border-radius:9px;padding:11px;gap:9px!important;align-items:center!important}
+.tools input{height:36px;border:1px solid #ccd9e4!important;border-radius:6px!important;background:#fff!important;padding:7px 11px!important;font-size:12px}
+.tabs{border-bottom:1px solid #e2ebf2!important;margin-top:19px!important;gap:5px!important}
+.tab{border:0!important;background:transparent!important;border-radius:6px 6px 0 0!important;font-size:12px;color:#687a8e!important;padding:10px 17px!important}
+.tab.active{background:#e9f2f9!important;color:#174c73!important;border-bottom:2px solid #1f7d9b!important}
+.cloud-status{background:#f4f8fb!important;border:1px solid #dce8ef!important;color:#557385!important;border-radius:8px!important;font-size:11.5px}
+.table-wrap{border:1px solid #dce5ed!important;border-radius:9px!important;overflow-x:auto!important;box-shadow:0 5px 18px rgba(36,60,84,.03)}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:#eaf1f7!important;color:#334b65!important;border:0!important;border-bottom:1px solid #d7e2e9!important}
+th button{color:#334b65!important;padding:11px 9px!important;font-size:10.5px!important;letter-spacing:.03em;font-weight:850!important}
+td{border-bottom:1px solid #e9eff5!important;padding:11px 9px!important;color:#314b61!important;font-size:11.5px!important}
+tbody tr:nth-child(even){background:#f9fbfd!important}tbody tr:hover{background:#edf6fa!important}
+.row-number{color:#185e87!important}.type-badge{padding:5px 8px!important;border-radius:6px!important;font-size:10px!important}.status-complete{color:#12805f!important}.status-pending{color:#b06c19!important}
+.btn-small{min-height:29px!important;padding:6px 9px!important;font-size:10px!important}
+.paid-date{border-radius:6px!important;border-color:#c5d2df!important}
+.notice{font-size:11.5px!important}
+@media(max-width:760px){body{padding:9px!important}.wrap{padding:14px!important;border-radius:10px!important}.head{gap:9px!important}.sfw-docs-heading h2{font-size:18px!important}.sfw-docs-brand{min-width:39px;height:39px;font-size:12px}.tools{flex-wrap:wrap!important}.tools input{flex:1 1 100%!important}.table-wrap{border-radius:7px!important}.tab{padding:9px 10px!important}}
