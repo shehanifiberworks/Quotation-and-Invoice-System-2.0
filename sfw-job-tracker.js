@@ -31,6 +31,14 @@
     return round2(total);
   };
   const rawQty=d=>round2((Array.isArray(d.items)?d.items:[]).reduce((s,i)=>s+num(i.qty),0));
+  const completedDOQty=d=>round2((Array.isArray(d.items)?d.items:[]).reduce((sum,item)=>{
+    const hasDate=cleanDate(niceDate(item.delDate||item.deliveryDate));
+    const hasDO=String(item.doNo||item.dono||'').trim();
+    const hasDescription=String(item.desc||'').trim();
+    const qty=num(item.qty);
+    // The document stores delivery completion per item: valid date + D.O. number + item details.
+    return sum+(hasDate&&hasDO&&hasDescription&&qty>0?qty:0);
+  },0));
   const validRecord=d=>!!d && typeof d==='object' && String(d.docType||'QUOTATION').toUpperCase()!=='INVOICE';
   function records(){
     const drafts=safeRead(DRAFT_KEY),overrides=safeRead(TRACK_KEY),payments=safeRead(PAYMENT_KEY);
@@ -44,7 +52,7 @@
         po:own(o,'po')?String(o.po):String(d.pono||d.poNo||d.prNo||''),
         rd:own(o,'rd')?String(o.rd):String(d.rdno||''),
         orderQty:own(o,'orderQty')?num(o.orderQty):rawQty(d),
-        deliveryQty:own(o,'deliveryQty')?num(o.deliveryQty):0,
+        deliveryQty:completedDOQty(d),
         completeDate:date,
         price:own(o,'price')?round2(num(o.price)):rawPrice(d),
         complete:own(o,'complete')?!!o.complete:!!baseDate,
@@ -53,16 +61,17 @@
     }).sort((a,b)=>String(b.jobDate||b.savedAt||'').localeCompare(String(a.jobDate||a.savedAt||'')) || String(b.quote).localeCompare(String(a.quote),undefined,{numeric:true}));
   }
   function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
-  function editable(row,grid,label,field,type='text'){
-    const holder=make('label');holder.textContent=label;
-    const input=make('input');input.type=type;input.dataset.key=row.key;input.dataset.field=field;
-    input.setAttribute('aria-label',`${label} – Quotation ${row.quote}`);
-    if(type==='number'){input.min='0';input.step='any';input.inputMode='decimal';}
-    input.value=String(row[field]??'');
-    if(field==='price')input.value=num(row.price).toFixed(2);
-    if(field==='po')input.title='PR / PO reference. Editing here only changes tracker; use Open to edit original quotation.';
-    if(field==='rd')input.title='RD reference. Editing here only changes tracker; use Open to edit original quotation.';
-    holder.append(input);grid.append(holder);
+  function fmtDate(v){
+    const date=cleanDate(niceDate(v));
+    return date ? `${date.slice(8,10)}/${date.slice(5,7)}/${date.slice(2,4)}` : '—';
+  }
+  function detail(grid,label,value,title=''){
+    const node=make('div','sfw-jt-detail');
+    const caption=make('span','sfw-jt-detail-label',label);
+    const val=make('strong','sfw-jt-detail-value',value===undefined||value===null||value===''?'—':String(value));
+    val.title=title || val.textContent;
+    node.append(caption,val);
+    grid.append(node);
   }
   function drawCard(row){
     const card=make('article','sfw-jt-card '+(row.complete?'is-complete':'is-pending'));
@@ -73,14 +82,13 @@
     open.addEventListener('click',()=>{if(typeof window.openDraftFromDashboard==='function') {window.openDraftFromDashboard(row.key);closeMobile();}else window.alert('Open saved quotation from Dashboard.');});
     head.append(quote,customer,open);card.append(head);
     const fields=make('div','sfw-jt-fields');
-    editable(row,fields,'Job date','jobDate','date');
-    editable(row,fields,'PO / PR No','po');
-    editable(row,fields,'RD No','rd');
-    editable(row,fields,'Price (Rs)','price','number');
-    editable(row,fields,'Order qty','orderQty','number');
-    editable(row,fields,'Delivery qty','deliveryQty','number');
-    editable(row,fields,'Complete date','completeDate','date');
-    const spacers=make('div');fields.append(spacers);
+    detail(fields,'Job Date',fmtDate(row.jobDate),row.jobDate);
+    detail(fields,'PO / PR',row.po);
+    detail(fields,'RD No',row.rd);
+    detail(fields,'Order Qty',row.orderQty);
+    detail(fields,'Delivery Qty',row.deliveryQty,'Sum of valid completed Delivery Order line quantities');
+    detail(fields,'Complete Date',fmtDate(row.completeDate),row.completeDate);
+    detail(fields,'Price (Rs)',money.format(row.price));
     card.append(fields);
     const flags=make('div','sfw-jt-flags');
     for(const [field,label] of [['complete','Job complete'],['paid','Paid']]){
@@ -94,12 +102,12 @@
     return card;
   }
   function write(key,field,value){
-    if(!safeRead(DRAFT_KEY)[key])return;
+    if(!safeRead(DRAFT_KEY)[key] || !['paid','complete'].includes(field))return;
     const data=safeRead(TRACK_KEY);
     const before=data[key]||{};
     const after={...before,[field]:value,updatedAt:new Date().toISOString()};
     if(field==='complete' && value && !after.completeDate) after.completeDate=new Date().toISOString().slice(0,10);
-    if(field==='completeDate') after.complete=!!value;
+    if(field==='complete' && !value && !safeRead(DRAFT_KEY)[key]?.cdate) after.completeDate='';
     data[key]=after;
     try{
       localStorage.setItem(TRACK_KEY,JSON.stringify(data));
@@ -133,6 +141,9 @@
     const totalCents=all.reduce((s,x)=>s+Math.round(x.price*100),0);
     const paidCents=all.reduce((s,x)=>s+(x.paid?Math.round(x.price*100):0),0);
     $('sfw-jt-total').textContent=amount(totalCents/100);
+    $('sfw-jt-total-jobs').textContent=String(all.length);
+    $('sfw-jt-complete-jobs').textContent=String(all.filter(r=>r.complete).length);
+    $('sfw-jt-pending-jobs').textContent=String(all.filter(r=>!r.complete).length);
     $('sfw-jt-paid').textContent=amount(paidCents/100);
     $('sfw-jt-pending').textContent=amount(Math.max(0,totalCents-paidCents)/100);
     $('sfw-jt-count').textContent=`Showing ${visible.length} / ${all.length} saved quotation${all.length===1?'':'s'}`;
@@ -144,7 +155,6 @@
     panel.classList.toggle('sfw-jt-closed',closed);
     document.body.classList.toggle('sfw-jt-expanded',open && !mobile());
     const fold=$('sfw-jt-fold');fold.textContent=closed?'◀':'▶';fold.setAttribute('aria-expanded',String(open));fold.title=closed?'Expand quotation tracker':'Collapse quotation tracker';
-    try{localStorage.setItem(UI_KEY,closed?'1':'0')}catch(_){}
     requestAnimationFrame(()=>window.SFWWorkspace37?.resize?.());
     setTimeout(()=>window.SFWWorkspace37?.resize?.(),240);
   }
@@ -164,16 +174,9 @@
   });
   $('sfw-jt-refresh').addEventListener('click',()=>refresh(true));
   list.addEventListener('change',e=>{
-    const input=e.target.closest('input[data-field][data-key]');if(!input)return;
-    const field=input.dataset.field;
-    let value=input.type==='checkbox'?input.checked:input.value.trim();
-    if(input.type==='number'){
-      const n=Number(value);if(value!=='' && (!Number.isFinite(n)||n<0)){window.alert('Enter a valid non-negative number.');refresh(true);return}
-      value=round2(num(value));
-    }
-    if(input.type==='date' && value && !cleanDate(value)){refresh(true);return}
-    if(['po','rd'].includes(field))value=String(value).slice(0,70);
-    write(input.dataset.key,field,value);
+    const input=e.target.closest('input[type="checkbox"][data-field][data-key]');
+    if(!input || !['complete','paid'].includes(input.dataset.field))return;
+    write(input.dataset.key,input.dataset.field,!!input.checked);
   });
   function csv(){
     const rows=records();
@@ -190,6 +193,6 @@
   window.addEventListener('focus',()=>refresh(true));
   window.addEventListener('resize',()=>{if(mobile())closeMobile();syncLayout()});
   setInterval(()=>{if(!closed||panel.classList.contains('sfw-jt-mobile-visible')){const now=localStorage.getItem(DRAFT_KEY);if(now!==previousDraftJSON)refresh(true)}},1800);
-  try{const saved=localStorage.getItem(UI_KEY);closed=saved===null ? window.innerWidth<1550 : saved!=='0'}catch(_){closed=true}
+  closed=true; // Always start collapsed when the page loads, regardless of old UI storage.
   syncLayout();refresh();
 })();
