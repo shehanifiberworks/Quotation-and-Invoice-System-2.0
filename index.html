@@ -1157,7 +1157,7 @@
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-job-tracker.css?v=51"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=51">
+    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-job-tracker.css?v=52"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=51">
 </head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">◀</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
@@ -1223,8 +1223,16 @@
       <div><small>Pending Jobs</small><strong id="sfw-jt-pending-jobs">0</strong></div>
       <div><small>Complete Jobs</small><strong id="sfw-jt-complete-jobs">0</strong></div>
     </div>
-    <p class="sfw-jt-note">Amounts count saved quotations. Paid tick = fully paid. Delivery Qty counts lines with valid Delivery Date + D.O. No; only status ticks can be changed here.</p>
+    <p class="sfw-jt-note">Delivered Formers require Delivery Sheet OK confirmation and Save. D.O. numbers are reserved per quotation; unused numbers stay held.</p>
+    <div class="sfw-jt-former-buttons" aria-label="Former delivery lists">
+      <button type="button" id="sfw-jt-delivered-btn">✓ Delivered Formers <span id="sfw-jt-delivered-count">0</span></button>
+      <button type="button" id="sfw-jt-pending-btn">◷ Pending Formers <span id="sfw-jt-former-pending-count">0</span></button>
+    </div>
   </footer>
+  <section id="sfw-jt-former-panel" class="sfw-jt-former-panel" hidden aria-label="Former delivery status list">
+    <header><strong id="sfw-jt-former-title">Former Delivery List</strong><button type="button" id="sfw-jt-former-close" aria-label="Close former list">×</button></header>
+    <div class="sfw-jt-former-scroll"><table><thead><tr><th>RD No</th><th>Former Name</th><th>Side</th><th>Size</th><th>Delivery Date</th><th>Delivery No</th></tr></thead><tbody id="sfw-jt-former-rows"></tbody></table></div>
+  </section>
 </aside>
 <div id="sfw-jt-overlay" class="no-print" aria-hidden="true"></div>
 <button type="button" id="sfw-jt-mobile-open" class="no-print" aria-controls="sfw-job-tracker" aria-expanded="false">▤ Quotation Job Tracker</button>
@@ -1338,7 +1346,7 @@
             <p id="custom-alert-message" style="color:#555; font-size: 14px; margin:0; line-height: 1.5;"></p>
         </div>
     </div>
-    <!-- DELIVERY ORDER MODAL -->    <div id="do-modal">        <div class="do-modal-content" id="do-pdf-area">            <div class="do-actions no-print">                <button onclick="downloadDoJPG()" style="background:#28a745; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;">📥 Save JPG</button>                <button onclick="printDeliveryOrder()" style="background:#8b0000; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;">🖨️ Print</button>                <button onclick="closeDeliveryOrderModal()" style="background:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;">X Close</button>            </div>                        <div class="do-image-container">                <img src="image/Delivery Sheet.jpg" alt="Delivery Order Template">                                <div class="do-overlay do-company" id="do-out-company"></div>
+    <!-- DELIVERY ORDER MODAL -->    <div id="do-modal">        <div class="do-modal-content" id="do-pdf-area">            <div class="do-actions no-print">                <button type="button" class="sfw-do-confirm-button" onclick="sfwConfirmDeliverySheetOK()" title="Save this Delivery Sheet as delivered">✓ Delivery Sheet OK — Confirm Delivered</button>                <button onclick="downloadDoJPG()" style="background:#28a745; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;">📥 Save JPG</button>                <button onclick="printDeliveryOrder()" style="background:#8b0000; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;">🖨️ Print</button>                <button onclick="closeDeliveryOrderModal()" style="background:#dc3545; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:11px; font-weight:bold;">X Close</button>            </div>                        <div class="do-image-container">                <img src="image/Delivery Sheet.jpg" alt="Delivery Order Template">                                <div class="do-overlay do-company" id="do-out-company"></div>
                 <div class="do-overlay do-address" id="do-out-address"></div>
                 <div class="do-overlay do-subject" id="do-out-subject"></div>                                <div class="do-overlay do-date" id="do-out-date"></div>
                 <div class="do-overlay do-rdno" id="do-out-rdno"></div>
@@ -1569,25 +1577,150 @@
         saveDraftAutoSilent(false, false);
     }
 
-    // Global D.O. Number Management (Starts at 300, ensures absolute uniqueness across all quotations)
-    function getNextDONumber() {
-        let lastDO = parseInt(localStorage.getItem('sfg_last_do_number'));
-        if (isNaN(lastDO)) {
-            const st = getSettings();
-            const configured = parseInt(st.doNumber);
-            lastDO = isNaN(configured) ? 299 : configured - 1;
-        }
-
-        let maxExisting = lastDO;
-        document.querySelectorAll('.i-dono').forEach(input => {
-            let val = parseInt(input.value);
-            if (!isNaN(val) && val > maxExisting) maxExisting = val;
-        });
-
-        let nextDO = maxExisting + 1;
-        localStorage.setItem('sfg_last_do_number', String(nextDO));
-        return nextDO;
+    // Step 52 — D.O. numbers are RESERVED per document, not consumed only
+    // when the delivery date is entered. Released slots stay held forever.
+    const SFW_DO_LEDGER_KEY = 'sfw_do_number_ledger_v52';
+    let sfwDoOwnerId = '';
+    let sfwDoRecomputing = false;
+    function sfwEnsureDoOwner() {
+        if (!sfwDoOwnerId) sfwDoOwnerId = currentDraftKey
+            ? 'saved:' + String(currentDraftKey)
+            : 'new:' + Date.now() + ':' + Math.random().toString(36).slice(2,9);
+        return sfwDoOwnerId;
     }
+    function sfwDOInteger(v) {
+        const raw=String(v ?? '').trim();
+        if(!/^\d{1,9}$/.test(raw))return null;
+        const n=Number(raw);return Number.isSafeInteger(n)&&n>0?n:null;
+    }
+    function sfwReadDOLedger() {
+        const raw=readDraftStore(SFW_DO_LEDGER_KEY);
+        return {highWater:sfwDOInteger(raw.highWater)||0, reservations:raw.reservations && typeof raw.reservations==='object' && !Array.isArray(raw.reservations)?raw.reservations:{}};
+    }
+    function sfwFindDOConflict(num,ledger,owner) {
+        for(const [id,numbers] of Object.entries(ledger.reservations)) {
+            if(id!==owner && Array.isArray(numbers) && numbers.includes(num))return 'reserved by another job';
+        }
+        for(const store of ['sfg_all_drafts', AUTO_DRAFTS_KEY]) {
+            for(const [key,d] of Object.entries(readDraftStore(store))) {
+                if(!d || key===currentDraftKey || d.doReservationId===owner)continue;
+                if((d.items||[]).some(i=>sfwDOInteger(i.doNo)===num) || (Array.isArray(d.doReservedNumbers) && d.doReservedNumbers.some(n=>sfwDOInteger(n)===num))) return 'used or held by another quotation ('+(d.rdno||d.qno||key)+')';
+            }
+        }
+        return '';
+    }
+    function sfwMaximumIssuedDO(ledger) {
+        let max=ledger.highWater;
+        const old=sfwDOInteger(localStorage.getItem('sfg_last_do_number'));
+        if(old)max=Math.max(max,old);
+        for(const nums of Object.values(ledger.reservations)) {
+            if(Array.isArray(nums)) for(const n of nums)if(sfwDOInteger(n))max=Math.max(max,Number(n));
+        }
+        for(const store of ['sfg_all_drafts', AUTO_DRAFTS_KEY]) {
+            for(const d of Object.values(readDraftStore(store))) {
+                if(!d || !Array.isArray(d.items))continue;
+                for(const i of d.items){const n=sfwDOInteger(i.doNo);if(n)max=Math.max(max,n);}
+                if(Array.isArray(d.doReservedNumbers))for(const raw of d.doReservedNumbers){const n=sfwDOInteger(raw);if(n)max=Math.max(max,n);}
+            }
+        }
+        const configured=sfwDOInteger(getSettings()?.doNumber)||300;
+        return Math.max(max,configured-1);
+    }
+    function sfwReserveDOs(numbers) {
+        const owner=sfwEnsureDoOwner(), ledger=sfwReadDOLedger();
+        const old=Array.isArray(ledger.reservations[owner])?ledger.reservations[owner]:[];
+        const combined=[...new Set([...old,...numbers].filter(x=>sfwDOInteger(x)!==null).map(Number))].sort((a,b)=>a-b);
+        ledger.reservations[owner]=combined;
+        ledger.highWater=Math.max(ledger.highWater,sfwMaximumIssuedDO(ledger),...combined);
+        localStorage.setItem(SFW_DO_LEDGER_KEY,JSON.stringify(ledger));
+        localStorage.setItem('sfg_last_do_number',String(ledger.highWater));
+    }
+    // Compatibility helper for unrelated legacy entry points.
+    function getNextDONumber() {
+        const ledger=sfwReadDOLedger();
+        let next=sfwMaximumIssuedDO(ledger)+1;
+        while(sfwFindDOConflict(next,ledger,sfwEnsureDoOwner()))next++;
+        sfwReserveDOs([next]);
+        return next;
+    }
+    function sfwDOSignature(entry) {
+        const q=sel=>entry.querySelector(sel);
+        return JSON.stringify([
+            String(q('.i-desc')?.value||'').trim(),String(q('.i-size')?.value||'').trim(),
+            !!q('.i-left')?.checked,!!q('.i-right')?.checked,String(q('.i-qty')?.value||'').trim(),
+            String(q('.i-del-date')?.value||'').trim(),String(q('.i-dono')?.value||'').trim()
+        ]);
+    }
+    function sfwDOConfirmed(entry){return entry?.dataset.deliveryConfirmed==='true' && entry.dataset.deliverySignature===sfwDOSignature(entry) && isItemDeliveryComplete(entry);}
+    function sfwDoReconcile({firstEdited=false}={}) {
+        if(sfwDoRecomputing || isLoadingDraft || currentDocType==='INVOICE')return false;
+        const rows=[...document.querySelectorAll('.item-entry')];
+        if(!rows.length || !getVal('in-rdno').trim())return false;
+        sfwDoRecomputing=true;
+        try {
+            const owner=sfwEnsureDoOwner();
+            const ledger=sfwReadDOLedger();
+            const firstField=rows[0].querySelector('.i-dono');
+            let first=sfwDOInteger(firstField?.value);
+            if(!first)first=sfwMaximumIssuedDO(ledger)+1;
+            // Confirmed Delivery Sheets are immutable numbering anchors.
+            // Only pending lines may be compacted. A completed job must never
+            // lose its issued D.O. number because another row got the same date.
+            if(firstEdited && rows[0].dataset.deliveryConfirmed==='true'){
+                firstField.value=firstField.dataset.sfwLastGood||firstField.value;
+                showCustomAlert('The first Delivery Sheet is already confirmed. Undo confirmation before changing its number.','Confirmed D.O. Number',5500);
+                return false;
+            }
+            const keyOf=(row,index)=>{
+                const date=row.querySelector('.i-del-date')?.value.trim()||'';
+                return date?'date:'+date:'item:'+index;
+            };
+            const lockedByGroup=new Map(),lockedNumbers=new Set();
+            rows.forEach((row,index)=>{
+                if(!sfwDOConfirmed(row))return;
+                const n=sfwDOInteger(row.querySelector('.i-dono')?.value);
+                if(n){lockedByGroup.set(keyOf(row,index),n);lockedNumbers.add(n);}
+            });
+            const keyMap=new Map();let next=first;
+            const proposed=rows.map((row,index)=>{
+                const key=keyOf(row,index);
+                if(!keyMap.has(key)){
+                    let n=lockedByGroup.get(key);
+                    if(!n){
+                        while(lockedNumbers.has(next))next++;
+                        n=next;
+                    }
+                    keyMap.set(key,n);
+                    next=Math.max(next,n+1);
+                }
+                return keyMap.get(key);
+            });
+            const conflict=proposed.map(n=>sfwFindDOConflict(n,ledger,owner)).find(Boolean);
+            if(conflict){
+                if(firstEdited) firstField.value=firstField.dataset.sfwLastGood||'';
+                showCustomAlert('Delivery numbering blocked: '+conflict+'. Previously reserved numbers cannot be reassigned to another job.','D.O. Number Conflict',6000);
+                return false;
+            }
+            rows.forEach((row,index)=>{
+                const inp=row.querySelector('.i-dono');if(!inp)return;
+                if(inp.value!==String(proposed[index])){
+                    inp.value=String(proposed[index]);
+                    if(row.dataset.deliveryConfirmed==='true')row.dataset.deliveryConfirmed='false';
+                }
+                inp.dataset.sfwLastGood=inp.value;
+            });
+            sfwReserveDOs([...new Set(proposed)]);
+            checkAllItemDOStatus();
+            return true;
+        }catch(err){console.warn('D.O. numbering error',err);return false}
+        finally{sfwDoRecomputing=false;}
+    }
+    // Allocation occurs when an RD is entered, including before any delivery date.
+    document.addEventListener('change',event=>{
+        if(event.target?.id==='in-rdno'){
+            if(sfwDoReconcile()){sync();checkAutoSave();saveAllFormState();}
+        }
+    });
 
     // Step 44 — choose the number after the highest saved document number.
     // Cloud-synced documents are copied into sfg_all_drafts by the existing sync.
@@ -1674,22 +1807,25 @@
                 }
                 entry.dataset.lastRecordedDeliveryDate = enteredDate;
             }
-            const doInput = entry.querySelector('.i-dono');
-            if (doInput && !doInput.value.trim() && inputEl.value.trim() !== "") {
-                doInput.value = getNextDONumber();
-            }
             trackDeliveryCompletion(entry, true);
         }
+        sfwDoReconcile();
         sync();
         checkAutoSave();
         checkItemDOStatus(entry);
     }
 
     function onDONumberInput(inputEl) {
-        trackDeliveryCompletion(inputEl.closest('.item-entry'), true);
-        sync();
-        checkAutoSave();
-        checkAllItemDOStatus();
+        const entry=inputEl.closest('.item-entry');
+        // Only first item's D.O. acts as the manual starting-number override.
+        const first=document.querySelector('.item-entry .i-dono');
+        if(entry && inputEl!==first){
+            inputEl.value=inputEl.dataset.sfwLastGood||inputEl.value;
+            showCustomAlert('Change the first Delivery No to renumber this quotation in order.','D.O. Numbering',3000);
+        }
+        sfwDoReconcile({firstEdited:inputEl===first});
+        trackDeliveryCompletion(entry, true);
+        sync();checkAutoSave();checkAllItemDOStatus();
     }
 
     function showCustomAlert(message, title = "Notice", durationMs = 1800) {        
@@ -2044,7 +2180,8 @@
             const hasDoNo = doNoInput.value.trim() !== "";
             if (hasDelDate && hasDoNo) {
                 doBtn.disabled = false;
-                doBtn.style.background = '#28a745';
+                doBtn.style.background = sfwDOConfirmed(entry)?'#09684d':'#28a745';
+                doBtn.title=sfwDOConfirmed(entry)?'Delivery Sheet confirmed delivered':'Open Delivery Sheet to confirm delivery';
             } else {
                 doBtn.disabled = true;
                 doBtn.style.background = '#6c757d';
@@ -2208,6 +2345,38 @@
             renderDOItems(document.getElementById('do-original-items-container' + suffix), returned, 2);
         }
         document.getElementById('do-modal').style.display = 'flex';
+        sfwUpdateDOConfirmControl();
+    }
+
+    function sfwUpdateDOConfirmControl(){
+        const all=currentDeliveryOrderGroup.length && currentDeliveryOrderGroup.every(sfwDOConfirmed);
+        for(const button of document.querySelectorAll('.sfw-do-confirm-button')){
+            button.textContent=all?'✓ Delivered — Undo Confirmation':'✓ Delivery Sheet OK — Confirm Delivered';
+            button.dataset.confirmed=String(!!all);
+        }
+    }
+    async function sfwConfirmDeliverySheetOK(){
+        if(!currentDeliveryOrderGroup.length)return;
+        const group=currentDeliveryOrderGroup;
+        if(!group.every(isItemDeliveryComplete)){
+            showCustomAlert('A Delivery Date, D.O. Number, Former Name and Qty are required.','Delivery Not Ready',4500);return;
+        }
+        const old=group.map(entry=>({confirmed:entry.dataset.deliveryConfirmed,signature:entry.dataset.deliverySignature}));
+        const undo=group.every(sfwDOConfirmed);
+        group.forEach(entry=>{
+            entry.dataset.deliveryConfirmed=String(!undo);
+            entry.dataset.deliverySignature=undo?'':sfwDOSignature(entry);
+        });
+        const saved=await saveDraftAutoSilent(true,true);
+        if(!saved){
+            group.forEach((entry,index)=>{entry.dataset.deliveryConfirmed=old[index].confirmed||'false';entry.dataset.deliverySignature=old[index].signature||'';});
+            showCustomAlert('Delivery confirmation was not saved. Review quotation and retry.','Not Confirmed',5000);
+            return;
+        }
+        window.SFWJobTracker?.refresh?.(true);
+        sfwUpdateDOConfirmControl();
+        checkAllItemDOStatus();
+        showCustomAlert(undo?'Delivery confirmation reversed and saved.':'Delivery Sheet OK — Formers marked delivered and saved.',undo?'Reverted':'Delivered',3500);
     }
 
     function closeDeliveryOrderModal() {        
@@ -2258,6 +2427,8 @@
             div.dataset.deliveryDateSequence = String(data.deliverySequence);
         }
         if (data && data.delDate) div.dataset.lastRecordedDeliveryDate = data.delDate;
+        if(data?.deliveryConfirmed) div.dataset.deliveryConfirmed = 'true';
+        if(data?.deliverySignature) div.dataset.deliverySignature = String(data.deliverySignature);
         div.innerHTML = `
 <div class="sfg-classic-item-grid">
   <input type="text" class="i-desc sfg-classic-description" placeholder="Item Description" aria-label="Item Description" value="${data ? (data.desc ?? '') : ''}" oninput="sync(); checkAutoSave();">
@@ -2270,7 +2441,7 @@
   </div>
   <div class="sfg-classic-bottom">
     <input type="date" class="i-del-date" title="Delivery Date" aria-label="Delivery Date" value="${data ? (data.delDate ?? '') : ''}" oninput="onDeliveryDateInput(this)" onchange="onDeliveryDateInput(this)">
-    <input type="text" class="i-dono" placeholder="D.O No" aria-label="Delivery Order Number" value="${assignedDoNo}" oninput="onDONumberInput(this)">
+    <input type="text" class="i-dono" placeholder="D.O No" aria-label="Delivery Order Number" value="${assignedDoNo}" oninput="sync();checkAutoSave();" onchange="onDONumberInput(this)">
     <span class="sfg-original-controls" title="Include this item in Original Items Being Returned">
       <label class="sfg-original-toggle"><input type="checkbox" class="i-original-former" aria-label="Original Former" ${data && data.originalFormer ? 'checked' : ''} onchange="sync(); checkAutoSave();"><span class="sfg-original-text">Original Former</span></label>
       <label class="sfg-original-qty-label"><span>Qty:</span><span class="sfg-stepper-wrap"><input type="number" class="i-original-qty" min="0" step="any" inputmode="decimal" placeholder="Qty" aria-label="Original Former return quantity" value="${data ? (data.originalQty ?? '') : ''}" oninput="sync(); checkAutoSave();"><span class="sfg-stepper-buttons"><button type="button" class="sfg-step-up" onclick="sfgAdjustItemField(this,1)" aria-label="Increase Original Former Quantity" title="Increase Original Former Quantity">▲</button><button type="button" class="sfg-step-down" onclick="sfgAdjustItemField(this,-1)" aria-label="Decrease Original Former Quantity" title="Decrease Original Former Quantity">▼</button></span></span></label>
@@ -2280,6 +2451,7 @@
 </div>
 `;
         list.appendChild(div);
+        if(!isLoadingDraft && currentDocType==='QUOTATION')sfwDoReconcile();
         checkItemDOStatus(div);
         sync();
         checkAutoSave();
@@ -2303,6 +2475,7 @@
             return;
         }
         selected.remove();
+        sfwDoReconcile();
         sync();
         checkAutoSave();
         scheduleEditHistory();
@@ -2714,6 +2887,7 @@
         const data = preferAutoDraft ? (automatic[key] || manual[key]) : manual[key];
         if (!data) return;
         currentDraftKey = key;
+        sfwDoOwnerId=data.doReservationId||('saved:'+key);
         localStorage.setItem('sfg_current_draft_key', key);
         isLoadingDraft = true;
         completeDateManualOverride = !!data.completeDateManualOverride;
@@ -2739,6 +2913,7 @@
         if (stampFileInput) stampFileInput.value = '';
         applyCustomTermsAndNotes(true);
         isLoadingDraft = false;
+        if(data.docType!=='INVOICE')sfwDoReconcile();
         window.SFWWorkspace37?.applyForType(data.docType || 'QUOTATION');
         window.SFWDesign?.restore(data.sfwDesign || null);
         sync();
@@ -2827,7 +3002,7 @@
 
     function collectCurrentFormData() {
         const items=[];
-        document.querySelectorAll('.item-entry').forEach(entry=>items.push({desc:entry.querySelector('.i-desc')?.value||'',delDate:entry.querySelector('.i-del-date')?.value||'',doNo:entry.querySelector('.i-dono')?.value||'',deliverySequence:entry.dataset.deliverySequence||'',deliveryRecordedDate:entry.dataset.deliveryRecordedDate||'',deliveryDateSequence:entry.dataset.deliveryDateSequence||'',size:entry.querySelector('.i-size')?.value||'',l:entry.querySelector('.i-left')?.checked||false,r:entry.querySelector('.i-right')?.checked||false,qty:entry.querySelector('.i-qty')?.value||'',price:entry.querySelector('.i-price')?.value||'',originalFormer:entry.querySelector('.i-original-former')?.checked||false,originalQty:entry.querySelector('.i-original-qty')?.value||''}));
+        document.querySelectorAll('.item-entry').forEach(entry=>items.push({desc:entry.querySelector('.i-desc')?.value||'',delDate:entry.querySelector('.i-del-date')?.value||'',doNo:entry.querySelector('.i-dono')?.value||'',deliveryConfirmed:sfwDOConfirmed(entry),deliverySignature:sfwDOConfirmed(entry)?entry.dataset.deliverySignature:'',deliverySequence:entry.dataset.deliverySequence||'',deliveryRecordedDate:entry.dataset.deliveryRecordedDate||'',deliveryDateSequence:entry.dataset.deliveryDateSequence||'',size:entry.querySelector('.i-size')?.value||'',l:entry.querySelector('.i-left')?.checked||false,r:entry.querySelector('.i-right')?.checked||false,qty:entry.querySelector('.i-qty')?.value||'',price:entry.querySelector('.i-price')?.value||'',originalFormer:entry.querySelector('.i-original-former')?.checked||false,originalQty:entry.querySelector('.i-original-qty')?.value||''}));
         const fields={};
         document.querySelectorAll('input, textarea, select').forEach(el=>{if(!el.id||el.type==='file'||el.closest('#settings-modal')||el.closest('#sfw-job-tracker')) return; fields[el.id]=(el.type==='checkbox'||el.type==='radio')?{type:el.type,checked:el.checked}:{type:el.type,value:el.value};});
         const rdNo=getVal('in-rdno').trim(), qNo=getVal('in-qno').trim(), subject=getVal('in-subject').trim();
@@ -2837,7 +3012,7 @@
         let paymentMeta = {};
         try { paymentMeta = JSON.parse(localStorage.getItem('sfg_document_payment_metadata_v1') || '{}'); } catch(e) {}
         const payment = (currentDraftKey && paymentMeta[currentDraftKey]) || oldSaved || {};
-        return {paid:!!payment.paid,paidDate:payment.paidDate||'',version:2,sfwDesign:(window.SFWDesign?.snapshot?.()||null),templateId:(document.getElementById(currentDocType==='INVOICE'?'sfw-template-invoice':'sfw-template-quotation')?.value||'original'),completeDateManualOverride,stampSrc,label:`${subject.substring(0,40)||'No Subject'} - ${getVal('in-date').trim()||'No Date'}`,docType:currentDocType,date:getVal('in-date').trim(),cdate:getVal('in-cdate').trim(),address:getVal('in-address').trim(),custAddr:getVal('in-cust-addr').trim(),rdno:rdNo,qno:qNo,pono:getVal('in-pono').trim(),subject,tax:getVal('in-tax'),items,fields,savedAt:new Date().toISOString()};
+        return {doReservationId:sfwEnsureDoOwner(),doReservedNumbers:sfwReadDOLedger().reservations[sfwEnsureDoOwner()]||[],paid:!!payment.paid,paidDate:payment.paidDate||'',version:2,sfwDesign:(window.SFWDesign?.snapshot?.()||null),templateId:(document.getElementById(currentDocType==='INVOICE'?'sfw-template-invoice':'sfw-template-quotation')?.value||'original'),completeDateManualOverride,stampSrc,label:`${subject.substring(0,40)||'No Subject'} - ${getVal('in-date').trim()||'No Date'}`,docType:currentDocType,date:getVal('in-date').trim(),cdate:getVal('in-cdate').trim(),address:getVal('in-address').trim(),custAddr:getVal('in-cust-addr').trim(),rdno:rdNo,qno:qNo,pono:getVal('in-pono').trim(),subject,tax:getVal('in-tax'),items,fields,savedAt:new Date().toISOString()};
     }
     function onInvoiceRequestNameInput(el) {
         // The invoice request name is the same shared document value as the
@@ -2915,6 +3090,9 @@
                 showCustomAlert(noteError, currentDocType === 'QUOTATION' ? 'TERMS & CONDITIONS — Save Blocked' : 'NOTICE / NOTES — Save Blocked', 2800);
                 return false;
             }
+            sfwDoReconcile();
+            data.items=collectCurrentFormData().items;
+            data.doReservedNumbers=sfwReadDOLedger().reservations[sfwEnsureDoOwner()]||[];
             const duplicateError = findDuplicateDocumentIdentifiers(data);
             if (duplicateError) {
                 showCustomAlert(duplicateError, 'Duplicate Number — Save Blocked', 2500);
@@ -2987,6 +3165,7 @@
             savedDrafts: readDraftStore('sfg_all_drafts'),
             autoDrafts: readDraftStore(AUTO_DRAFTS_KEY),
             jobTracker: readDraftStore('sfw_quotation_job_tracker_v1'),
+            doLedger: readDraftStore(SFW_DO_LEDGER_KEY),
             paymentMetadata: readDraftStore('sfg_document_payment_metadata_v1')
         });
         let blob = new Blob([drafts], { type: 'application/json' });
@@ -3012,6 +3191,15 @@
                 if (backup && backup.backupVersion === 2 && backup.savedDrafts && backup.autoDrafts) {
                     localStorage.setItem('sfg_all_drafts', JSON.stringify({ ...readDraftStore('sfg_all_drafts'), ...backup.savedDrafts }));
                     localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify({ ...readDraftStore(AUTO_DRAFTS_KEY), ...backup.autoDrafts }));
+                    if(backup.doLedger?.reservations && typeof backup.doLedger.reservations==='object'){
+                        const existing=sfwReadDOLedger();
+                        for(const [owner,values] of Object.entries(backup.doLedger.reservations)){
+                            const before=Array.isArray(existing.reservations[owner])?existing.reservations[owner]:[];
+                            existing.reservations[owner]=[...new Set([...before,...(Array.isArray(values)?values:[])].map(Number).filter(Number.isSafeInteger))];
+                        }
+                        existing.highWater=Math.max(existing.highWater,Number(backup.doLedger.highWater)||0);
+                        localStorage.setItem(SFW_DO_LEDGER_KEY,JSON.stringify(existing));
+                    }
                     if (backup.jobTracker && typeof backup.jobTracker === 'object' && !Array.isArray(backup.jobTracker)) {
                         localStorage.setItem('sfw_quotation_job_tracker_v1', JSON.stringify({ ...readDraftStore('sfw_quotation_job_tracker_v1'), ...backup.jobTracker }));
                     }
@@ -3339,7 +3527,7 @@
             }
         }
         clearTimeout(autoSaveTimer); autoSaveTimer = null; autoSavePending = false;
-        currentDraftKey=null; localStorage.removeItem('sfg_current_draft_key'); isLoadingDraft=true;
+        currentDraftKey=null;sfwDoOwnerId=''; localStorage.removeItem('sfg_current_draft_key'); isLoadingDraft=true;
         document.querySelectorAll('input,textarea').forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=el.defaultChecked;else if(el.type==='date' && el.id!=='in-date') el.value=''; else if(el.type!=='date') el.value='';});
         document.getElementById('in-tax').value='0'; document.getElementById('inv-advance-amount').value='0';
         const localQ = Number(getNextQuotationNumber());
@@ -3360,7 +3548,7 @@
     function sfwClearEntireEditor() {
         clearTimeout(autoSaveTimer); autoSaveTimer=null; autoSavePending=false;
         isLoadingDraft=true;
-        currentDraftKey=null; localStorage.removeItem('sfg_current_draft_key');
+        currentDraftKey=null; sfwDoOwnerId=''; localStorage.removeItem('sfg_current_draft_key');
         completeDateManualOverride=false;
         document.body.classList.remove('print-do-mode');
         const currentForm=document.querySelector('.form-container');
@@ -3544,7 +3732,7 @@
             const state = { fields: {}, items: [], docType: (typeof currentDocType !== 'undefined' ? currentDocType : ''),
                 stampSrc: stamp && stamp.src.startsWith('data:image/') ? stamp.src : '',
                 sfwDesign: window.SFWDesign?.snapshot?.() || null,
-                completeDateManualOverride };
+                completeDateManualOverride, doReservationId:sfwEnsureDoOwner() };
             document.querySelectorAll('input, textarea, select').forEach(el => {
                 if (!el.id || el.type === 'file' || el.closest('#sfw-job-tracker')) return;
                 state.fields[el.id] = (el.type === 'checkbox' || el.type === 'radio')
@@ -3556,6 +3744,8 @@
                     desc: entry.querySelector('.i-desc')?.value || '',
                     delDate: entry.querySelector('.i-del-date')?.value || '',
                     doNo: entry.querySelector('.i-dono')?.value || '',
+                    deliveryConfirmed: sfwDOConfirmed(entry),
+                    deliverySignature: sfwDOConfirmed(entry)?entry.dataset.deliverySignature:'',
                     deliverySequence: entry.dataset.deliverySequence || '',
                     deliveryRecordedDate: entry.dataset.deliveryRecordedDate || '',
                     deliveryDateSequence: entry.dataset.deliveryDateSequence || '',
@@ -3577,6 +3767,7 @@
             const state = JSON.parse(localStorage.getItem(FORM_STATE_KEY) || 'null');
             if (!state) return false;
             completeDateManualOverride = !!state.completeDateManualOverride;
+            sfwDoOwnerId=state.doReservationId||'';
             window.SFWDesign?.restore(state.sfwDesign || null);
             ['sfw-template-quotation','sfw-template-invoice'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='original';});
             Object.entries(state.fields || {}).forEach(([id, data]) => {
@@ -3599,6 +3790,7 @@
                 if (state.items.length) state.items.forEach(item => addItem(item));
                 else addItem();
             }
+            sfwDoReconcile();
             if (typeof sync === 'function') sync();
             return true;
         } catch(e) { console.warn(e); return false; }
@@ -3885,6 +4077,7 @@
         isLoadingDraft = true;
         try {
             currentDraftKey = existingKey;
+            sfwDoOwnerId=data.doReservationId||(existingKey?'saved:'+existingKey:'');
             if (existingKey) localStorage.setItem('sfg_current_draft_key',existingKey);
             else localStorage.removeItem('sfg_current_draft_key');
             document.querySelectorAll('.form-container input, .form-container textarea, .form-container select').forEach(el=>{
@@ -4057,7 +4250,7 @@
     }
 
 </script>
-<script defer src="sfw-workspace.js?v=41"></script><script defer src="sfw-job-tracker.js?v=51"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
+<script defer src="sfw-workspace.js?v=41"></script><script defer src="sfw-job-tracker.js?v=52"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
 <script defer src="sfw-pwa.js?v=46"></script>
 </body>
 </html>

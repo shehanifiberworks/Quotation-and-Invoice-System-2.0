@@ -16,6 +16,9 @@
   let previousDraftJSON=null;
   let closed=true;
   let queuedRefresh=0;
+  let formerView='';
+  const formerPanel=$('sfw-jt-former-panel');
+  const formerRows=$('sfw-jt-former-rows');
   const money=new Intl.NumberFormat('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
   const safeRead=key=>{try{const data=JSON.parse(localStorage.getItem(key)||'{}');return data && typeof data==='object' && !Array.isArray(data)?data:{}}catch(_){return {}}};
   const round2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
@@ -31,14 +34,23 @@
     return round2(total);
   };
   const rawQty=d=>round2((Array.isArray(d.items)?d.items:[]).reduce((s,i)=>s+num(i.qty),0));
-  const completedDOQty=d=>round2((Array.isArray(d.items)?d.items:[]).reduce((sum,item)=>{
-    const hasDate=cleanDate(niceDate(item.delDate||item.deliveryDate));
-    const hasDO=String(item.doNo||item.dono||'').trim();
-    const hasDescription=String(item.desc||'').trim();
-    const qty=num(item.qty);
-    // The document stores delivery completion per item: valid date + D.O. number + item details.
-    return sum+(hasDate&&hasDO&&hasDescription&&qty>0?qty:0);
-  },0));
+  const itemDeliverySignature=item=>JSON.stringify([
+    String(item.desc||'').trim(),String(item.size||'').trim(),!!item.l,!!item.r,
+    String(item.qty||'').trim(),String(item.delDate||'').trim(),String(item.doNo||'').trim()
+  ]);
+  const isDelivered=item=>!!item.deliveryConfirmed && item.deliverySignature===itemDeliverySignature(item)
+    && !!cleanDate(niceDate(item.delDate)) && !!String(item.doNo||'').trim() && !!String(item.desc||'').trim() && num(item.qty)>0;
+  const completedDOQty=d=>round2((Array.isArray(d.items)?d.items:[]).reduce((sum,item)=>sum+(isDelivered(item)?num(item.qty):0),0));
+  function formerRecords(){
+    return Object.entries(safeRead(DRAFT_KEY)).filter(([key,d])=>validRecord(d) && !['0','1','2','3','4','5'].includes(key)).flatMap(([key,d])=>
+      (Array.isArray(d.items)?d.items:[]).filter(item=>String(item.desc||'').trim()).map((item,index)=>({
+        key,quote:String(d.qno||key),rd:String(d.rdno||''),name:String(item.desc||''),
+        side:item.l&&item.r?'Pair':item.l?'L':item.r?'R':'—',size:String(item.size||''),
+        date:cleanDate(niceDate(item.delDate)),doNo:String(item.doNo||''),delivered:isDelivered(item),index
+      }))
+    );
+  }
+
   const validRecord=d=>!!d && typeof d==='object' && String(d.docType||'QUOTATION').toUpperCase()!=='INVOICE';
   function records(){
     const drafts=safeRead(DRAFT_KEY),overrides=safeRead(TRACK_KEY),payments=safeRead(PAYMENT_KEY);
@@ -122,6 +134,32 @@
     if(queuedRefresh)cancelAnimationFrame(queuedRefresh);
     queuedRefresh=requestAnimationFrame(()=>{queuedRefresh=0;refresh(true)});
   }
+  function renderFormerList(){
+    if(!formerPanel)return;
+    const all=formerRecords();
+    $('sfw-jt-delivered-count').textContent=String(all.filter(x=>x.delivered).length);
+    $('sfw-jt-former-pending-count').textContent=String(all.filter(x=>!x.delivered).length);
+    if(!formerView){formerPanel.hidden=true;return;}
+    formerPanel.hidden=false;
+    const delivered=formerView==='delivered';
+    const rows=all.filter(x=>x.delivered===delivered);
+    $('sfw-jt-former-title').textContent=(delivered?'Delivered':'Pending')+' Formers ('+rows.length+')';
+    const fragment=document.createDocumentFragment();
+    if(!rows.length){const tr=make('tr');const td=make('td','sfw-jt-former-empty','No matching formers');td.colSpan=6;tr.append(td);fragment.append(tr);}
+    rows.forEach(r=>{
+      const tr=make('tr');
+      [r.rd,r.name,r.side,r.size,fmtDate(r.date),r.doNo||'—'].forEach((value,index)=>{
+        const td=make('td',index===1?'sfw-jt-former-name':'',value||'—');td.title=String(value||'—');tr.append(td);
+      });
+      fragment.append(tr);
+    });
+    formerRows.replaceChildren(fragment);
+  }
+  function setFormerView(next){formerView=formerView===next?'':next;renderFormerList();}
+  $('sfw-jt-delivered-btn').addEventListener('click',()=>setFormerView('delivered'));
+  $('sfw-jt-pending-btn').addEventListener('click',()=>setFormerView('pending'));
+  $('sfw-jt-former-close').addEventListener('click',()=>{formerView='';renderFormerList()});
+
   function refresh(preserveScroll=false){
     if(document.body.classList.contains('sheet-view'))return;
     const scrollTop=preserveScroll?list.scrollTop:0;
@@ -148,6 +186,7 @@
     $('sfw-jt-pending').textContent=amount(Math.max(0,totalCents-paidCents)/100);
     $('sfw-jt-count').textContent=`Showing ${visible.length} / ${all.length} saved quotation${all.length===1?'':'s'}`;
     $('sfw-jt-summary-caption').textContent=`Totals across all ${all.length} saved quotations (not just filtered results)`;
+    renderFormerList();
     previousDraftJSON=localStorage.getItem(DRAFT_KEY);
   }
   function syncLayout(){
@@ -158,7 +197,7 @@
     requestAnimationFrame(()=>window.SFWWorkspace37?.resize?.());
     setTimeout(()=>window.SFWWorkspace37?.resize?.(),240);
   }
-  function closeMobile(){panel.classList.remove('sfw-jt-mobile-visible');$('sfw-jt-overlay').classList.remove('sfw-jt-overlay-visible');$('sfw-jt-mobile-open').setAttribute('aria-expanded','false');}
+  function closeMobile(){formerView='';renderFormerList();panel.classList.remove('sfw-jt-mobile-visible');$('sfw-jt-overlay').classList.remove('sfw-jt-overlay-visible');$('sfw-jt-mobile-open').setAttribute('aria-expanded','false');}
   function openMobile(){refresh(true);window.SFWWorkspace37?.close?.();panel.classList.add('sfw-jt-mobile-visible');$('sfw-jt-overlay').classList.add('sfw-jt-overlay-visible');$('sfw-jt-mobile-open').setAttribute('aria-expanded','true');}
   $('sfw-jt-fold').addEventListener('click',()=>{closed=!closed;syncLayout();if(!closed)refresh(true)});
   $('sfw-jt-mobile-open').addEventListener('click',openMobile);
