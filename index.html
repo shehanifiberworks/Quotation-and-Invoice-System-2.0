@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon-32x32.png?v=23" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon-16x16.png?v=23" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=23" sizes="180x180">
-<link rel="manifest" href="site.webmanifest?v=23">    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
+<link rel="manifest" href="site.webmanifest?v=23">    <script src="image/qrcode-offline.js?v=43"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
         :root {
             --dark-blue: #004085;
             --light-gray: #e9ecef;
@@ -1138,7 +1138,7 @@
             .items-pricing-box .sfg-classic-middle .hand-icons {justify-content:start!important;}
         }
 
-    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=42"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=42"></script><link rel="stylesheet" href="sfw-step41.css?v=42"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=42"></script></head><body>
+    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=43"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=43"></script><link rel="stylesheet" href="sfw-step41.css?v=43"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=42"></script></head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">◀</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
   <div class="sfw-ws-scroll">
@@ -2419,7 +2419,7 @@
                 let rowTotal = qty * price;
                 subtotal += rowTotal;
 
-                let finalDescHTML = desc;
+                let finalDescHTML = `<span class="sfw-item-description">${desc}</span>`;
                 if (currentDocType === 'INVOICE' && (delDate !== '' || doNo !== '')) {
                     let extraText = [];
                     if (delDate !== '') extraText.push(`Delivery Date: <span style="color: black; font-weight: bold;">${delDate}</span>`);
@@ -3258,7 +3258,7 @@
         const qNoInput = document.getElementById('in-qno'); if(qNoInput) qNoInput.value = newQNo;
         const prInput = document.getElementById('in-pono'); if(prInput) prInput.value = '.............................';
         const newStamp=document.getElementById('out-stamp'); if(newStamp){newStamp.src='';newStamp.style.display='none';}
-        window.SFWDesign?.clearStatus?.(); // Keep the company seal; never carry a PAID/REJECT status into a new document.
+        window.SFWDesign?.resetForNew?.(); // New always starts with Original Theme and no seals.
         document.getElementById('items-list').innerHTML=''; deliverySequenceCounter = 0; completeDateManualOverride = false; addItem(); setDocType('QUOTATION'); setTodaysDate(); isLoadingDraft=false; applyCustomTermsAndNotes(false); sync(); saveAllFormState(); resetEditHistory();
         showNewNumberModal(newQNo);
     }
@@ -3283,7 +3283,7 @@
             const el=document.getElementById(id);if(el)el.value='original';
         }
         const stamp=document.getElementById('out-stamp');if(stamp){stamp.removeAttribute('src');stamp.style.display='none';}
-        window.SFWDesign?.clearStatus?.(); // Status is document-specific; company seal stays saved.
+        window.SFWDesign?.resetForNew?.(); // Clear both active seals and restore the Original Theme; saved seal image remains in the Library.
         const list=document.getElementById('items-list');if(list)list.innerHTML='';
         deliverySequenceCounter=0;
         if(list)addItem();
@@ -3543,7 +3543,7 @@
         const editKey = params.get('edit') === '1' ? params.get('key') : null;
         const savedKey = editKey || localStorage.getItem('sfg_current_draft_key');
         if (savedKey && (readDraftStore(AUTO_DRAFTS_KEY)[savedKey] || readDraftStore('sfg_all_drafts')[savedKey])) openDraftFromDashboard(savedKey, !editKey);
-        else if(!restoreAllFormState()) { const prInput=document.getElementById('in-pono'); if(prInput && !prInput.value) prInput.value='.............................'; const qInput=document.getElementById('in-qno'); if(qInput && !qInput.value) qInput.value=getNextQuotationNumber(); sync(); }
+        else if(!restoreAllFormState()) { window.SFWDesign?.resetForNew?.(); const prInput=document.getElementById('in-pono'); if(prInput && !prInput.value) prInput.value='.............................'; const qInput=document.getElementById('in-qno'); if(qInput && !qInput.value) qInput.value=getNextQuotationNumber(); sync(); }
         resetEditHistory();
     };
 

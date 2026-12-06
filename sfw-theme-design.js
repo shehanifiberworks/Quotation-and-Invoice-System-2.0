@@ -3,6 +3,7 @@
 'use strict';
 const KEY='sfw_theme_design_v42';
 const OFFICE_SEAL_KEY='sfw_office_company_seal_v42';
+const NAMED_STYLES_KEY='sfw_named_theme_styles_v43';
 const prevKeys=['sfw_theme_design_v41','sfw_theme_design_v40','sfw_theme_design_v38'];
 const DEFAULT=()=>({
   colors:{body:'#172c46',primary:'#004085',accent:'#004085',table:'#004085',total:'#004085',line:'#d9e2ec'},
@@ -42,11 +43,19 @@ try{
 }catch(e){}
 // Company seal is an office-wide saved asset, independent of status seals and document loading.
 try{
-  const office=localStorage.getItem(OFFICE_SEAL_KEY);
-  if(office!==null)state.companySeal=safeAsset(office);
-  else if(state.companySeal) localStorage.setItem(OFFICE_SEAL_KEY,safeAsset(state.companySeal));
+  // Keep the last uploaded company image available for explicit re-use, not as
+  // an automatic seal on every new document.
+  if(!localStorage.getItem(OFFICE_SEAL_KEY) && state.companySeal)
+    localStorage.setItem(OFFICE_SEAL_KEY,safeAsset(state.companySeal));
 }catch(e){}
-const POSITIONS=[0,8,-7,4,-4];
+const COMPANY_POSITIONS=[
+ {x:-22,y:5,deg:-8},{x:12,y:0,deg:7},{x:24,y:-6,deg:-14},
+ {x:-10,y:-8,deg:13},{x:3,y:7,deg:2},{x:-30,y:-3,deg:-3}
+];
+const STATUS_POSITIONS=[
+ {x:0,y:-9,deg:-9},{x:22,y:-1,deg:6},{x:-23,y:-13,deg:-15},
+ {x:12,y:-17,deg:13},{x:-11,y:1,deg:-3},{x:28,y:-10,deg:1}
+];
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){msg('Device storage is full. Reduce image sizes or export your backups.',true);return false;}}
 function msg(s,error=false){const inSeals=$('sfw-settings-seals')&&!$('sfw-settings-seals').hidden;const el=(inSeals?$('sfw-seal-status'):null)||$('sfw-design-status');if(el){el.textContent=s;el.classList.toggle('sfw-error',error);}}
 function setCss(el,key,val){el.style.setProperty('--sfw-design-'+key,val);}
@@ -76,21 +85,41 @@ function apply(){
   if(zone&&main&&status){
     const company=safeAsset(state.companySeal),sub=safeAsset(state.statusSeal);
     zone.hidden=!company&&!sub;main.hidden=!company;status.hidden=!sub;
-    if(company){if(main.getAttribute('src')!==company)main.src=company;main.style.width=clamp(state.companySizeCm,3,6,4.5)+'cm';main.style.left=`calc(50% + ${POSITIONS[state.companyPosition%POSITIONS.length]||0}px)`;}
-    if(sub){if(status.getAttribute('src')!==sub)status.src=sub;status.style.width=clamp(state.statusSizeCm,2.1,5.5,4.5)+'cm';status.style.left=`calc(50% + ${POSITIONS[state.statusPosition%POSITIONS.length]||0}px)`;}
+    if(company){
+      if(main.getAttribute('src')!==company)main.src=company;
+      const pos=COMPANY_POSITIONS[Math.abs(Number(state.companyPosition)||0)%COMPANY_POSITIONS.length];
+      main.style.width=clamp(state.companySizeCm,3,6,4.5)+'cm';
+      main.style.left=`calc(50% + ${pos.x}px)`;
+      main.style.top=`calc(69% + ${pos.y}px)`;
+      main.style.bottom='auto';
+      main.style.transform=`translate(-50%,-50%) rotate(${pos.deg}deg)`;
+    }
+    if(sub){
+      if(status.getAttribute('src')!==sub)status.src=sub;
+      const pos=STATUS_POSITIONS[Math.abs(Number(state.statusPosition)||0)%STATUS_POSITIONS.length];
+      status.style.width=clamp(state.statusSizeCm,2.1,5.5,4.5)+'cm';
+      status.style.left=`calc(50% + ${pos.x}px)`;
+      status.style.top=`calc(27% + ${pos.y}px)`;
+      status.style.bottom='auto';
+      status.style.transform=`translate(-50%,-50%) rotate(${pos.deg}deg)`;
+    }
     zone.classList.toggle('sfw-two-seals',!!company&&!!sub);
   }
 }
 function snapshot(){return JSON.parse(JSON.stringify(state));}
 function clearStatus(){state.statusSeal='';apply();persist();}
+function resetForNew(){
+  // Stored named styles and saved company image remain available for re-use.
+  // Only the active sheet is cleared and Original styling becomes active.
+  const base=DEFAULT();
+  state={...base,colors:{...base.colors},typography:{description:{...base.typography.description},notes:{...base.typography.notes}}};
+  populate();apply();persist();
+}
 function restore(raw){
  if(!raw||typeof raw!=='object'){apply();return;}
- // Company seal is an office-wide default, including when loading a legacy
- // quotation that was saved before main/status seals became separate assets.
- const officeDefault=state.companySeal;
+ // Keep each saved sheet's own seal choices. Do not carry the previous
+ // document's status or company seal into a different sheet.
  state=normalize(raw);
- // Office-wide seal stays fixed when another draft or status is loaded.
- state.companySeal=officeDefault;
  populate();apply();persist();
 }
 function changed(){state.enabled=true;const ck=$('sfw-design-enabled');if(ck)ck.checked=true;apply();persist();}
@@ -112,7 +141,17 @@ function genStatus(label,color){
 }
 const presets={COMPLETE:'#278044',REJECT:'#bb2532',PENDING:'#d47a08','IN PROGRESS':'#1669ae',HOLD:'#c18018',PAID:'#278044'};
 function preset(label){const color=presets[label];if(!color)return;const originalCompany=state.companySeal;state.statusSeal=genStatus(label,color);state.companySeal=originalCompany;apply();persist();msg(label+' status seal saved. Company seal unchanged.');}
-function randomPosition(which){const key=which==='company'?'companyPosition':'statusPosition';state[key]=(state[key]+1+Math.floor(Math.random()*(POSITIONS.length-1)))%POSITIONS.length;apply();persist();}
+function randomPosition(which){
+ const key=which==='company'?'companyPosition':'statusPosition';
+ const positions=which==='company'?COMPANY_POSITIONS:STATUS_POSITIONS;
+ state[key]=(state[key]+1+Math.floor(Math.random()*(positions.length-1)))%positions.length;
+ apply();persist();
+}
+function useSavedCompany(){
+ let data='';try{data=safeAsset(localStorage.getItem(OFFICE_SEAL_KEY)||'');}catch(e){}
+ if(!data){msg('No company seal image has been saved yet.',true);return;}
+ state.companySeal=data;apply();persist();msg('Saved company seal loaded into this document.');
+}
 function saveDesign(){
  const oldBody=state.colors.body;
  const newBody=hex($('sfw-design-body')?.value)||oldBody;
@@ -142,12 +181,55 @@ function populate(){
  for(const [id,v] of [['sfw-company-size',state.companySizeCm],['sfw-status-size',state.statusSizeCm]]){const e=$(id);if(e)e.value=v;}
  for(const [id,value] of [['sfw-company-size-output',state.companySizeCm],['sfw-status-size-output',state.statusSizeCm]]){const e=$(id);if(e)e.textContent=Number(value).toFixed(1)+' cm';}
 }
+
+/* Named colour/typography styles. Original template is never overwritten. */
+function allStyles(){try{
+ const list=JSON.parse(localStorage.getItem(NAMED_STYLES_KEY)||'[]');return Array.isArray(list)?list.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').slice(0,50):[];
+}catch(e){return [];}}
+function saveStyles(arr){try{localStorage.setItem(NAMED_STYLES_KEY,JSON.stringify(arr));return true;}catch(e){msg('Cannot save named styles on this device.',true);return false;}}
+function refreshStylesList(selected=''){
+ const el=$('sfw-theme-list');if(!el)return;el.replaceChildren();
+ const empty=document.createElement('option');empty.value='';empty.textContent='— Choose saved style —';el.append(empty);
+ for(const s of allStyles()){const o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.append(o);}
+ if(selected)el.value=selected;
+}
+function trimmedName(){return String($('sfw-theme-name')?.value||'').trim().slice(0,48);}
+function styleSnapshot(){return {colors:{...state.colors},typography:{description:{...state.typography.description},notes:{...state.typography.notes}},enabled:!!state.enabled};}
+function storeStyle(){
+ saveDesign();const name=trimmedName();if(!name){msg('Enter a style name before saving.',true);return;}
+ const list=allStyles();const existing=list.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(existing){msg('That name already exists. Select it and choose Rename, or enter another name.',true);return;}
+ const id='style_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+ list.push({id,name,...styleSnapshot()});if(saveStyles(list)){refreshStylesList(id);msg('Saved as "'+name+'". New sheets will still use Original SFW.');}
+}
+function loadStyle(){
+ const id=$('sfw-theme-list')?.value;const item=allStyles().find(x=>x.id===id);
+ if(!item){msg('Choose a saved style first.',true);return;}
+ const def=DEFAULT();state.colors={...def.colors,...item.colors};
+ state.typography={description:{...def.typography.description,...item.typography?.description},notes:{...def.typography.notes,...item.typography?.notes}};
+ state.enabled=item.enabled!==false;populate();apply();persist();msg('Loaded "'+item.name+'" for this sheet.');
+}
+function renameStyle(){
+ const id=$('sfw-theme-list')?.value,name=trimmedName();const list=allStyles();const item=list.find(x=>x.id===id);
+ if(!item){msg('Choose a saved style to rename.',true);return;}
+ if(!name){msg('Enter a new style name.',true);return;}
+ if(list.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){msg('That style name already exists.',true);return;}
+ item.name=name;if(saveStyles(list)){refreshStylesList(id);msg('Style renamed to "'+name+'".');}
+}
+function deleteStyle(){
+ const id=$('sfw-theme-list')?.value;if(!id){msg('Choose a saved style to delete.',true);return;}
+ const next=allStyles().filter(x=>x.id!==id);if(saveStyles(next)){refreshStylesList();$('sfw-theme-name').value='';msg('Saved style removed. Your current sheet is unchanged.');}
+}
 function typeControls(key,title,min,max){return `<div class="sfw-v41-type-card"><strong>${title}</strong><div class="sfw-v41-two"><label>Text colour<input id="sfw-design-${key}-color" type="color"></label><label>Font size<input id="sfw-design-${key}-size" type="number" min="${min}" max="${max}" step=".5"></label></div><div class="sfw-v41-checks"><label><input id="sfw-design-${key}-bold" type="checkbox"> Bold</label><label><input id="sfw-design-${key}-italic" type="checkbox"> Italic</label><label><input id="sfw-design-${key}-underline" type="checkbox"> Underline</label></div></div>`;}
 function renderSettings(){
  const el=$('sfw-design-settings');if(!el)return;
  el.innerHTML=`<div class="sfw-v41-menu" id="sfw-theme-mini"><button data-mini="colors" class="active">Colours</button><button data-mini="text">Text Style</button><button data-mini="branding">Branding</button></div>
- <section data-mini-pane="colors"><p>Click a colour to update the A4 sheet immediately. Original template remains available through Restore.</p><label class="sfw-design-check"><input type="checkbox" id="sfw-design-enabled"> Custom colours</label><div class="sfw-design-colors">${Object.entries({body:'Body / Description text',primary:'Primary Bars (Subject, Table & Total)',line:'Borders'}).map(([k,v])=>`<label>${v}<input type="color" id="sfw-design-${k}"></label>`).join('')}</div><div class="sfw-v41-buttons"><button id="sfw-design-save">Apply Theme</button><button id="sfw-design-reset">Restore Original</button></div></section>
- <section data-mini-pane="text" hidden><p>Only item Description and TERMS / NOTICE typography changes. Customer and reference details stay unchanged.</p>${typeControls('desc','Description text',10,24)}${typeControls('notes','TERMS & CONDITIONS / NOTICE / NOTES',9,18)}<div class="sfw-v41-buttons"><button id="sfw-typography-save">Apply Text Style</button></div></section>
+ <section data-mini-pane="colors"><p>Click a colour to update the A4 sheet immediately. Original template remains available through Restore.</p><label class="sfw-design-check"><input type="checkbox" id="sfw-design-enabled"> Custom colours</label><div class="sfw-design-colors">${Object.entries({body:'Table Data Text Colour',primary:'Primary Bars (Subject, Table & Total)',line:'Borders'}).map(([k,v])=>`<label>${v}<input type="color" id="sfw-design-${k}"></label>`).join('')}</div><div class="sfw-v41-buttons"><button id="sfw-design-save">Apply Theme</button><button id="sfw-design-reset">Restore Original</button></div>
+ <div class="sfw-theme-presets"><strong>Saved Theme Styles</strong><label>Style Name<input id="sfw-theme-name" type="text" maxlength="48" placeholder="e.g. Office Navy / Customer Red"></label>
+ <label>Saved Styles<select id="sfw-theme-list"><option value="">— Choose saved style —</option></select></label>
+ <div class="sfw-v41-buttons"><button type="button" id="sfw-theme-store">Save as Style</button><button type="button" id="sfw-theme-load">Load</button><button type="button" id="sfw-theme-rename">Rename</button><button type="button" id="sfw-theme-delete" class="sfw-v41-red">Delete</button></div>
+ <small>Named styles are stored on this device. Every New sheet starts with Original SFW styling.</small></div></section>
+ <section data-mini-pane="text" hidden><p>Table Data styling affects all entered item values. Underline applies to Description only. TERMS / NOTICE text has its own controls; Customer, Subject and reference details stay unchanged.</p>${typeControls('desc','Table Data (Description, Size, Side, Qty, Price, Total)',10,24)}${typeControls('notes','TERMS & CONDITIONS / NOTICE / NOTES',9,18)}<div class="sfw-v41-buttons"><button id="sfw-typography-save">Apply Text Style</button></div></section>
  <section data-mini-pane="branding" hidden><p>Saved logos and signature are reused until you replace them.</p>${[['logoQuotation','Quotation header logo'],['logoInvoice','Invoice header logo'],['signature','Signature']].map(([k,label])=>`<label class="sfw-v41-file">${label}<input type="file" id="sfw-design-${k}-file" accept="image/png,image/jpeg,image/webp"></label><button type="button" class="sfw-v41-light" id="sfw-design-reset-${k}">Use Original</button>`).join('')}</section>
  <p id="sfw-design-status" role="status" aria-live="polite"></p>`;
  populate();
@@ -162,17 +244,24 @@ function renderSettings(){
  };
  for(const input of el.querySelectorAll('input[type=color],input[type=number],input[type=checkbox]'))input.addEventListener('input',onStyle);
  $('sfw-design-save').addEventListener('click',saveDesign);$('sfw-typography-save').addEventListener('click',saveDesign);$('sfw-design-reset').addEventListener('click',resetColors);
+ refreshStylesList();
+ $('sfw-theme-store').addEventListener('click',storeStyle);
+ $('sfw-theme-load').addEventListener('click',loadStyle);
+ $('sfw-theme-rename').addEventListener('click',renameStyle);
+ $('sfw-theme-delete').addEventListener('click',deleteStyle);
+ $('sfw-theme-list').addEventListener('change',()=>{const o=$('sfw-theme-list').selectedOptions[0];if(o?.value)$('sfw-theme-name').value=o.textContent;});
  for(const k of ['logoQuotation','logoInvoice','signature']){$('sfw-design-'+k+'-file').addEventListener('change',ev=>pick(k,ev));$('sfw-design-reset-'+k).addEventListener('click',()=>setAsset(k,''));}
 }
 function renderSeals(){
  const el=$('sfw-seal-settings');if(!el)return;
  el.innerHTML=`<p>Company Seal and Status Seal are separate images, saved on this device independently. They appear between the QR code and signature.</p>
- <div class="sfw-v41-seal-section"><strong>Main Company Seal</strong><label class="sfw-v41-file">Upload company seal<input id="sfw-company-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="sfw-v41-slider">Width (3.0–6.0 cm)<input id="sfw-company-size" type="range" min="3" max="6" step=".1"><output id="sfw-company-size-output"></output></label><div class="sfw-v41-buttons"><button id="sfw-company-random">Change Position</button><button id="sfw-company-remove" class="sfw-v41-red">Remove</button></div></div>
+ <div class="sfw-v41-seal-section"><strong>Main Company Seal</strong><label class="sfw-v41-file">Upload company seal<input id="sfw-company-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="sfw-v41-slider">Width (3.0–6.0 cm)<input id="sfw-company-size" type="range" min="3" max="6" step=".1"><output id="sfw-company-size-output"></output></label><div class="sfw-v41-buttons"><button id="sfw-company-use-saved">Use Saved Company Seal</button><button id="sfw-company-random">Change Position &amp; Angle</button><button id="sfw-company-remove" class="sfw-v41-red">Remove from Sheet</button></div></div>
  <div class="sfw-v41-seal-section"><strong>Sub / Status Seal (+40% larger)</strong><div class="sfw-v41-presets">${Object.keys(presets).map(label=>`<button data-status="${label}" type="button" style="--status-color:${presets[label]}">${label}</button>`).join('')}</div><label class="sfw-v41-file">Or upload a status seal<input id="sfw-status-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="sfw-v41-slider">Width<input id="sfw-status-size" type="range" min="2.1" max="5.5" step=".1"><output id="sfw-status-size-output"></output></label><div class="sfw-v41-buttons"><button id="sfw-status-random">Change Position</button><button id="sfw-status-remove" class="sfw-v41-red">Remove</button></div></div><p id="sfw-seal-status" aria-live="polite"></p>`;
  populate();
  $('sfw-company-file').addEventListener('change',ev=>pick('companySeal',ev));$('sfw-status-file').addEventListener('change',ev=>pick('statusSeal',ev));
  $('sfw-company-remove').addEventListener('click',()=>setAsset('companySeal',''));
  $('sfw-status-remove').addEventListener('click',()=>setAsset('statusSeal',''));
+ $('sfw-company-use-saved').addEventListener('click',useSavedCompany);
  $('sfw-company-random').addEventListener('click',()=>randomPosition('company'));
  $('sfw-status-random').addEventListener('click',()=>randomPosition('status'));
  for(const b of el.querySelectorAll('[data-status]'))b.addEventListener('click',()=>preset(b.dataset.status));
@@ -193,9 +282,21 @@ function buildSettingsTabs(){
   const pane=document.createElement('section');pane.className='sfw-settings-pane';pane.id='sfw-settings-'+id;pane.innerHTML=markup;body.insertBefore(pane,footer);
  }
  renderSettings();renderSeals();window.SFWAuth?.renderSecuritySettings();window.SFWStampLibrary?.render?.();
- // Step 42: all General settings display as a single top-to-bottom form.
- // Standard Terms & Notes are editable in the original settings lists.
- showTab('standard');
+ // Numbers, Customers (including Addresses), Terms, Notes and Cloud: one compact
+ // settings category at a time, with each category's inputs laid out vertically.
+ const sections=[...general.children].filter(x=>x.classList.contains('settings-section'));
+ const nav=document.createElement('nav');nav.id='sfw-general-menu';nav.className='sfw-v41-menu sfw-v41-general-menu';nav.setAttribute('aria-label','General settings categories');
+ for(const [idx,label] of ['Numbers','Customers','Terms','Notes','Cloud'].entries()){
+   const btn=document.createElement('button');btn.type='button';btn.dataset.generalIndex=String(idx);btn.textContent=label;
+   btn.addEventListener('click',()=>selectGeneral(idx));nav.append(btn);
+ }
+ general.prepend(nav);
+ function selectGeneral(index){
+   sections.forEach((el,i)=>el.hidden=i!==index);
+   nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index));});
+ }
+ window.SFWGeneral=Object.freeze({show:selectGeneral});
+ selectGeneral(0);showTab('standard');
 }
 function showTab(tab){
  for(const id of ['standard','design','seals','stamps','security']){
@@ -205,6 +306,6 @@ function showTab(tab){
  const footer=document.querySelector('#settings-modal .settings-footer');if(footer)footer.hidden=tab!=='standard';
  if(tab==='stamps')window.SFWStampLibrary?.render?.();
 }
-const api=Object.freeze({apply,snapshot,restore,buildSettingsTabs,showTab,saveDesign,clearStatus});window.SFWDesign=api;
+const api=Object.freeze({apply,snapshot,restore,buildSettingsTabs,showTab,saveDesign,clearStatus,resetForNew});window.SFWDesign=api;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{buildSettingsTabs();apply();},{once:true});else{buildSettingsTabs();apply();}
 })();

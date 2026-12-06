@@ -1,0 +1,5 @@
+Step 43 changes: index.html, sfw-step41.css, sfw-theme-design.js.
+New files: image/qrcode-offline.js, THIRD_PARTY_NOTICES.txt,
+LICENSE_APACHE-2.0.txt, README_STEP43_SINHALA.txt, CHANGELOG_STEP_43.txt.
+Existing documents.html, workspace, delivery, cloud, authentication, template,
+icons/images and library files are retained unchanged from Step 42.
