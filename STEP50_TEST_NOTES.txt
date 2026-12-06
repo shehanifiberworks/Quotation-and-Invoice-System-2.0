@@ -1,0 +1,13 @@
+SFW STEP 50 WEB APP — TEST NOTES
+Date: 2026-12-06
+- Source: Step 49 Web/PWA (no-border icon, VibeX App Solutions, version 2.0).
+- Excel template read from ATG Price List.xlsx only to match column selection. Real Excel records were not copied into the app.
+- Tests performed in isolated Chromium component context with synthetic manually saved quote data (not real user/customer data):
+  * Two QUOTATION records were shown; a third INVOICE was excluded.
+  * Quantities 12 and 3, totals Rs 27,000 and Rs 15,000; overall total Rs 42,000.
+  * Marking the second quotation Paid yielded Paid Rs 15,000 and Pending Rs 27,000.
+  * Editing Delivery Qty saved into local tracker metadata.
+  * Search/filter, desktop collapse and mobile drawer were checked without JavaScript errors.
+  * Inline JavaScript, tracker JS and Service Worker pass syntax checks.
+- LIMITATION: Entire installed PWA/browser app end-to-end navigation on localhost/file URL is blocked by the tool environment; live GitHub Pages deployment, Android installation, cloud sync and native print were not end-to-end tested.
+- Tracker metadata is local to browser profile and only transfers via included JSON Backup Export / Import. Cloud sync of original quotations is separate.

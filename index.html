@@ -1155,7 +1155,7 @@
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script></head><body>
+    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-job-tracker.css?v=50"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script></head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">◀</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
   <div class="sfw-ws-scroll">
@@ -1189,6 +1189,38 @@
   </div>
 </aside>
 <div class="no-print" id="sfw-workspace-backdrop" aria-hidden="true"></div>
+<!-- Step 50: compact quotation tracking only — never included in printed invoice or quotation. -->
+<aside id="sfw-job-tracker" class="no-print sfw-jt-closed" aria-label="Quotation job tracker">
+  <header class="sfw-jt-heading">
+    <button type="button" class="sfw-jt-fold" id="sfw-jt-fold" aria-expanded="false" aria-label="Expand quotation job tracker" title="Expand quotation tracker">◀</button>
+    <div class="sfw-jt-title"><strong>Quotation Jobs</strong><small>ORDER · DELIVERY · PAYMENT</small></div>
+    <button type="button" class="sfw-jt-dismiss" id="sfw-jt-dismiss" aria-label="Close job tracker">×</button>
+  </header>
+  <section class="sfw-jt-tools">
+    <input id="sfw-jt-search" class="sfw-jt-search" type="search" placeholder="Search quotation, PO or RD..." aria-label="Search quotation jobs" autocomplete="off">
+    <div id="sfw-jt-filters" class="sfw-jt-filter" role="group" aria-label="Filter quotation jobs">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="incomplete" aria-pressed="false">Incomplete</button>
+      <button type="button" data-filter="complete" aria-pressed="false">Complete</button>
+      <button type="button" data-filter="unpaid" aria-pressed="false">Unpaid</button>
+      <button type="button" data-filter="paid" aria-pressed="false">Paid</button>
+    </div>
+    <div class="sfw-jt-subrow"><span id="sfw-jt-count">Loading saved quotations…</span><span><button type="button" id="sfw-jt-refresh">Refresh</button> · <button type="button" id="sfw-jt-export">CSV</button></span></div>
+  </section>
+  <div class="sfw-jt-list" id="sfw-jt-list" aria-label="Saved quotation jobs"></div>
+  <footer class="sfw-jt-summary" aria-label="Quotation payment totals">
+    <div id="sfw-jt-summary-caption" class="sfw-jt-summary-caption">Totals across all saved quotations</div>
+    <div class="sfw-jt-money">
+      <div><small>Total Rs</small><strong id="sfw-jt-total">Rs 0.00</strong></div>
+      <div class="sfw-jt-paid"><small>Paid Rs</small><strong id="sfw-jt-paid">Rs 0.00</strong></div>
+      <div class="sfw-jt-pending"><small>Pending Rs</small><strong id="sfw-jt-pending">Rs 0.00</strong></div>
+    </div>
+    <p class="sfw-jt-note">Tick Paid when fully paid. Tracker edits are saved locally and do not rewrite original quotations. Include a Backup Export before changing devices.</p>
+  </footer>
+</aside>
+<div id="sfw-jt-overlay" class="no-print" aria-hidden="true"></div>
+<button type="button" id="sfw-jt-mobile-open" class="no-print" aria-controls="sfw-job-tracker" aria-expanded="false">▤ Quotation Jobs</button>
+
 <button class="no-print" id="sfw-workspace-toggle" type="button" aria-controls="sfw-workspace" aria-expanded="false">☰ Workspace</button>
 <input id="sfw-template-quotation" type="hidden" value="original">
 <input id="sfw-template-invoice" type="hidden" value="original">
@@ -2688,7 +2720,7 @@
         const list=document.getElementById('items-list'); list.innerHTML='';
         deliverySequenceCounter = 0;
         if(data.items && data.items.length) data.items.forEach(item=>addItem(item)); else addItem();
-        if(data.fields) Object.entries(data.fields).forEach(([id,d])=>{const el=document.getElementById(id); if(!el || el.closest('#settings-modal') || el.type === 'file') return; if(d.type==='checkbox'||d.type==='radio') el.checked=!!d.checked; else if(id!=='in-qno') el.value=d.value ?? el.value;});
+        if(data.fields) Object.entries(data.fields).forEach(([id,d])=>{const el=document.getElementById(id); if(!el || el.closest('#settings-modal') || el.closest('#sfw-job-tracker') || el.type === 'file') return; if(d.type==='checkbox'||d.type==='radio') el.checked=!!d.checked; else if(id!=='in-qno') el.value=d.value ?? el.value;});
         const savedStamp=document.getElementById('out-stamp');
         if (savedStamp) {
             const stampData = data.stampSrc || '';
@@ -2711,7 +2743,7 @@
         showCustomWarning(() => {
             let drafts = JSON.parse(localStorage.getItem('sfg_all_drafts') || '{}');
             delete drafts[key];
-            localStorage.setItem('sfg_all_drafts', JSON.stringify(drafts));
+            localStorage.setItem('sfg_all_drafts', JSON.stringify(drafts)); window.SFWJobTracker?.refresh?.(true);
             const autos = readDraftStore(AUTO_DRAFTS_KEY);
             delete autos[key];
             localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify(autos));
@@ -2744,7 +2776,7 @@
         showCustomWarning(() => {
             let drafts = JSON.parse(localStorage.getItem('sfg_all_drafts') || '{}');
             delete drafts[key];
-            localStorage.setItem('sfg_all_drafts', JSON.stringify(drafts));
+            localStorage.setItem('sfg_all_drafts', JSON.stringify(drafts)); window.SFWJobTracker?.refresh?.(true);
             const autos = readDraftStore(AUTO_DRAFTS_KEY);
             delete autos[key];
             localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify(autos));
@@ -2789,7 +2821,7 @@
         const items=[];
         document.querySelectorAll('.item-entry').forEach(entry=>items.push({desc:entry.querySelector('.i-desc')?.value||'',delDate:entry.querySelector('.i-del-date')?.value||'',doNo:entry.querySelector('.i-dono')?.value||'',deliverySequence:entry.dataset.deliverySequence||'',deliveryRecordedDate:entry.dataset.deliveryRecordedDate||'',deliveryDateSequence:entry.dataset.deliveryDateSequence||'',size:entry.querySelector('.i-size')?.value||'',l:entry.querySelector('.i-left')?.checked||false,r:entry.querySelector('.i-right')?.checked||false,qty:entry.querySelector('.i-qty')?.value||'',price:entry.querySelector('.i-price')?.value||'',originalFormer:entry.querySelector('.i-original-former')?.checked||false,originalQty:entry.querySelector('.i-original-qty')?.value||''}));
         const fields={};
-        document.querySelectorAll('input, textarea, select').forEach(el=>{if(!el.id||el.type==='file'||el.closest('#settings-modal')) return; fields[el.id]=(el.type==='checkbox'||el.type==='radio')?{type:el.type,checked:el.checked}:{type:el.type,value:el.value};});
+        document.querySelectorAll('input, textarea, select').forEach(el=>{if(!el.id||el.type==='file'||el.closest('#settings-modal')||el.closest('#sfw-job-tracker')) return; fields[el.id]=(el.type==='checkbox'||el.type==='radio')?{type:el.type,checked:el.checked}:{type:el.type,value:el.value};});
         const rdNo=getVal('in-rdno').trim(), qNo=getVal('in-qno').trim(), subject=getVal('in-subject').trim();
         const stampEl=document.getElementById('out-stamp');
         const stampSrc=(stampEl && stampEl.src && stampEl.src.startsWith('data:')) ? stampEl.src : '';
@@ -2899,7 +2931,7 @@
                 // the current draft to the Dashboard / Google Sheets collection.
                 const saved = readDraftStore('sfg_all_drafts');
                 saved[currentDraftKey] = data;
-                localStorage.setItem('sfg_all_drafts', JSON.stringify(saved));
+                localStorage.setItem('sfg_all_drafts', JSON.stringify(saved)); window.SFWJobTracker?.refresh?.(true);
                 const auto = readDraftStore(AUTO_DRAFTS_KEY);
                 if (Object.prototype.hasOwnProperty.call(auto, currentDraftKey)) {
                     delete auto[currentDraftKey];
@@ -2945,7 +2977,9 @@
         const drafts = JSON.stringify({
             backupVersion: 2,
             savedDrafts: readDraftStore('sfg_all_drafts'),
-            autoDrafts: readDraftStore(AUTO_DRAFTS_KEY)
+            autoDrafts: readDraftStore(AUTO_DRAFTS_KEY),
+            jobTracker: readDraftStore('sfw_quotation_job_tracker_v1'),
+            paymentMetadata: readDraftStore('sfg_document_payment_metadata_v1')
         });
         let blob = new Blob([drafts], { type: 'application/json' });
         let a = document.createElement('a');
@@ -2970,6 +3004,12 @@
                 if (backup && backup.backupVersion === 2 && backup.savedDrafts && backup.autoDrafts) {
                     localStorage.setItem('sfg_all_drafts', JSON.stringify({ ...readDraftStore('sfg_all_drafts'), ...backup.savedDrafts }));
                     localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify({ ...readDraftStore(AUTO_DRAFTS_KEY), ...backup.autoDrafts }));
+                    if (backup.jobTracker && typeof backup.jobTracker === 'object' && !Array.isArray(backup.jobTracker)) {
+                        localStorage.setItem('sfw_quotation_job_tracker_v1', JSON.stringify({ ...readDraftStore('sfw_quotation_job_tracker_v1'), ...backup.jobTracker }));
+                    }
+                    if (backup.paymentMetadata && typeof backup.paymentMetadata === 'object' && !Array.isArray(backup.paymentMetadata)) {
+                        localStorage.setItem('sfg_document_payment_metadata_v1', JSON.stringify({ ...readDraftStore('sfg_document_payment_metadata_v1'), ...backup.paymentMetadata }));
+                    }
                 } else if (backup && typeof backup === 'object' && !Array.isArray(backup)) {
                     // Legacy (Step 01) backup files contain one flat collection.
                     localStorage.setItem('sfg_all_drafts', JSON.stringify({ ...readDraftStore('sfg_all_drafts'), ...backup }));
@@ -2977,6 +3017,7 @@
                     throw new Error('Invalid backup file');
                 }
                 updateDraftDropdown();
+                window.SFWJobTracker?.refresh?.(true);
                 showCustomAlert('Imported successfully!', 'Success');
             } catch (error) {
                 console.warn('Draft import failed:', error);
@@ -3051,7 +3092,7 @@
                 changed=true;
             }
             if(changed){
-                try {localStorage.setItem('sfg_all_drafts',JSON.stringify(saved));}
+                try {localStorage.setItem('sfg_all_drafts',JSON.stringify(saved));window.SFWJobTracker?.refresh?.(true);}
                 catch(error){throw Error('Browser storage is full. Export a backup and free storage before syncing.');}
                 updateDraftDropdown();
             }
@@ -3497,7 +3538,7 @@
                 sfwDesign: window.SFWDesign?.snapshot?.() || null,
                 completeDateManualOverride };
             document.querySelectorAll('input, textarea, select').forEach(el => {
-                if (!el.id || el.type === 'file') return;
+                if (!el.id || el.type === 'file' || el.closest('#sfw-job-tracker')) return;
                 state.fields[el.id] = (el.type === 'checkbox' || el.type === 'radio')
                     ? {type: el.type, checked: el.checked}
                     : {type: el.type, value: el.value};
@@ -3532,7 +3573,7 @@
             ['sfw-template-quotation','sfw-template-invoice'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='original';});
             Object.entries(state.fields || {}).forEach(([id, data]) => {
                 const el = document.getElementById(id);
-                if (!el || el.type === 'file') return;
+                if (!el || el.type === 'file' || el.closest('#sfw-job-tracker')) return;
                 if (data.type === 'checkbox' || data.type === 'radio') el.checked = !!data.checked;
                 else el.value = data.value ?? '';
             });
@@ -4008,7 +4049,7 @@
     }
 
 </script>
-<script defer src="sfw-workspace.js?v=41"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
+<script defer src="sfw-workspace.js?v=41"></script><script defer src="sfw-job-tracker.js?v=50"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
 <script defer src="sfw-pwa.js?v=46"></script>
 </body>
 </html>
