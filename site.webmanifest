@@ -1,22 +1,26 @@
 {
+  "id": "./",
   "name": "SFW Quotation and Invoice System 2.0",
   "short_name": "SFW 2.0",
-  "description": "SFW Quotation and Invoice System",
-  "start_url": "./",
+  "description": "Shehani Fiber Works \u2014 Quotation, Invoice and Delivery Orders",
+  "start_url": "./index.html",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#004085",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
