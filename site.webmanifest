@@ -2,13 +2,15 @@
   "id": "./",
   "name": "SFW Quotation and Invoice System 2.0",
   "short_name": "SFW 2.0",
-  "description": "Shehani Fiber Works — Quotation, Invoice and Delivery Orders",
+  "description": "Shehani Fiber Works — Quotation, Invoice and Delivery Orders. Developer: VibeX App Solutions.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#004085",
+  "developer_name": "VibeX App Solutions",
+  "version": "2.0",
   "icons": [
     {
       "src": "icon-192.png",
