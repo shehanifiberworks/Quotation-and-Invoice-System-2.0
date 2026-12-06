@@ -127,3 +127,39 @@ body.sfw-workspace-dark .preview-container{background:#fff!important;filter:none
   .preview-container.sfw-design-custom .info-grid{color:#172c46!important}
   .preview-container.sfw-design-custom #out-pono{color:#b52030!important}
 }
+
+/* Step42: single sheet primary colour, independent item-description text, live design. */
+.preview-container.sfw-design-custom #out-subject,
+.preview-container.sfw-design-custom .subject-bar{
+ background:var(--sfw-design-primary)!important;
+ background-color:var(--sfw-design-primary)!important;
+ color:var(--sfw-primary-contrast,#fff)!important;
+ border-color:var(--sfw-design-primary)!important;
+}
+.preview-container.sfw-design-custom #quote-table thead th,
+.preview-container.sfw-design-custom #quote-table th,
+.preview-container.sfw-design-custom .total-banner{
+ background:var(--sfw-design-primary)!important;
+ background-color:var(--sfw-design-primary)!important;
+ color:var(--sfw-primary-contrast,#fff)!important;
+}
+/* Never tint customer and reference details; body text controls item table only. */
+.preview-container.sfw-design-custom #quote-table #out-table-body td{color:var(--sfw-design-body)!important}
+.preview-container.sfw-design-custom #quote-table #out-table-body td.sfw-desc-cell,
+.preview-container.sfw-design-custom #quote-table #out-table-body td.sfw-desc-cell .delivery-meta{
+ color:var(--sfw-design-desc-color)!important;
+}
+/* General: entries appear vertically; scroll only within compact left settings dock. */
+@media screen {
+  #settings-modal .settings-body{overflow-y:auto!important;scrollbar-gutter:stable;overscroll-behavior:contain}
+  #settings-modal #sfw-settings-standard{display:flex!important;flex-direction:column!important;gap:10px!important}
+  #settings-modal #sfw-settings-standard[hidden]{display:none!important}
+  #settings-modal #sfw-settings-standard>.settings-section{display:block!important;margin:0!important}
+  #settings-modal #sfw-settings-standard>.settings-section[hidden]{display:block!important}
+  #settings-modal #settings-terms-list,#settings-modal #settings-notes-list,#settings-modal #settings-customer-list,#settings-modal #settings-address-list{display:flex!important;flex-direction:column!important;gap:3px}
+  #settings-modal .sfw-v41-list-pager,#settings-modal #sfw-general-menu{display:none!important}
+  #settings-modal #sfw-settings-standard .settings-section-title{font-size:12px!important}
+  #settings-modal #sfw-settings-standard .settings-list-row input{min-width:0;flex:1}
+  #settings-modal #sfw-settings-standard .settings-list-row button:disabled{cursor:not-allowed}
+  #settings-modal .sfw-settings-tabs{position:sticky!important;top:0;z-index:12;background:#fff}
+}

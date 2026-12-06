@@ -1138,7 +1138,7 @@
             .items-pricing-box .sfg-classic-middle .hand-icons {justify-content:start!important;}
         }
 
-    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=41"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=41"></script><link rel="stylesheet" href="sfw-step41.css?v=41"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=41"></script></head><body>
+    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=42"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=42"></script><link rel="stylesheet" href="sfw-step41.css?v=42"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=42"></script></head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">◀</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
   <div class="sfw-ws-scroll">
@@ -1215,8 +1215,8 @@
 </div>
 </div>                </div>                <div class="btn-group">                    <button class="btn-add" onclick="addItem()">+ Add</button>                    <button class="btn-del" onclick="delItem()">- Delete</button>                </div>            </div>
             <div class="row" style="margin-top: 10px;">                <label>Value added Tax:</label>                 <input type="number" id="in-tax" value="0" oninput="sync(); checkAutoSave();" style="width: 80px; flex: none;">                <label style="width: auto; font-size: 11px;">                    <input type="checkbox" id="chk-show-tax" onchange="sync(); checkAutoSave();"> Show in Quote                </label>            </div>
-            <div class="terms-box" id="quotation-terms-box">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="chk-est" onchange="sync(); checkAutoSave();" checked> Above information is an estimate of goods / services</div>                <div><input type="checkbox" id="chk-req" onchange="sync(); checkAutoSave();" checked> At the Request of Mr. <input type="text" id="in-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="sync(); checkAutoSave();"></div>                <div><input type="checkbox" id="chk-price" onchange="sync(); checkAutoSave();" checked> Pricing Including of all material charges.</div>                <div><input type="checkbox" id="chk-adv" onchange="sync(); checkAutoSave();" checked> Please give <input type="text" id="in-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();">% Advance payment.</div>                <div id="custom-quotation-terms"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
-            <div class="terms-box" id="invoice-terms-box" style="display: none;">                <p style="margin-bottom: 5px;">NOTICE / NOTES</p>                <div><input type="checkbox" id="inv-chk-1" onchange="sync(); checkAutoSave();" checked> Above information is an estimate of goods / services</div>                <div><input type="checkbox" id="inv-chk-2" onchange="sync(); checkAutoSave();" checked> At the Request of Mr. <input type="text" id="inv-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="onInvoiceRequestNameInput(this)"></div>                <div><input type="checkbox" id="inv-chk-3" onchange="sync(); checkAutoSave();" checked> Pricing Including of all material charges.</div>                <div><input type="checkbox" id="inv-chk-4" onchange="sync(); checkAutoSave();" checked> An advance payment of <input type="text" id="inv-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();">% has been received for this order.</div>                <div style="margin-top: 5px;"><label style="width: auto; font-weight: bold;">Advance Amount:</label> <input type="number" id="inv-advance-amount" value="0" oninput="sync(); checkAutoSave();" style="width: 100px;"></div>                <div id="custom-invoice-notes"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="inv-chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
+            <div class="terms-box" id="quotation-terms-box">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="chk-est" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="chk-req" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-1">At the Request of Mr. </span><input type="text" id="in-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-1"></span></div>                <div><input type="checkbox" id="chk-price" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="chk-adv" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-3">Please give </span><input type="text" id="in-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-3">% Advance payment.</span></div>                <div id="custom-quotation-terms"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
+            <div class="terms-box" id="invoice-terms-box" style="display: none;">                <p style="margin-bottom: 5px;">NOTICE / NOTES</p>                <div><input type="checkbox" id="inv-chk-1" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="inv-chk-2" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-1">At the Request of Mr. </span><input type="text" id="inv-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="onInvoiceRequestNameInput(this)"><span id="sfw-i-suffix-1"></span></div>                <div><input type="checkbox" id="inv-chk-3" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="inv-chk-4" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-3">An advance payment of </span><input type="text" id="inv-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-i-suffix-3">% has been received for this order.</span></div>                <div style="margin-top: 5px;"><label style="width: auto; font-weight: bold;">Advance Amount:</label> <input type="number" id="inv-advance-amount" value="0" oninput="sync(); checkAutoSave();" style="width: 100px;"></div>                <div id="custom-invoice-notes"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="inv-chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
             <div class="draft-manager-box" id="sfw-drafts-section">                <p style="margin: 0 0 5px 0; font-size: 12px; font-weight: bold;">Saved Drafts Manager <span class="sfg-draft-tag">AUTO SAVE</span></p>                <div style="display: flex; gap: 5px; margin-bottom: 5px;">                    <select id="draft-select" style="flex: 1; padding: 4px; font-size: 12px;" onchange="loadSelectedDraft()">                        <option value="">-- Select Saved Draft --</option>                    </select>                    <button class="btn-del" onclick="promptDeleteSelectedDraft()" style="padding: 4px 10px; font-size: 11px; margin: 0;">Delete</button>                </div>                <div style="display: flex; gap: 5px;">                    <button class="draft-btn" onclick="exportDraftsFile()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#28a745, #218838);">📥 Export Backup File</button>                    <button class="draft-btn" onclick="document.getElementById('import-file-input').click()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#17a2b8, #138496);">📤 Import Backup File</button>                    <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDraftsFile(event)">                </div>            </div>
             <div class="upload-section">                <label style="font-size: 12px; font-weight: bold;">Upload stamp:</label><br>                <div class="upload-controls">                    <input type="file" id="in-stamp-file" accept="image/*" onchange="handleStamp(event)" style="font-size: 11px; width: 100%;">
                     <button class="btn-img-del" onclick="deleteStamp()">Delete Image</button>
@@ -2471,26 +2471,35 @@
             if(termsList && termsSection) {
                 termsList.innerHTML = '';
                 let hasTerms = false;
+                // Render saved General settings text safely (never interpret as HTML).
+                const texts = getSettings();
+                const formatNote = (s, requestName, advance) => String(s || '')
+                    .replaceAll('{request_name}', requestName)
+                    .replaceAll('{advance}', advance);
+                const addLine = value => {
+                    const line = document.createElement('div');
+                    line.textContent = '• ' + value;
+                    termsList.appendChild(line);
+                    hasTerms = true;
+                };
                 if (currentDocType === 'QUOTATION') {
-                    if(termsTitle) termsTitle.innerText = "TERMS & CONDITIONS";
-                    const qChecks = [
-                        ['chk-est', 'Above information is an estimate of goods / services'],
-                        ['chk-req', `At the Request of Mr. ${getVal('in-req-name')}`],
-                        ['chk-price', 'Pricing Including of all material charges.'],
-                        ['chk-adv', `Please give ${getVal('in-adv-val')}% Advance payment.`]
-                    ];
-                    qChecks.forEach(([id,text]) => { const el=document.getElementById(id); if(el && el.checked){ termsList.innerHTML += '• '+text+'<br>'; hasTerms=true; } });
-                    document.querySelectorAll('#custom-quotation-terms input[type="checkbox"]').forEach(el => { if(el.checked){ termsList.innerHTML += '• '+(el.dataset.text||'')+'<br>'; hasTerms=true; } });
+                    if(termsTitle) termsTitle.innerText = 'TERMS & CONDITIONS';
+                    const values = (texts.terms || DEFAULT_TERMS).map(s => formatNote(s, getVal('in-req-name'), getVal('in-adv-val')));
+                    ['chk-est', 'chk-req', 'chk-price', 'chk-adv'].forEach((id, i) => {
+                        if (document.getElementById(id)?.checked) addLine(values[i] || DEFAULT_TERMS[i]);
+                    });
+                    document.querySelectorAll('#custom-quotation-terms input[type="checkbox"]').forEach(el => {
+                        if (el.checked) addLine(el.dataset.text || '');
+                    });
                 } else {
-                    if(termsTitle) termsTitle.innerText = "NOTICE / NOTES";
-                    const iChecks = [
-                        ['inv-chk-1', 'Above information is an estimate of goods / services'],
-                        ['inv-chk-2', `At the Request of Mr. ${getVal('inv-req-name')}`],
-                        ['inv-chk-3', 'Pricing Including of all material charges.'],
-                        ['inv-chk-4', `An advance payment of ${getVal('inv-adv-val')}% has been received for this order.`]
-                    ];
-                    iChecks.forEach(([id,text]) => { const el=document.getElementById(id); if(el && el.checked){ termsList.innerHTML += '• '+text+'<br>'; hasTerms=true; } });
-                    document.querySelectorAll('#custom-invoice-notes input[type="checkbox"]').forEach(el => { if(el.checked){ termsList.innerHTML += '• '+(el.dataset.text||'')+'<br>'; hasTerms=true; } });
+                    if(termsTitle) termsTitle.innerText = 'NOTICE / NOTES';
+                    const values = (texts.notes || DEFAULT_NOTES).map(s => formatNote(s, getVal('inv-req-name'), getVal('inv-adv-val')));
+                    ['inv-chk-1', 'inv-chk-2', 'inv-chk-3', 'inv-chk-4'].forEach((id, i) => {
+                        if (document.getElementById(id)?.checked) addLine(values[i] || DEFAULT_NOTES[i]);
+                    });
+                    document.querySelectorAll('#custom-invoice-notes input[type="checkbox"]').forEach(el => {
+                        if (el.checked) addLine(el.dataset.text || '');
+                    });
                 }
                 termsSection.style.visibility = hasTerms ? 'visible' : 'hidden';
             }
@@ -3058,7 +3067,7 @@
         'Above information is an estimate of goods / services',
         'At the Request of Mr. {request_name}',
         'Pricing Including of all material charges.',
-        'An advance payment of {advance}% has been received for this order.'
+        'Please give {advance}% Advance payment.'
     ];
     const DEFAULT_NOTES = [
         'Above information is an estimate of goods / services',
@@ -3103,10 +3112,19 @@
         customerBox.innerHTML = ''; addressBox.innerHTML = ''; termsBox.innerHTML = ''; notesBox.innerHTML = '';
         st.customers.forEach(v => customerBox.appendChild(makeSettingsRow(v, null, 'Customer name')));
         st.addresses.forEach(v => addressBox.appendChild(makeSettingsRow(v, null, 'Customer address')));
-        (Array.isArray(st.terms) ? st.terms : []).slice(4).forEach(v => termsBox.appendChild(makeSettingsRow(v, null, 'New Term')));
-        (Array.isArray(st.notes) ? st.notes : []).slice(4).forEach(v => notesBox.appendChild(makeSettingsRow(v, null, 'New Notice / Note')));
-        document.getElementById('settings-q-no').value = st.quotationNumber;
-        document.getElementById('settings-do-no').value = st.doNumber;
+        (Array.isArray(st.terms) ? st.terms : []).forEach((v,i) => termsBox.appendChild(makeSettingsRow(v, null, i<4?'Standard term '+(i+1):'Additional term')));
+        (Array.isArray(st.notes) ? st.notes : []).forEach((v,i) => notesBox.appendChild(makeSettingsRow(v, null, i<4?'Standard note '+(i+1):'Additional note')));
+        for (const [box,kind] of [[termsBox,'Term'],[notesBox,'Note']]) {
+            Array.from(box.children).slice(0,4).forEach((row,i)=>{
+                row.dataset.standardIndex=String(i);
+                const remove=row.querySelector('button');if(remove){remove.disabled=true;remove.title='Edit this standard line instead of deleting it';remove.style.opacity='.4';}
+                const input=row.querySelector('input');if(input)input.setAttribute('aria-label',kind+' standard line '+(i+1));
+            });
+        }
+        const settingsQ=document.getElementById('settings-q-no'),settingsDO=document.getElementById('settings-do-no');
+        settingsQ.value=st.quotationNumber;settingsDO.value=st.doNumber;
+        settingsQ.dataset.initialNumber=String(st.quotationNumber);
+        settingsDO.dataset.initialNumber=String(st.doNumber);
     }
 
     function openSettingsModal() {
@@ -3146,6 +3164,13 @@
     }
 
     function saveSettings() {
+        for(const [id,label] of [['settings-terms-list','TERMS & CONDITIONS'],['settings-notes-list','NOTICE / NOTES']]) {
+            const inputs=[...document.querySelectorAll('#'+id+' .settings-list-row input')];
+            if(inputs.length<4||inputs.slice(0,4).some(input=>!input.value.trim())) {
+                showCustomAlert(label+' requires four non-empty standard lines. Edit their text rather than deleting them.','Settings');
+                return;
+            }
+        }
         const qEl = document.getElementById('settings-q-no');
         const doEl = document.getElementById('settings-do-no');
         const qStart = parseInt(qEl ? qEl.value : '', 10);
@@ -3155,22 +3180,28 @@
             doNumber: String(Number.isFinite(doStart) ? doStart : 300),
             customers: collectSettingsRows('settings-customer-list'),
             addresses: collectSettingsRows('settings-address-list'),
-            terms: DEFAULT_TERMS.concat(collectSettingsRows('settings-terms-list')),
-            notes: DEFAULT_NOTES.concat(collectSettingsRows('settings-notes-list'))
+            terms: collectSettingsRows('settings-terms-list'),
+            notes: collectSettingsRows('settings-notes-list')
         };
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(st));
         rebuildDatalist('customer-list', st.customers);
         rebuildDatalist('address-list', st.addresses);
-        localStorage.setItem('sfg_last_document_number', String(Math.max(0, parseInt(st.quotationNumber,10)-1)));
-        localStorage.setItem('sfg_last_quotation_number', String(Math.max(0, parseInt(st.quotationNumber,10)-1)));
-        localStorage.setItem('sfg_last_invoice_number', String(Math.max(0, parseInt(st.quotationNumber,10)-1)));
-        localStorage.setItem('sfg_last_do_number', String(Math.max(0, parseInt(st.doNumber,10)-1)));
-        const qInput = document.getElementById('in-qno');
-        if (qInput) qInput.value = String(st.quotationNumber);
-        const outQ = document.getElementById('out-qno');
-        const badge = document.getElementById('out-logo-badge');
-        if (outQ) outQ.innerText = String(st.quotationNumber);
-        if (badge) badge.innerText = String(st.quotationNumber);
+        // Changing Terms, Notes or customer lists must not renumber the active document.
+        const numberChanged=String(qEl?.value||'')!==String(qEl?.dataset.initialNumber||'');
+        const doChanged=String(doEl?.value||'')!==String(doEl?.dataset.initialNumber||'');
+        if(numberChanged){
+            localStorage.setItem('sfg_last_document_number', String(Math.max(0, parseInt(st.quotationNumber,10)-1)));
+            localStorage.setItem('sfg_last_quotation_number', String(Math.max(0, parseInt(st.quotationNumber,10)-1)));
+            localStorage.setItem('sfg_last_invoice_number', String(Math.max(0, parseInt(st.quotationNumber,10)-1)));
+            const qInput = document.getElementById('in-qno');
+            if(qInput) qInput.value=String(st.quotationNumber);
+            const outQ=document.getElementById('out-qno'),badge=document.getElementById('out-logo-badge');
+            if(outQ) outQ.innerText=String(st.quotationNumber);
+            if(badge) badge.innerText=String(st.quotationNumber);
+        }
+        if(doChanged) localStorage.setItem('sfg_last_do_number', String(Math.max(0,parseInt(st.doNumber,10)-1)));
+        if(qEl)qEl.dataset.initialNumber=String(st.quotationNumber);
+        if(doEl)doEl.dataset.initialNumber=String(st.doNumber);
         sync();
         applyCustomTermsAndNotes();
         sync();
@@ -3183,7 +3214,21 @@
         if(!qBox||!iBox) return;
         const oldQ={},oldI={}; qBox.querySelectorAll('input').forEach(x=>oldQ[x.dataset.index]=x.checked); iBox.querySelectorAll('input').forEach(x=>oldI[x.dataset.index]=x.checked);
         qBox.innerHTML=''; iBox.innerHTML='';
-        (st.terms||[]).slice(4).forEach((text,idx)=>{const row=document.createElement('div'),cb=document.createElement('input'); cb.type='checkbox';cb.id='custom-term-'+idx;cb.dataset.index=idx;cb.dataset.text=text;cb.checked=preserve&&oldQ[idx]!==undefined?oldQ[idx]:true;cb.onchange=()=>{sync();checkAutoSave();saveAllFormState();};const label=document.createElement('label');label.htmlFor=cb.id;label.textContent=' '+text;label.style.fontWeight='bold';row.append(cb,label);qBox.appendChild(row);});
+        const updateStandard=(prefix,values)=>{
+            for(const i of [0,2]){
+                const e=document.getElementById(`sfw-${prefix}-text-${i}`);
+                if(e)e.textContent=values[i]||'';
+            }
+            for(const i of [1,3]){
+                const token=i===1?'{request_name}':'{advance}',text=String(values[i]||'');
+                const n=text.indexOf(token),before=n>=0?text.slice(0,n):text,after=n>=0?text.slice(n+token.length):'';
+                const pre=document.getElementById(`sfw-${prefix}-prefix-${i}`),post=document.getElementById(`sfw-${prefix}-suffix-${i}`);
+                if(pre)pre.textContent=before;if(post)post.textContent=after;
+            }
+        };
+        updateStandard('q',st.terms||DEFAULT_TERMS);
+        updateStandard('i',st.notes||DEFAULT_NOTES);
+                (st.terms||[]).slice(4).forEach((text,idx)=>{const row=document.createElement('div'),cb=document.createElement('input'); cb.type='checkbox';cb.id='custom-term-'+idx;cb.dataset.index=idx;cb.dataset.text=text;cb.checked=preserve&&oldQ[idx]!==undefined?oldQ[idx]:true;cb.onchange=()=>{sync();checkAutoSave();saveAllFormState();};const label=document.createElement('label');label.htmlFor=cb.id;label.textContent=' '+text;label.style.fontWeight='bold';row.append(cb,label);qBox.appendChild(row);});
         (st.notes||[]).slice(4).forEach((text,idx)=>{const row=document.createElement('div'),cb=document.createElement('input'); cb.type='checkbox';cb.id='custom-note-'+idx;cb.dataset.index=idx;cb.dataset.text=text;cb.checked=preserve&&oldI[idx]!==undefined?oldI[idx]:true;cb.onchange=()=>{sync();checkAutoSave();saveAllFormState();};const label=document.createElement('label');label.htmlFor=cb.id;label.textContent=' '+text;label.style.fontWeight='bold';row.append(cb,label);iBox.appendChild(row);});
     }
     function buildBarcodeText(totalAmountNum) {

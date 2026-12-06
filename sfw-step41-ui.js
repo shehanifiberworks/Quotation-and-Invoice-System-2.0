@@ -93,7 +93,7 @@ function settingsListPages(){
 }
 function init(){
  installDock();
- settingsListPages();
+ // General settings lists display every entry vertically (no page arrows).
  pager('sfw-template-gallery','sfw-templates-backdrop',6);
  pager('dashboard-drafts-list','dashboard-modal',4);
 }
