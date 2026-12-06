@@ -3,11 +3,25 @@
 
 
 
-<!DOCTYPE html><html lang="si"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>SFW Quotation and Invoice System</title>    <link rel="icon" href="favicon.ico?v=23" sizes="any">
-<link rel="icon" href="favicon-32x32.png?v=23" type="image/png" sizes="32x32">
-<link rel="icon" href="favicon-16x16.png?v=23" type="image/png" sizes="16x16">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=23" sizes="180x180">
-<link rel="manifest" href="site.webmanifest?v=23">    <script src="image/qrcode-offline.js?v=43"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
+<!DOCTYPE html><html lang="si"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>SFW Quotation and Invoice System</title>
+<meta name="description" content="SFW Quotation and Invoice System — Shehani Fiber Works">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SFW Quotation and Invoice System 2.0">
+<meta property="og:description" content="Shehani Fiber Works · Quotation & Invoice Workspace">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:site_name" content="SFW Quotation and Invoice System">
+<meta property="og:url" content="https://shehanifiberworks.github.io/">
+<meta property="og:image" content="https://shehanifiberworks.github.io/sfw-social-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shehanifiberworks.github.io/sfw-social-preview.jpg">
+    <link rel="icon" href="favicon.ico?v=45" sizes="any">
+<link rel="icon" href="favicon-32x32.png?v=45" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon-16x16.png?v=45" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=45" sizes="180x180">
+<link rel="manifest" href="site.webmanifest?v=45">    <script src="image/qrcode-offline.js?v=43"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
         :root {
             --dark-blue: #004085;
             --light-gray: #e9ecef;
@@ -1138,7 +1152,10 @@
             .items-pricing-box .sfg-classic-middle .hand-icons {justify-content:start!important;}
         }
 
-    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=44"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script></head><body>
+
+/* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
+.preview-container #qrcode-wrap { position:relative;top:3.4mm; }
+    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script></head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">◀</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
   <div class="sfw-ws-scroll">
@@ -1553,10 +1570,12 @@
         const remembered = parseInt(localStorage.getItem(QUOTATION_NUMBER_KEY),10);
         const configured = parseInt(getSettings().quotationNumber,10);
         const legacy = parseInt(localStorage.getItem('sfg_last_document_number'),10);
-        let nextQ = highest > 0 ? highest + 1 : (
-            Number.isFinite(remembered)&&remembered>0 ? remembered :
-            Number.isFinite(legacy)&&legacy>0 ? legacy+1 :
-            Number.isFinite(configured)&&configured>0 ? configured : 1000
+        const nextQ=Math.max(
+            1000,
+            highest>0?highest+1:0,
+            Number.isSafeInteger(remembered)&&remembered>0?remembered:0,
+            Number.isSafeInteger(configured)&&configured>0?configured:0,
+            Number.isSafeInteger(legacy)&&legacy>0?legacy+1:0
         );
         localStorage.setItem('sfg_last_document_number',String(nextQ));
         localStorage.setItem('sfg_last_quotation_number',String(nextQ));
@@ -3312,6 +3331,8 @@
         if(list)addItem();
         applyCustomTermsAndNotes(false);
         currentForm?.querySelectorAll('.terms-box input[type=checkbox]').forEach(el=>el.checked=false);
+        // QR code belongs to the blank sheet template and remains visible after Clear All.
+        for(const id of ['chk-show-qr','inv-chk-show-qr']) { const el=document.getElementById(id);if(el)el.checked=true; }
         setDocType('QUOTATION');
         isLoadingDraft=false;
         window.SFWWorkspace37?.applyForType('QUOTATION');
@@ -3566,9 +3587,35 @@
         applyCustomTermsAndNotes(false);
         const params = new URLSearchParams(location.search);
         const editKey = params.get('edit') === '1' ? params.get('key') : null;
-        const savedKey = editKey || localStorage.getItem('sfg_current_draft_key');
-        if (savedKey && (readDraftStore(AUTO_DRAFTS_KEY)[savedKey] || readDraftStore('sfg_all_drafts')[savedKey])) openDraftFromDashboard(savedKey, !editKey);
-        else if(!restoreAllFormState()) { window.SFWDesign?.resetForNew?.(); const prInput=document.getElementById('in-pono'); if(prInput && !prInput.value) prInput.value='.............................'; const qInput=document.getElementById('in-qno'); if(qInput && !qInput.value) qInput.value=getNextQuotationNumber(); sync(); }
+        // Only an explicitly requested edit/preview URL may auto-open a saved sheet.
+        // Ordinary visits always open a fresh sheet; Saved Drafts are never deleted.
+        if(params.get('view')==='sheet') { resetEditHistory(); return; }
+        if(editKey && (readDraftStore(AUTO_DRAFTS_KEY)[editKey] || readDraftStore('sfg_all_drafts')[editKey])) {
+            openDraftFromDashboard(editKey,false);
+        } else {
+            const previous=localStorage.getItem(FORM_STATE_KEY);
+            if(previous) {try{localStorage.setItem('sfw_previous_session_recovery_v45',previous);}catch(_){}}
+            sfwClearEntireEditor();
+            const prInput=document.getElementById('in-pono'); if(prInput)prInput.value='.............................';
+            const qInput=document.getElementById('in-qno');
+            // Clear already called sync(), which allocated the next number.
+            // Reusing it avoids consuming another sequence number on first load.
+            if(qInput && !qInput.value.trim())qInput.value=getNextQuotationNumber();
+            setTodaysDate();
+            // Two standard quotation/note lines and QR are enabled on a new sheet.
+            for(const id of ['chk-est','chk-price','inv-chk-1','inv-chk-3','chk-show-qr','inv-chk-show-qr']) {
+                const el=document.getElementById(id);if(el)el.checked=true;
+            }
+            sync(); saveAllFormState();
+            // Account for a higher remote number when cloud is configured.
+            const initialNo=qInput?.value;
+            getNextQuotationNumberFromGoogleSheet().then(remote=>{
+                const n=Number(remote);
+                if(!Number.isSafeInteger(n)||n<=0||!qInput||qInput.value!==initialNo||currentDraftKey)return;
+                const next=String(Math.max(n,Number(initialNo)||0));
+                if(next!==qInput.value){qInput.value=next;localStorage.setItem(QUOTATION_NUMBER_KEY,String(Number(next)+1));sync();saveAllFormState();}
+            }).catch(()=>{});
+        }
         resetEditHistory();
     };
 

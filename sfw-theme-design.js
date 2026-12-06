@@ -263,28 +263,63 @@ function renderSettings(){
  for(const k of ['logoQuotation','logoInvoice','signature']){$('sfw-design-'+k+'-file').addEventListener('change',ev=>pick(k,ev));$('sfw-design-reset-'+k).addEventListener('click',()=>setAsset(k,''));}
 }
 const COMPANY_LIB_KEY='sfw_company_seal_library_v44';
-function getCompanyLibrary(){try{const x=JSON.parse(localStorage.getItem(COMPANY_LIB_KEY)||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.id==='string'&&safeAsset(v.src)).slice(0,12):[];}catch(e){return [];}}
-function putCompanyLibrary(entries){try{localStorage.setItem(COMPANY_LIB_KEY,JSON.stringify(entries));return true;}catch(e){msg('Not enough browser storage for company seal library.',true);return false;}}
+const SEAL_DB='sfw_seal_library_v45';
 function cleanName(s){return String(s||'Company Seal').trim().replace(/[<>"'&]/g,'').slice(0,64)||'Company Seal';}
-function updateCompanyLibrary(){
+function sealDatabase(){return new Promise((resolve,reject)=>{
+ if(!('indexedDB' in window))return reject(new Error('This browser does not support IndexedDB.'));
+ const request=indexedDB.open(SEAL_DB,1);
+ request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('company'))db.createObjectStore('company',{keyPath:'id'});};
+ request.onerror=()=>reject(request.error||new Error('Cannot open seal storage.'));
+ request.onsuccess=()=>resolve(request.result);
+});}
+async function dbOperation(mode,action){const db=await sealDatabase();try{return await new Promise((resolve,reject)=>{
+ const tx=db.transaction('company',mode),store=tx.objectStore('company');let response;
+ try{response=action(store);}catch(e){reject(e);return;}
+ let result;
+ if(response){response.onsuccess=()=>{result=response.result;};response.onerror=()=>reject(response.error||new Error('Seal storage operation failed.'));}
+ tx.oncomplete=()=>resolve(result);
+ tx.onerror=()=>reject(tx.error||new Error('Seal storage transaction failed.'));
+ tx.onabort=()=>reject(tx.error||new Error('Seal storage transaction cancelled.'));
+});}finally{db.close();}}
+async function getCompanyLibrary(){
+ const list=await dbOperation('readonly',store=>store.getAll());
+ const good=(Array.isArray(list)?list:[]).filter(x=>x?.id&&safeAsset(x.src));
+ // Read older browser-storage entries without removing or changing their backups.
+ let legacy=[];try{legacy=JSON.parse(localStorage.getItem(COMPANY_LIB_KEY)||'[]');}catch(_){}
+ for(const item of Array.isArray(legacy)?legacy:[]){if(item?.id&&safeAsset(item.src)&&!good.some(x=>x.id===item.id))good.push(item);}
+ return good.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,100);
+}
+async function updateCompanyLibrary(selectId){
  const list=$('sfw-company-saved-select');if(!list)return;
- const old=list.value;const entries=getCompanyLibrary();list.replaceChildren(new Option('— Choose saved seal —',''));
- for(const e of entries)list.append(new Option(e.name,e.id));if(entries.some(e=>e.id===old))list.value=old;
- const current=entries.find(x=>x.id===list.value),preview=$('sfw-company-saved-preview');
- if(preview){preview.hidden=!current;if(current)preview.src=current.src;else preview.removeAttribute('src');}
+ try{
+  const current=selectId||list.value,entries=await getCompanyLibrary();
+  list.replaceChildren(new Option('— Choose saved seal —',''));
+  for(const e of entries)list.append(new Option(e.name,e.id));
+  if(entries.some(e=>e.id===current))list.value=current;
+  const selected=entries.find(e=>e.id===list.value),preview=$('sfw-company-saved-preview');
+  if(preview){preview.hidden=!selected;if(selected)preview.src=selected.src;else preview.removeAttribute('src');}
+ }catch(e){msg('Cannot read saved seal images: '+e.message,true);}
 }
-function selectedCompanySeal(){return getCompanyLibrary().find(x=>x.id===$('sfw-company-saved-select')?.value);}
-function saveCompanySeal(){
- const data=safeAsset(state.companySeal);if(!data){msg('First upload a company seal to the current sheet.',true);return;}
- const name=cleanName($('sfw-company-name')?.value),old=getCompanyLibrary();
- const existing=old.find(e=>e.src===data);
- if(existing){msg('This image is already saved as '+existing.name+'.');updateCompanyLibrary();return;}
- const next=[{id:'seal_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,src:data},...old].slice(0,12);
- if(putCompanyLibrary(next)){updateCompanyLibrary();$('sfw-company-saved-select').value=next[0].id;$('sfw-company-saved-select').dispatchEvent(new Event('change'));msg('Company seal saved in this browser.');}
+async function selectedCompanySeal(){return (await getCompanyLibrary()).find(e=>e.id===$('sfw-company-saved-select')?.value);}
+async function saveCompanySeal(){
+ const data=safeAsset(state.companySeal);
+ if(!data){msg('Upload a company seal or choose one for the current sheet first.',true);return;}
+ try{
+  const entries=await getCompanyLibrary();const identical=entries.find(e=>e.src===data);
+  if(identical){await updateCompanyLibrary(identical.id);msg('This seal is already saved as '+identical.name+'.');return;}
+  const name=cleanName($('sfw-company-name')?.value);
+  const item={id:'seal_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,src:data,createdAt:Date.now()};
+  // Save independently of the current form/auto-draft and verify by reading back.
+  await dbOperation('readwrite',store=>store.put(item));
+  const verify=await dbOperation('readonly',store=>store.get(item.id));
+  if(!verify?.src)throw new Error('Seal could not be verified after saving.');
+  await updateCompanyLibrary(item.id);
+  msg('Company seal saved successfully on this device.');
+ }catch(e){msg('Company seal save failed: '+(e.message||String(e)),true);}
 }
-function loadCompanySeal(){const e=selectedCompanySeal();if(!e){msg('Choose a saved seal.',true);return;}state.companySeal=e.src;rotatePosition('company');apply();persist();msg('Company seal applied to this sheet only.');}
-function renameCompanySeal(){const e=selectedCompanySeal(),list=getCompanyLibrary();if(!e){msg('Choose a saved seal.',true);return;}const item=list.find(x=>x.id===e.id);item.name=cleanName($('sfw-company-name').value);if(putCompanyLibrary(list)){updateCompanyLibrary();$('sfw-company-saved-select').value=e.id;msg('Company seal renamed.');}}
-function deleteCompanySeal(){const e=selectedCompanySeal();if(!e){msg('Choose a saved seal.',true);return;}if(putCompanyLibrary(getCompanyLibrary().filter(x=>x.id!==e.id))){updateCompanyLibrary();msg('Saved seal deleted from library. Active sheet unchanged.');}}
+async function loadCompanySeal(){try{const item=await selectedCompanySeal();if(!item){msg('Choose a saved seal.',true);return;}state.companySeal=item.src;rotatePosition('company');apply();persist();msg('Saved company seal applied to this sheet.');}catch(e){msg(e.message,true);}}
+async function renameCompanySeal(){try{const item=await selectedCompanySeal();if(!item){msg('Choose a saved seal.',true);return;}item.name=cleanName($('sfw-company-name')?.value);await dbOperation('readwrite',store=>store.put(item));await updateCompanyLibrary(item.id);msg('Saved company seal renamed.');}catch(e){msg('Rename failed: '+e.message,true);}}
+async function deleteCompanySeal(){try{const item=await selectedCompanySeal();if(!item){msg('Choose a saved seal.',true);return;}await dbOperation('readwrite',store=>store.delete(item.id));await updateCompanyLibrary();msg('Saved company seal deleted from library. Current sheet unchanged.');}catch(e){msg('Delete failed: '+e.message,true);}}
 function renderSeals(){
  const el=$('sfw-seal-settings');if(!el)return;
  el.innerHTML=`<p>Company Seal and Status Seal are separate images, saved on this device independently. They appear between the QR code and signature.</p>
