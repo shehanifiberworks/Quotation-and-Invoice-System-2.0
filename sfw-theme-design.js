@@ -8,7 +8,7 @@ const prevKeys=['sfw_theme_design_v41','sfw_theme_design_v40','sfw_theme_design_
 const DEFAULT=()=>({
   colors:{body:'#172c46',primary:'#004085',accent:'#004085',table:'#004085',total:'#004085',line:'#d9e2ec'},
   typography:{description:{size:14,color:'#172c46',bold:false,italic:false,underline:false},notes:{size:12.5,color:'#172c46',bold:false,italic:false,underline:false}},
-  logoQuotation:'',logoInvoice:'',signature:'',companySeal:'',statusSeal:'',companySizeCm:4.5,statusSizeCm:4.5,companyPosition:0,statusPosition:0,enabled:false
+  logoQuotation:'',logoInvoice:'',signature:'',companySeal:'',statusSeal:'',companySizeCm:5.5,statusSizeCm:4.5,companyPosition:0,statusPosition:0,enabled:false
 });
 const $=id=>document.getElementById(id);
 const hex=x=>/^#[0-9a-f]{6}$/i.test(String(x))?String(x):null;
@@ -22,7 +22,7 @@ function normalize(raw){
   if(!raw?.companySeal || (raw?.seal && raw.companySeal===raw.seal)) result.companySeal='';
   result.colors.primary=hex(raw?.colors?.primary)||hex(raw?.colors?.table)||hex(raw?.colors?.accent)||def.colors.primary;
   for(const k of ['accent','table','total'])result.colors[k]=result.colors.primary;
-  result.companySizeCm=clamp(result.companySizeCm,3,6,4.5);
+  result.companySizeCm=clamp(result.companySizeCm,3,6,5.5);
   result.statusSizeCm=clamp(result.statusSizeCm,2.1,5.5,4.5);
   return result;
 }
@@ -56,7 +56,17 @@ const STATUS_POSITIONS=[
  {x:0,y:-9,deg:-9},{x:22,y:-1,deg:6},{x:-23,y:-13,deg:-15},
  {x:12,y:-17,deg:13},{x:-11,y:1,deg:-3},{x:28,y:-10,deg:1}
 ];
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){msg('Device storage is full. Reduce image sizes or export your backups.',true);return false;}}
+function persist(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  // Keep the active document's recovery snapshot in sync when seals or theme
+  // controls are clicked, without copying these assets into another job.
+  if(typeof saveAllFormState==='function' && (typeof isLoadingDraft==='undefined'||!isLoadingDraft)){
+   saveAllFormState();
+  }
+  return true;
+ }catch(e){msg('Device storage is full. Reduce image sizes or export your backups.',true);return false;}
+}
 function msg(s,error=false){const inSeals=$('sfw-settings-seals')&&!$('sfw-settings-seals').hidden;const el=(inSeals?$('sfw-seal-status'):null)||$('sfw-design-status');if(el){el.textContent=s;el.classList.toggle('sfw-error',error);}}
 function setCss(el,key,val){el.style.setProperty('--sfw-design-'+key,val);}
 function apply(){
@@ -88,7 +98,7 @@ function apply(){
     if(company){
       if(main.getAttribute('src')!==company)main.src=company;
       const pos=COMPANY_POSITIONS[Math.abs(Number(state.companyPosition)||0)%COMPANY_POSITIONS.length];
-      main.style.width=clamp(state.companySizeCm,3,6,4.5)+'cm';
+      main.style.width=clamp(state.companySizeCm,3,6,5.5)+'cm';
       main.style.left=`calc(50% + ${pos.x}px)`;
       main.style.top=`calc(69% + ${pos.y}px)`;
       main.style.bottom='auto';
@@ -116,14 +126,14 @@ function resetForNew(){
   populate();apply();persist();
 }
 function restore(raw){
- if(!raw||typeof raw!=='object'){apply();return;}
+ if(!raw||typeof raw!=='object'){resetForNew();return;}
  // Keep each saved sheet's own seal choices. Do not carry the previous
  // document's status or company seal into a different sheet.
  state=normalize(raw);
  populate();apply();persist();
 }
 function changed(){state.enabled=true;const ck=$('sfw-design-enabled');if(ck)ck.checked=true;apply();persist();}
-function setAsset(which,data){if(!['logoQuotation','logoInvoice','signature','companySeal','statusSeal'].includes(which))return;state[which]=safeAsset(data);if(which==='companySeal'){try{localStorage.setItem(OFFICE_SEAL_KEY,state.companySeal);}catch(e){}}apply();persist();msg(which+' saved on this device.');}
+function setAsset(which,data){if(!['logoQuotation','logoInvoice','signature','companySeal','statusSeal'].includes(which))return;state[which]=safeAsset(data);if(which==='companySeal'&&state.companySeal){try{localStorage.setItem(OFFICE_SEAL_KEY,state.companySeal);}catch(e){}}if(which==='companySeal'||which==='statusSeal')rotatePosition(which==='companySeal'?'company':'status');apply();persist();msg(which+' updated for this document.');}
 function imageData(file,kind){return new Promise((resolve,reject)=>{
   if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>4*1024*1024)return reject(new Error('Choose a PNG, JPG or WebP image under 4MB.'));
   const url=URL.createObjectURL(file),im=new Image();
@@ -140,17 +150,17 @@ function genStatus(label,color){
   ctx.restore();return c.toDataURL('image/png');
 }
 const presets={COMPLETE:'#278044',REJECT:'#bb2532',PENDING:'#d47a08','IN PROGRESS':'#1669ae',HOLD:'#c18018',PAID:'#278044'};
-function preset(label){const color=presets[label];if(!color)return;const originalCompany=state.companySeal;state.statusSeal=genStatus(label,color);state.companySeal=originalCompany;apply();persist();msg(label+' status seal saved. Company seal unchanged.');}
-function randomPosition(which){
+function preset(label){const color=presets[label];if(!color)return;const originalCompany=state.companySeal;state.statusSeal=genStatus(label,color);state.companySeal=originalCompany;rotatePosition('status');apply();persist();msg(label+' status seal added to this sheet. Company seal unchanged.');}
+function rotatePosition(which){
  const key=which==='company'?'companyPosition':'statusPosition';
  const positions=which==='company'?COMPANY_POSITIONS:STATUS_POSITIONS;
- state[key]=(state[key]+1+Math.floor(Math.random()*(positions.length-1)))%positions.length;
- apply();persist();
+ state[key]=(Number(state[key]||0)+1+Math.floor(Math.random()*(positions.length-1)))%positions.length;
 }
+function randomPosition(which){rotatePosition(which);apply();persist();}
 function useSavedCompany(){
  let data='';try{data=safeAsset(localStorage.getItem(OFFICE_SEAL_KEY)||'');}catch(e){}
  if(!data){msg('No company seal image has been saved yet.',true);return;}
- state.companySeal=data;apply();persist();msg('Saved company seal loaded into this document.');
+ state.companySeal=data;rotatePosition('company');apply();persist();msg('Saved company seal loaded into this document.');
 }
 function saveDesign(){
  const oldBody=state.colors.body;
@@ -252,16 +262,50 @@ function renderSettings(){
  $('sfw-theme-list').addEventListener('change',()=>{const o=$('sfw-theme-list').selectedOptions[0];if(o?.value)$('sfw-theme-name').value=o.textContent;});
  for(const k of ['logoQuotation','logoInvoice','signature']){$('sfw-design-'+k+'-file').addEventListener('change',ev=>pick(k,ev));$('sfw-design-reset-'+k).addEventListener('click',()=>setAsset(k,''));}
 }
+const COMPANY_LIB_KEY='sfw_company_seal_library_v44';
+function getCompanyLibrary(){try{const x=JSON.parse(localStorage.getItem(COMPANY_LIB_KEY)||'[]');return Array.isArray(x)?x.filter(v=>v&&typeof v.id==='string'&&safeAsset(v.src)).slice(0,12):[];}catch(e){return [];}}
+function putCompanyLibrary(entries){try{localStorage.setItem(COMPANY_LIB_KEY,JSON.stringify(entries));return true;}catch(e){msg('Not enough browser storage for company seal library.',true);return false;}}
+function cleanName(s){return String(s||'Company Seal').trim().replace(/[<>"'&]/g,'').slice(0,64)||'Company Seal';}
+function updateCompanyLibrary(){
+ const list=$('sfw-company-saved-select');if(!list)return;
+ const old=list.value;const entries=getCompanyLibrary();list.replaceChildren(new Option('— Choose saved seal —',''));
+ for(const e of entries)list.append(new Option(e.name,e.id));if(entries.some(e=>e.id===old))list.value=old;
+ const current=entries.find(x=>x.id===list.value),preview=$('sfw-company-saved-preview');
+ if(preview){preview.hidden=!current;if(current)preview.src=current.src;else preview.removeAttribute('src');}
+}
+function selectedCompanySeal(){return getCompanyLibrary().find(x=>x.id===$('sfw-company-saved-select')?.value);}
+function saveCompanySeal(){
+ const data=safeAsset(state.companySeal);if(!data){msg('First upload a company seal to the current sheet.',true);return;}
+ const name=cleanName($('sfw-company-name')?.value),old=getCompanyLibrary();
+ const existing=old.find(e=>e.src===data);
+ if(existing){msg('This image is already saved as '+existing.name+'.');updateCompanyLibrary();return;}
+ const next=[{id:'seal_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,src:data},...old].slice(0,12);
+ if(putCompanyLibrary(next)){updateCompanyLibrary();$('sfw-company-saved-select').value=next[0].id;$('sfw-company-saved-select').dispatchEvent(new Event('change'));msg('Company seal saved in this browser.');}
+}
+function loadCompanySeal(){const e=selectedCompanySeal();if(!e){msg('Choose a saved seal.',true);return;}state.companySeal=e.src;rotatePosition('company');apply();persist();msg('Company seal applied to this sheet only.');}
+function renameCompanySeal(){const e=selectedCompanySeal(),list=getCompanyLibrary();if(!e){msg('Choose a saved seal.',true);return;}const item=list.find(x=>x.id===e.id);item.name=cleanName($('sfw-company-name').value);if(putCompanyLibrary(list)){updateCompanyLibrary();$('sfw-company-saved-select').value=e.id;msg('Company seal renamed.');}}
+function deleteCompanySeal(){const e=selectedCompanySeal();if(!e){msg('Choose a saved seal.',true);return;}if(putCompanyLibrary(getCompanyLibrary().filter(x=>x.id!==e.id))){updateCompanyLibrary();msg('Saved seal deleted from library. Active sheet unchanged.');}}
 function renderSeals(){
  const el=$('sfw-seal-settings');if(!el)return;
  el.innerHTML=`<p>Company Seal and Status Seal are separate images, saved on this device independently. They appear between the QR code and signature.</p>
- <div class="sfw-v41-seal-section"><strong>Main Company Seal</strong><label class="sfw-v41-file">Upload company seal<input id="sfw-company-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="sfw-v41-slider">Width (3.0–6.0 cm)<input id="sfw-company-size" type="range" min="3" max="6" step=".1"><output id="sfw-company-size-output"></output></label><div class="sfw-v41-buttons"><button id="sfw-company-use-saved">Use Saved Company Seal</button><button id="sfw-company-random">Change Position &amp; Angle</button><button id="sfw-company-remove" class="sfw-v41-red">Remove from Sheet</button></div></div>
+ <div class="sfw-v41-seal-section"><strong>Main Company Seal — current sheet only</strong><label class="sfw-v41-file">Upload company seal<input id="sfw-company-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="sfw-v41-slider">Width (3.0–6.0 cm) · Default 5.5 cm<input id="sfw-company-size" type="range" min="3" max="6" step=".1"><output id="sfw-company-size-output"></output></label>
+ <label class="sfw-v41-file">Save as name<input type="text" id="sfw-company-name" maxlength="64" value="Company Seal"></label>
+ <div class="sfw-v41-buttons"><button type="button" id="sfw-company-save-library">Save Current Seal</button><button type="button" id="sfw-company-random">Change Position &amp; Angle</button><button type="button" id="sfw-company-remove" class="sfw-v41-red">Remove from Sheet</button></div>
+ <label class="sfw-v41-file">Saved company seals<select id="sfw-company-saved-select"><option value="">— Choose saved seal —</option></select></label>
+ <div class="sfw-company-preview"><img id="sfw-company-saved-preview" alt="Saved company seal" hidden></div>
+ <div class="sfw-v41-buttons"><button type="button" id="sfw-company-load-library">Use Selected</button><button type="button" id="sfw-company-rename-library">Rename</button><button type="button" id="sfw-company-delete-library" class="sfw-v41-red">Delete Saved</button><button id="sfw-company-use-saved">Use Last Uploaded Seal</button></div></div>
  <div class="sfw-v41-seal-section"><strong>Sub / Status Seal (+40% larger)</strong><div class="sfw-v41-presets">${Object.keys(presets).map(label=>`<button data-status="${label}" type="button" style="--status-color:${presets[label]}">${label}</button>`).join('')}</div><label class="sfw-v41-file">Or upload a status seal<input id="sfw-status-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="sfw-v41-slider">Width<input id="sfw-status-size" type="range" min="2.1" max="5.5" step=".1"><output id="sfw-status-size-output"></output></label><div class="sfw-v41-buttons"><button id="sfw-status-random">Change Position</button><button id="sfw-status-remove" class="sfw-v41-red">Remove</button></div></div><p id="sfw-seal-status" aria-live="polite"></p>`;
  populate();
  $('sfw-company-file').addEventListener('change',ev=>pick('companySeal',ev));$('sfw-status-file').addEventListener('change',ev=>pick('statusSeal',ev));
  $('sfw-company-remove').addEventListener('click',()=>setAsset('companySeal',''));
  $('sfw-status-remove').addEventListener('click',()=>setAsset('statusSeal',''));
  $('sfw-company-use-saved').addEventListener('click',useSavedCompany);
+ $('sfw-company-save-library').addEventListener('click',saveCompanySeal);
+ $('sfw-company-load-library').addEventListener('click',loadCompanySeal);
+ $('sfw-company-rename-library').addEventListener('click',renameCompanySeal);
+ $('sfw-company-delete-library').addEventListener('click',deleteCompanySeal);
+ $('sfw-company-saved-select').addEventListener('change',updateCompanyLibrary);
+ updateCompanyLibrary();
  $('sfw-company-random').addEventListener('click',()=>randomPosition('company'));
  $('sfw-status-random').addEventListener('click',()=>randomPosition('status'));
  for(const b of el.querySelectorAll('[data-status]'))b.addEventListener('click',()=>preset(b.dataset.status));

@@ -95,7 +95,7 @@ function init(){
  installDock();
  // General settings lists display every entry vertically (no page arrows).
  pager('sfw-template-gallery','sfw-templates-backdrop',6);
- pager('dashboard-drafts-list','dashboard-modal',4);
+ // Dashboard displays all saved records in its independently scrollable list.
 }
 window.SFWStep41=Object.freeze({preview:fullPreview,closePreview,dockSettings});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

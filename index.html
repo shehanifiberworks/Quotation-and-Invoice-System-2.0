@@ -162,7 +162,7 @@
         .stamp-wrap { margin-top: 10px; width: 4cm; height: 4cm; display: flex; justify-content: center; align-items: center; float: right; }
         #out-stamp { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
         .footer-signs { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 15mm 10mm 15mm; }
-        #qrcode-wrap { width: 3.0cm; height: 3.0cm; display: flex; align-items: center; justify-content: center; visibility: hidden; }
+        #qrcode-wrap { width: 3.6cm; height: 3.6cm; display: flex; align-items: center; justify-content: center; visibility: hidden; }
         .sign-block { text-align: right; font-size: 13px; }
         .sign-img { width: 120px; height: auto; margin-bottom: -10px; }
         /* Custom Alert Modal */
@@ -1138,7 +1138,7 @@
             .items-pricing-box .sfg-classic-middle .hand-icons {justify-content:start!important;}
         }
 
-    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=43"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=43"></script><link rel="stylesheet" href="sfw-step41.css?v=43"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=42"></script></head><body>
+    </style><link rel="stylesheet" href="sfw-workspace.css?v=37"><link rel="stylesheet" href="sfw-templates.css?v=37"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=44"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script></head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">◀</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
   <div class="sfw-ws-scroll">
@@ -1531,18 +1531,37 @@
         return nextDO;
     }
 
-    // Global Quotation Number Management (Starts at 1000, ensures absolute uniqueness across all quotations)
-    function getNextQuotationNumber() {
-        let nextQ = parseInt(localStorage.getItem(QUOTATION_NUMBER_KEY), 10);
-        if (!Number.isFinite(nextQ) || nextQ < 1) {
-            const legacy = parseInt(localStorage.getItem('sfg_last_document_number'), 10);
-            const configured = parseInt(getSettings().quotationNumber, 10);
-            nextQ = Number.isFinite(legacy) ? legacy + 1 : (Number.isFinite(configured) ? configured : 1000);
+    // Step 44 — choose the number after the highest saved document number.
+    // Cloud-synced documents are copied into sfg_all_drafts by the existing sync.
+    function getHighestSavedDocumentNumber() {
+        let highest = 0;
+        for (const storeName of ['sfg_all_drafts', AUTO_DRAFTS_KEY]) {
+            const store = readDraftStore(storeName);
+            for (const d of Object.values(store)) {
+                if (!d || typeof d !== 'object') continue;
+                const raw=String(d.qno ?? '').trim();
+                if (/^\d+$/.test(raw)) {
+                    const n = Number(raw);
+                    if (Number.isSafeInteger(n) && n>highest) highest=n;
+                }
+            }
         }
-        localStorage.setItem('sfg_last_document_number', String(nextQ));
-        localStorage.setItem('sfg_last_quotation_number', String(nextQ));
-        localStorage.setItem('sfg_last_invoice_number', String(nextQ));
-        localStorage.setItem(QUOTATION_NUMBER_KEY, String(nextQ + 1));
+        return highest;
+    }
+    function getNextQuotationNumber() {
+        const highest = getHighestSavedDocumentNumber();
+        const remembered = parseInt(localStorage.getItem(QUOTATION_NUMBER_KEY),10);
+        const configured = parseInt(getSettings().quotationNumber,10);
+        const legacy = parseInt(localStorage.getItem('sfg_last_document_number'),10);
+        let nextQ = highest > 0 ? highest + 1 : (
+            Number.isFinite(remembered)&&remembered>0 ? remembered :
+            Number.isFinite(legacy)&&legacy>0 ? legacy+1 :
+            Number.isFinite(configured)&&configured>0 ? configured : 1000
+        );
+        localStorage.setItem('sfg_last_document_number',String(nextQ));
+        localStorage.setItem('sfg_last_quotation_number',String(nextQ));
+        localStorage.setItem('sfg_last_invoice_number',String(nextQ));
+        localStorage.setItem(QUOTATION_NUMBER_KEY,String(nextQ+1));
         return String(nextQ);
     }
 
@@ -2521,7 +2540,7 @@
         const qrContainer = document.getElementById("qrcode");
         if(!qrContainer) return;
         qrContainer.innerHTML = "";
-        try { new QRCode(qrContainer, { text: text, width: 115, height: 115 }); } catch(e) {}
+        try { new QRCode(qrContainer, { text: text, width: 138, height: 138 }); } catch(e) {}
     }
 
     function calculateSavedTotalAmount(d) {
@@ -2661,7 +2680,7 @@
         applyCustomTermsAndNotes(true);
         isLoadingDraft = false;
         window.SFWWorkspace37?.applyForType(data.docType || 'QUOTATION');
-        if(data.sfwDesign)window.SFWDesign?.restore(data.sfwDesign);
+        window.SFWDesign?.restore(data.sfwDesign || null);
         sync();
         saveAllFormState();
         closeDashboardModal();
@@ -3254,7 +3273,11 @@
         currentDraftKey=null; localStorage.removeItem('sfg_current_draft_key'); isLoadingDraft=true;
         document.querySelectorAll('input,textarea').forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=el.defaultChecked;else if(el.type==='date' && el.id!=='in-date') el.value=''; else if(el.type!=='date') el.value='';});
         document.getElementById('in-tax').value='0'; document.getElementById('inv-advance-amount').value='0';
-        const newQNo = (await getNextQuotationNumberFromGoogleSheet()) || getNextQuotationNumber();
+        const localQ = Number(getNextQuotationNumber());
+        const cloudRaw = await getNextQuotationNumberFromGoogleSheet();
+        const cloudQ = /^\d+$/.test(String(cloudRaw||'')) ? Number(cloudRaw) : 0;
+        const newQNo = String(Math.max(localQ,Number.isSafeInteger(cloudQ)?cloudQ:0));
+        localStorage.setItem(QUOTATION_NUMBER_KEY,String(Number(newQNo)+1));
         const qNoInput = document.getElementById('in-qno'); if(qNoInput) qNoInput.value = newQNo;
         const prInput = document.getElementById('in-pono'); if(prInput) prInput.value = '.............................';
         const newStamp=document.getElementById('out-stamp'); if(newStamp){newStamp.src='';newStamp.style.display='none';}
@@ -3449,6 +3472,7 @@
             const stamp = document.getElementById('out-stamp');
             const state = { fields: {}, items: [], docType: (typeof currentDocType !== 'undefined' ? currentDocType : ''),
                 stampSrc: stamp && stamp.src.startsWith('data:image/') ? stamp.src : '',
+                sfwDesign: window.SFWDesign?.snapshot?.() || null,
                 completeDateManualOverride };
             document.querySelectorAll('input, textarea, select').forEach(el => {
                 if (!el.id || el.type === 'file') return;
@@ -3482,6 +3506,7 @@
             const state = JSON.parse(localStorage.getItem(FORM_STATE_KEY) || 'null');
             if (!state) return false;
             completeDateManualOverride = !!state.completeDateManualOverride;
+            window.SFWDesign?.restore(state.sfwDesign || null);
             ['sfw-template-quotation','sfw-template-invoice'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='original';});
             Object.entries(state.fields || {}).forEach(([id, data]) => {
                 const el = document.getElementById(id);

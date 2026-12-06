@@ -15,7 +15,7 @@ body.sfw-locked #sfw-auth-root{filter:none!important;pointer-events:auto!importa
 @media screen {body:not(.sheet-view) .form-container{user-select:none;-webkit-user-select:none}body:not(.sheet-view) .form-container input,body:not(.sheet-view) .form-container textarea,body:not(.sheet-view) .form-container [contenteditable=true]{user-select:text!important;-webkit-user-select:text!important}}
 /* The document canvas is never inherited from Dark Mode. */
 body.sfw-workspace-dark .preview-container{color:#162e48!important;background:#fff!important;filter:none!important;isolation:isolate}
-body.sfw-workspace-dark .preview-container .subject-bar{color:#004085!important}
+
 body.sfw-workspace-dark .preview-container #quote-table th,body.sfw-workspace-dark .preview-container .total-banner{color:#fff!important}
 body.sfw-workspace-dark .preview-container .logo-number-details span{color:#153d6b!important}
 /* Optional print colors only when explicitly enabled in Theme Design. */
@@ -23,7 +23,7 @@ body.sfw-workspace-dark .preview-container .logo-number-details span{color:#153d
 .preview-container.sfw-design-custom #out-address,.preview-container.sfw-design-custom #out-address *,
 .preview-container.sfw-design-custom #out-table-body td,.preview-container.sfw-design-custom .info-grid,
 .preview-container.sfw-design-custom .footer-terms-wrap,.preview-container.sfw-design-custom .footer-terms-wrap *{color:var(--sfw-design-body)!important}
-.preview-container.sfw-design-custom .subject-bar,.preview-container.sfw-design-custom .subject-bar *{color:var(--sfw-design-accent)!important;border-left-color:var(--sfw-design-accent)!important}
+
 .preview-container.sfw-design-custom #quote-table th{background:var(--sfw-design-table)!important;color:#fff!important}
 .preview-container.sfw-design-custom .total-banner{background:var(--sfw-design-total)!important;color:#fff!important}
 .preview-container.sfw-design-custom #out-table-body td{border-bottom-color:var(--sfw-design-line)!important}
