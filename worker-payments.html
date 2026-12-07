@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c3453">
-<title>SFW 2.0 | Worker Production & Payments SFW Integrated · V2.0</title>
+<title>SFW 2.0 | Worker Production & Payments SFW Integrated · V2.1</title>
 <link rel="icon" type="image/webp" href="sfw-worker-payments-icon.webp">
 <style>
 #reset-btn[hidden]{display:none!important}
@@ -133,16 +133,113 @@ body.dark .resize-hint{background:#163e5a;border-color:#517993;color:#eaf6ff}
 @media(max-height:540px){.wrap{grid-template-rows:auto auto minmax(80px,var(--top-pane-fr,1.6fr)) 9px minmax(90px,var(--bottom-pane-fr,.9fr)) 0}}
 @media print{.lower-resizer{display:none!important}}
 
+
+/* Step 62.1: mobile-only bottom sheets, immersive items view, printable A4 order sheets. */
+.mobile-items-expand,.mobile-bottom-dock,.mobile-sheet-backdrop{display:none!important}
+#integrated-close-btn{border-color:#a8c8dd;background:#103b5f;color:#fff}
+.desktop-ordersheet{background:#e3f2fc!important;color:#073656!important;border-color:#8ebbd7!important}
+body.dark .desktop-ordersheet{background:#1c4c70!important;color:#edf8ff!important}
+.order-sheet-modal{width:min(1320px,99vw)!important;max-height:96dvh}
+.order-sheet-preview{background:#e9eff3;padding:12px 3px;overflow:visible}
+.order-sheet-page{background:#fff;color:#122e43;border:1px solid #bbcdd9;box-shadow:0 2px 13px #112d4925;margin:0 auto 14px;padding:12px;width:100%;min-height:580px;box-sizing:border-box;font:11px "Segoe UI",Arial,sans-serif}
+.order-sheet-page h2{text-align:center;font-size:18px;color:#0b2d49;margin:4px 0 5px;letter-spacing:.04em}
+.order-sheet-sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;margin-bottom:8px;color:#395c76}
+.order-sheet-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px;color:#173247}
+.order-sheet-table th,.order-sheet-table td{border:1px solid #a5b4bf;padding:5px 3px;text-align:left;vertical-align:middle;overflow-wrap:anywhere;line-height:1.22}
+.order-sheet-table th{background:#dbe7f0;text-align:center;font-size:9.5px;font-weight:800;color:#092c48}
+.order-sheet-table td.num,.order-sheet-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.order-sheet-table td.mid{text-align:center}
+.order-sheet-table .row-paid td{background:#d9f4d9!important}
+.order-sheet-table .row-complete td{background:#e1f0ff!important}
+.order-sheet-table .row-pending td{background:#fff0d9!important}
+.order-sheet-table .size-done{color:#066b38;font-weight:850}
+.order-sheet-table .size-wait{color:#ba2030;font-weight:850}
+.order-sheet-table .size-separator{color:#567084;font-weight:400}
+.order-sheet-table .sheet-item{font-weight:650}
+.order-sheet-legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 4px;font-size:10px;color:#294255}
+.order-sheet-legend span{display:inline-flex;align-items:center;gap:4px}
+.order-sheet-legend i{display:inline-block;width:14px;height:10px;border:1px solid #a9bdc9;border-radius:2px}
+.order-sheet-footer{display:flex;justify-content:space-between;gap:12px;margin-top:7px;padding-top:6px;border-top:1px solid #c9d7e0;font-size:9px;color:#526c7a;flex-wrap:wrap}
+.order-sheet-summary{margin:8px 0;display:flex;gap:14px;flex-wrap:wrap;color:#234965;font-weight:800;font-size:10px}
+.order-sheet-scope{font-size:11px;line-height:1.5}
+.order-sheet-scope .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.order-sheet-scope .notice{line-height:1.5}
+body.dark .order-sheet-preview{background:#112334}
+body.dark .order-sheet-page{background:#fff;color:#14324a}
+@media(max-width:700px), (max-width:960px) and (pointer:coarse){.desktop-ordersheet{display:none!important}}
+@media(max-width:700px), (max-width:960px) and (pointer:coarse){
+ .mobile-items-expand{display:inline-flex!important;align-items:center;justify-content:center;background:#0f5c8b!important;color:#fff!important}
+ .lower-resizer{display:none!important}
+ .wrap{grid-template-rows:auto auto minmax(0,1fr) 0 0!important;padding-bottom:46px!important}
+ .bottom-grid{display:none!important}
+ .mobile-bottom-dock{display:grid!important;position:fixed;bottom:0;left:0;right:0;z-index:50;grid-template-columns:1fr 1fr;gap:5px;padding:6px max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));background:#082a46;border-top:1px solid #245777;box-shadow:0 -5px 22px #10283e44}
+ .actions #integrated-close-btn{order:-1;position:sticky;left:0;z-index:2}
+ .mobile-sheet-tab{border:1px solid #6f9fbe;border-radius:7px;background:#195476;color:#fff;padding:8px 4px;font-weight:750;font-size:10px;line-height:1.25;min-height:38px}
+ .mobile-sheet-tab[aria-expanded=true]{background:#e5f3ff;color:#0e3d64}
+ .mobile-sheet-backdrop:not([hidden]){display:block!important;position:fixed;inset:0;z-index:40;background:#051d30a8}
+ body.mobile-sheet-open .bottom-grid{position:fixed!important;display:flex!important;flex-direction:column;top:auto;bottom:calc(49px + env(safe-area-inset-bottom));left:4px;right:4px;height:min(72dvh,590px);z-index:45;background:var(--card);border:1px solid var(--line);border-radius:13px 13px 5px 5px;box-shadow:0 -10px 40px #0005;overflow:hidden;padding-top:22px}
+ body.mobile-sheet-open .bottom-grid::before{content:'Swipe up/down inside table • Tap outside to close';position:absolute;left:8px;right:8px;top:4px;color:var(--muted);font-size:9px;text-align:center}
+ body.mobile-sheet-open .bottom-grid>.panel{display:none!important;flex:1 1 auto;min-height:0;min-width:0;margin:0;border:0;border-radius:0;overflow:hidden}
+ body.mobile-sheet-credit .bottom-grid>.panel:first-child,body.mobile-sheet-history .bottom-grid>.panel:nth-child(2){display:flex!important}
+ body.mobile-sheet-open .bottom-grid .mini-scroll{height:100%;max-height:none!important;overflow:auto}
+ body.items-immersive .wrap>.panel{position:fixed;inset:0;z-index:65;background:var(--card);border:0;border-radius:0;box-shadow:none}
+ body.items-immersive .wrap>.panel .tablebox{height:100%;min-height:0;max-height:none!important}
+ body.items-immersive .top,body.items-immersive .banner,body.items-immersive .kpis,body.items-immersive .mobile-bottom-dock,body.items-immersive .mobile-sheet-backdrop{display:none!important}
+ body.items-immersive .wrap>.panel .panelhead{background:#0b3451;color:#fff}
+ body.items-immersive .wrap>.panel .panelhead h2,body.items-immersive .wrap>.panel .subtle{color:#e7f4ff}
+ body.items-immersive #items-fullscreen-btn{background:#fff!important;color:#0e4264!important}
+ body.items-immersive .wrap>.panel .foot{display:none}
+ body.items-immersive .wrap>.panel .toolrow{background:#e8f2fa}
+ body.items-immersive .compact-table{display:block;min-width:0;width:100%;table-layout:auto}
+ body.items-immersive .compact-table tbody{display:block;width:100%}
+ body.items-immersive .compact-table tr.jobhead td{white-space:normal}
+ body.items-immersive .compact-table thead{display:none}
+ body.items-immersive .compact-table tbody tr:not(.jobhead){display:grid;width:100%;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:2px solid #94aec0;background:var(--card);padding:3px;gap:2px}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td{min-width:0;min-height:35px;height:auto;padding:2px 3px;border:1px solid #d0dee7;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:9px;line-height:1.18;overflow:visible}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td::before{content:attr(data-col);display:block;font-size:8px;font-weight:750;color:var(--muted);margin-bottom:2px}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td .clip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td .namecell{gap:2px}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td .kindchip{width:14px;height:14px;flex-basis:14px;font-size:8px}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td select,body.items-immersive .compact-table tbody tr:not(.jobhead)>td input.rate{min-width:0;width:100%;max-width:100%;height:24px;font-size:9px}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td .rate-cell{flex-wrap:wrap}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td .btn.sm{font-size:8px;padding:2px 3px}
+ body.items-immersive .compact-table tbody tr.jobhead{display:block;width:100%}
+ body.items-immersive .compact-table tbody tr.jobhead td{display:block;width:100%}
+}
+@media(max-width:700px) and (orientation:portrait), (max-width:960px) and (pointer:coarse) and (orientation:portrait){
+ body.items-immersive .compact-table tbody tr:not(.jobhead){grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.items-immersive .compact-table tbody tr:not(.jobhead)>td:last-child{grid-column:auto / span 2}
+}
+@media print{
+ body.print-order-sheet{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;background:#fff!important}
+ body.print-order-sheet #modal-root{display:block!important;position:static!important}
+ body.print-order-sheet .modal-cover{display:block!important;position:static!important;background:#fff!important;padding:0!important}
+ body.print-order-sheet .modal{display:block!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;background:#fff!important;box-shadow:none!important}
+ body.print-order-sheet .modal-body{padding:0!important;overflow:visible!important}
+ body.print-order-sheet .order-sheet-preview{background:#fff!important;padding:0!important;overflow:visible!important}
+ body.print-order-sheet .order-sheet-page{width:100%!important;min-height:0!important;margin:0!important;padding:2mm 0!important;box-shadow:none!important;border:0!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+ body.print-order-sheet .order-sheet-page:last-child{break-after:auto;page-break-after:auto}
+ body.print-order-sheet .order-sheet-table th{font-size:7.8pt!important;padding:1mm .8mm!important;line-height:1.12!important;background:#dbe7f0!important}
+ body.print-order-sheet .order-sheet-table td{font-size:7.6pt!important;padding:.8mm .8mm!important;line-height:1.1!important;overflow-wrap:anywhere}
+ body.print-order-sheet .order-sheet-table .sheet-item-kind{font-size:6.3pt!important;font-weight:400!important}
+ body.print-order-sheet .order-sheet-table .row-paid td{background:#d9f4d9!important}
+ body.print-order-sheet .order-sheet-table .row-complete td{background:#e1f0ff!important}
+ body.print-order-sheet .order-sheet-table .row-pending td{background:#fff0d9!important}
+ body.print-order-sheet .order-sheet-table .size-done{color:#006b32!important}
+ body.print-order-sheet .order-sheet-table .size-wait{color:#b61a25!important}
+ body.print-order-sheet .order-sheet-table tr{break-inside:avoid;page-break-inside:avoid}
+ body.print-order-sheet .order-sheet-page,body.print-order-sheet .order-sheet-page *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="logo"><img src="sfw-worker-payments-icon.webp" alt="SFW Worker Payments logo" width="36" height="36" decoding="async"></div><div><h1>Worker Production &amp; Payments <span style="font-size:10px;opacity:.7">SFW Integrated · V2.0</span></h1><small>VibeX App Solutions · Integrated SFW 2.0 · Production and Payments</small></div></div>
+  <div class="brand"><div class="logo"><img src="sfw-worker-payments-icon.webp" alt="SFW Worker Payments logo" width="36" height="36" decoding="async"></div><div><h1>Worker Production &amp; Payments <span style="font-size:10px;opacity:.7">SFW Integrated · V2.1</span></h1><small>VibeX App Solutions · Integrated SFW 2.0 · Production and Payments</small></div></div>
   <div class="actions">
     <button class="btn dark" id="import-btn">↑ Import Backup</button>
     <button class="btn dark" id="same-origin-btn">↻ Sync Quotations</button>
-    <button class="btn dark" id="reports-btn">▤ A4 Reports</button><button class="btn dark" id="theme-btn" aria-pressed="false">☾ Dark Mode</button><button class="btn dark" id="backup-btn">↓ Backup Payments</button>
-    <button class="btn dark" id="reset-btn" hidden aria-hidden="true">↺ Reset Demo</button>
+    <button class="btn dark" id="reports-btn">▤ A4 Reports</button><button class="btn dark desktop-ordersheet" id="order-sheet-btn" title="Print selected, filtered or all active SFW jobs in an A4 landscape order sheet">▤ Order Sheet Print</button><button class="btn dark" id="theme-btn" aria-pressed="false">☾ Dark Mode</button><button class="btn dark" id="backup-btn">↓ Backup Payments</button>
+    <button class="btn dark" id="reset-btn" hidden aria-hidden="true">↺ Reset Demo</button><button class="btn dark" id="integrated-close-btn" type="button" title="Close Production & Worker Payments">× Close</button>
   </div>
   <input id="file" class="sr-only" type="file" accept=".json,application/json">
 </header>
@@ -151,7 +248,7 @@ body.dark .resize-hint{background:#163e5a;border-color:#517993;color:#eaf6ff}
   <div class="kpis" id="metrics"></div>
 
   <section class="panel">
-    <div class="panelhead"><h2>Former &amp; Mould Items <span id="item-count" class="subtle"></span></h2><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm primary" id="open-pay">＋ Record Payment</button><button class="btn sm" id="open-workers">Workers &amp; Personal Payments</button></div></div>
+    <div class="panelhead"><h2>Former &amp; Mould Items <span id="item-count" class="subtle"></span></h2><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm primary" id="open-pay">＋ Record Payment</button><button class="btn sm" id="open-workers">Workers &amp; Personal Payments</button><button class="btn sm mobile-items-expand" id="items-fullscreen-btn" type="button" aria-pressed="false" title="Fullscreen Former & Mould Items; rotate your phone to landscape">⛶ Fullscreen / Landscape</button></div></div>
     <div class="toolrow">
       <input id="search" placeholder="Search RD / item / D.O. / worker">
       <select id="job-filter"><option value="all">All RD jobs</option></select>
@@ -161,17 +258,19 @@ body.dark .resize-hint{background:#163e5a;border-color:#517993;color:#eaf6ff}
       <button class="btn sm" id="clear-select">Clear</button>
       <div class="fill"></div><button class="btn sm hide" id="archive-btn" title="Previously linked items not present in latest quotation source">Archived items · 0</button><span id="selection-count" class="subtle"></span>
     </div>
-    <div class="tablebox"><table class="compact-table"><thead><tr><th>✓</th><th>RD / Quote</th><th>Former / Mould</th><th>Side</th><th>Size</th><th class="right">Qty</th><th>D.O. No / Date</th><th>Production</th><th>Worker</th><th class="right">Rate Rs</th><th class="right">Cost</th><th class="right">Paid</th><th class="right">Due</th><th>Actions / Payment details</th></tr></thead><tbody id="item-rows"></tbody></table></div>
+    <div class="tablebox" id="worker-items-scroll"><table class="compact-table"><thead><tr><th>✓</th><th>RD / Quote</th><th>Former / Mould</th><th>Side</th><th>Size</th><th class="right">Qty</th><th>D.O. No / Date</th><th>Production</th><th>Worker</th><th class="right">Rate Rs</th><th class="right">Cost</th><th class="right">Paid</th><th class="right">Due</th><th>Actions / Payment details</th></tr></thead><tbody id="item-rows"></tbody></table></div>
     <div class="foot">Quotation details are read-only. D.O. + date = completed Former. Moulds show as completed when marked finished. Pending items may still receive payments. F = Former and M = Mould. Items are grouped by each RD / quotation job.</div>
   </section>
 
   <div id="lower-resizer" class="lower-resizer" role="separator" aria-label="Resize Worker Credit and Payment History panels" aria-orientation="horizontal" aria-valuemin="15" aria-valuemax="85" aria-valuenow="35" tabindex="0" title="Drag up or down to change lower panel height. Double-click to reset."><span class="resize-grip" aria-hidden="true"></span><span class="resize-hint">Drag to resize lower panels</span><span class="resize-grip" aria-hidden="true"></span></div>
-  <div class="bottom-grid">
+  <div class="bottom-grid" id="mobile-lower-sheet">
     <section class="panel"><div class="panelhead"><h2>Overpayments / Worker Credit</h2><span class="subtle">Previously paid · Available for later item allocations</span></div><div class="mini-scroll"><table class="mini-table"><thead><tr><th>Worker</th><th>Receipt / paid date</th><th class="right">Original Rs</th><th class="right">Available Rs</th><th>Action</th></tr></thead><tbody id="credit-rows"></tbody></table></div></section>
     <section class="panel"><div class="panelhead"><h2>Payment History &amp; WhatsApp Receipts</h2><span class="subtle">View items, allocate more, or open receipt / WhatsApp</span></div><div class="mini-scroll"><table class="mini-table"><thead><tr><th>Paid date</th><th>Worker</th><th>Receipt</th><th>Allocated items</th><th class="right">Bank paid</th><th class="right">Item allocated</th><th class="right">Credit</th><th>Actions</th></tr></thead><tbody id="history-rows"></tbody></table></div></section>
   </div>
+  <nav class="mobile-bottom-dock" aria-label="Worker payments quick panels"><button class="mobile-sheet-tab" type="button" data-open-sheet="credit" aria-expanded="false">◉ Overpayments / Worker Credit</button><button class="mobile-sheet-tab" type="button" data-open-sheet="history" aria-expanded="false">▤ Payment History &amp; WhatsApp Receipts</button></nav>
   <p class="subtle" style="padding:6px 2px">This integrated module does not alter quotation or invoice records. Importing SFW backup reads job/item details only. Allocate old worker credits without recording a new bank transfer. Export Worker Payments or Main SFW Backup before clearing browser storage.</p>
 </main>
+<div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop" hidden></div>
 <div id="modal-root" class="hide"></div>
 <div id="toast" class="toast hide"></div>
 <script>
@@ -345,7 +444,7 @@ function txSummary(tx){const rows=(tx.allocations||[]).map(a=>({a,p:part(a.partI
 function renderFilters(){const jobSel=$('job-filter'), workerSel=$('worker-filter'); const oldJob=jobSel.value||'all', oldWorker=workerSel.value||'all'; jobSel.innerHTML='<option value="all">All RD jobs</option>'+jobs().map(j=>`<option value="${safe(j)}">RD ${safe(j.replace('|',' / Q '))}</option>`).join(''); workerSel.innerHTML='<option value="all">All workers</option>'+db.workers.map(w=>`<option value="${safe(w.id)}">${safe(w.name)}${w.active===false?' (removed)':''}</option>`).join(''); if([...jobSel.options].some(o=>o.value===oldJob)) jobSel.value=oldJob; if([...workerSel.options].some(o=>o.value===oldWorker)) workerSel.value=oldWorker; }
 function filteredParts(){const search=$('search').value.trim().toLowerCase(), job=$('job-filter').value, status=$('status-filter').value, wid=$('worker-filter').value; return activeParts().filter(p=>{if(job!=='all' && p.rd+'|'+p.quote!==job) return false; if(wid!=='all' && p.workerId!==wid) return false; const text=[p.rd,p.quote,p.name,p.kind,p.side,p.size,p.doNo,p.delDate,wname(p.workerId)].join(' ').toLowerCase(); if(search && !text.includes(search)) return false; if(status==='complete' && !completed(p)) return false; if(status==='pending' && completed(p)) return false; if(status==='due' && dueFor(p)<=0) return false; if(status==='partial' && paidFor(p)<=0) return false; return true; }).sort((a,b)=>(a.rd+'|'+a.quote).localeCompare(b.rd+'|'+b.quote,undefined,{numeric:true})); }
 function renderMetrics(){const active=activeParts();const total=active.reduce((s,p)=>s+totalCost(p),0), applied=active.reduce((s,p)=>s+paidFor(p),0), credit=db.payments.reduce((s,t)=>s+paymentCredit(t),0); const vals=[['Total parts',active.length,''],['Production completed',active.filter(completed).length,'green'],['Total cost',money(total),''],['Applied to items',money(applied),'green'],['Available worker credit',money(credit),'credit']]; $('metrics').innerHTML=vals.map(v=>`<div class="kpi ${v[2]}"><span>${v[0]}</span><b>${v[1]}</b></div>`).join(''); $('source-label').textContent='Source: '+db.sourceName+' · '+db.sourceDate + (archivedParts().length?' · '+archivedParts().length+' older item records archived safely':''); }
-function renderItems(){const rows=filteredParts(); $('item-count').textContent=`· ${rows.length}/${activeParts().length}`;const arch=archivedParts().length;$('archive-btn').textContent='Archived records · '+arch;$('archive-btn').classList.toggle('hide',arch===0); $('selection-count').textContent=selected.size+' selected'; let out='', prev='', g=0; for(const p of rows){const key=p.rd+'|'+p.quote; if(key!==prev){g++; prev=key; const same=rows.filter(x=>x.rd===p.rd&&x.quote===p.quote); out+=`<tr class="jobhead ${g%2===0?'alt':''}"><td colspan="14">RD ${safe(p.rd)} · Quotation ${safe(p.quote)} · ${same.length} item(s) · Completed ${same.filter(completed).length} · Pending ${same.filter(x=>!completed(x)).length}</td></tr>`} const state=wordStatus(p), statusClass=state==='Paid'?'ok':state.includes('Partial')?'part':'pending', hasCredit=db.payments.some(t=>t.workerId===p.workerId&&paymentCredit(t)>0); out+=`<tr class="${selected.has(p.id)?'selected':''}"><td><input type="checkbox" class="row-check" data-id="${safe(p.id)}" ${selected.has(p.id)?'checked':''}></td><td><b>RD ${safe(p.rd)}</b><div class="subtle">Q ${safe(p.quote)}</div></td><td><div class="namecell">${kindChip(p)}<div class="text"><div class="clip" title="${safe(p.name)}">${safe(p.name)}</div><div class="subtle">${safe(p.kind)}</div></div></div></td><td>${safe(p.side)}</td><td>${safe(p.size)}</td><td class="right">${safe(p.qty)}</td><td><b>${safe(p.doNo||'—')}</b><div class="subtle">${safe(p.delDate||'—')}</div></td><td><span class="tag ${completed(p)?'ok':'pending'}">${completed(p)?'Complete':'Pending'}</span>${p.kind==='Mould'?`<div class="subtle" style="margin-top:3px"><label><input type="checkbox" class="mould-finish" data-id="${safe(p.id)}" ${p.mouldDone?'checked':''}> Finished</label></div>`:''}</td><td><select class="worker-change" data-id="${safe(p.id)}">${workerOptions(p.workerId)}</select></td><td class="right"><div class="rate-cell"><select class="rate-preset" data-id="${safe(p.id)}" aria-label="Quick rate preset"><option value="">Rate…</option>${(p.kind==='Mould'?[4000,5000,6000]:[3000,5000,7500]).map(v=>`<option value="${v}" ${Number(p.rate)===v?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select><input class="rate" type="number" min="0" step="50" data-id="${safe(p.id)}" value="${p.rate||''}" aria-label="Custom rate"></div></td><td class="right">${fmt.format(totalCost(p))}</td><td class="right stronggreen">${fmt.format(paidFor(p))}</td><td class="right strongamber">${fmt.format(dueFor(p))}</td><td><span class="tag ${statusClass}">${safe(state)}</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-action="details" data-id="${safe(p.id)}">Payments</button><button class="btn sm primary" data-action="quickpay" data-id="${safe(p.id)}" ${hasCredit?'':'disabled'}>Apply credit</button></div></td></tr>` }
+function renderItems(){const rows=filteredParts(); $('item-count').textContent=`· ${rows.length}/${activeParts().length}`;const arch=archivedParts().length;$('archive-btn').textContent='Archived records · '+arch;$('archive-btn').classList.toggle('hide',arch===0); $('selection-count').textContent=selected.size+' selected'; let out='', prev='', g=0; for(const p of rows){const key=p.rd+'|'+p.quote; if(key!==prev){g++; prev=key; const same=rows.filter(x=>x.rd===p.rd&&x.quote===p.quote); out+=`<tr class="jobhead ${g%2===0?'alt':''}"><td colspan="14">RD ${safe(p.rd)} · Quotation ${safe(p.quote)} · ${same.length} item(s) · Completed ${same.filter(completed).length} · Pending ${same.filter(x=>!completed(x)).length}</td></tr>`} const state=wordStatus(p), statusClass=state==='Paid'?'ok':state.includes('Partial')?'part':'pending', hasCredit=db.payments.some(t=>t.workerId===p.workerId&&paymentCredit(t)>0); out+=`<tr class="${selected.has(p.id)?'selected':''}"><td data-col="Select"><input type="checkbox" class="row-check" data-id="${safe(p.id)}" ${selected.has(p.id)?'checked':''}></td><td data-col="RD / Quote"><b>RD ${safe(p.rd)}</b><div class="subtle">Q ${safe(p.quote)}</div></td><td data-col="Former / Mould"><div class="namecell">${kindChip(p)}<div class="text"><div class="clip" title="${safe(p.name)}">${safe(p.name)}</div><div class="subtle">${safe(p.kind)}</div></div></div></td><td data-col="Side">${safe(p.side)}</td><td data-col="Size">${safe(p.size)}</td><td data-col="Qty" class="right">${safe(p.qty)}</td><td data-col="D.O. / Date"><b>${safe(p.doNo||'—')}</b><div class="subtle">${safe(p.delDate||'—')}</div></td><td data-col="Production"><span class="tag ${completed(p)?'ok':'pending'}">${completed(p)?'Complete':'Pending'}</span>${p.kind==='Mould'?`<div class="subtle" style="margin-top:3px"><label><input type="checkbox" class="mould-finish" data-id="${safe(p.id)}" ${p.mouldDone?'checked':''}> Finished</label></div>`:''}</td><td data-col="Worker"><select class="worker-change" data-id="${safe(p.id)}">${workerOptions(p.workerId)}</select></td><td data-col="Rate Rs" class="right"><div class="rate-cell"><select class="rate-preset" data-id="${safe(p.id)}" aria-label="Quick rate preset"><option value="">Rate…</option>${(p.kind==='Mould'?[4000,5000,6000]:[3000,5000,7500]).map(v=>`<option value="${v}" ${Number(p.rate)===v?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select><input class="rate" type="number" min="0" step="50" data-id="${safe(p.id)}" value="${p.rate||''}" aria-label="Custom rate"></div></td><td data-col="Cost" class="right">${fmt.format(totalCost(p))}</td><td data-col="Paid" class="right stronggreen">${fmt.format(paidFor(p))}</td><td data-col="Due" class="right strongamber">${fmt.format(dueFor(p))}</td><td data-col="Payment actions"><span class="tag ${statusClass}">${safe(state)}</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-action="details" data-id="${safe(p.id)}">Payments</button><button class="btn sm primary" data-action="quickpay" data-id="${safe(p.id)}" ${hasCredit?'':'disabled'}>Apply credit</button></div></td></tr>` }
  $('item-rows').innerHTML=out||'<tr><td colspan="14" class="empty">No items match the filters.</td></tr>' }
 function renderCredits(){const rows=db.payments.filter(t=>paymentCredit(t)>0);$('credit-rows').innerHTML=rows.map(t=>`<tr><td>${safe(wname(t.workerId))}</td><td><b>${safe(t.ref)}</b><div class="subtle">${safe(t.date)}</div></td><td class="right">${money(t.amount)}</td><td class="right strongamber">${money(paymentCredit(t))}</td><td><button class="btn sm primary" data-action="credit" data-id="${safe(t.id)}">Select items</button> <button class="btn sm success" data-action="whatsapp" data-id="${safe(t.id)}">WhatsApp</button></td></tr>`).join('')||'<tr><td class="empty" colspan="5">No unallocated worker credit.</td></tr>'}
 function renderHistory(){
@@ -508,6 +607,95 @@ window.addEventListener('storage',e=>{
  if(['sfg_all_drafts','sfg_auto_drafts_v1','sfg_documents_hidden_v1'].includes(e.key))syncMainJobs({force:true,silent:true});
 });
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='SFW_SYNC_PAYMENTS')syncMainJobs({force:true,silent:true});});
+
+/* Step 62.1: print order sheet from saved integrated quotation/payment records.
+   No Excel-imported values or guessed document/PO/payment dates are introduced. */
+const SFW_ORDER_PAGE_SIZE=20;
+function sfwOrderClass(p){return totalCost(p)>0 && dueFor(p)<=.009?'row-paid':completed(p)?'row-complete':'row-pending'}
+function sfwSizeHTML(p){
+ const t=String(p.size||'—');
+ // Per-size production state is not present in current saved SFW model;
+ // the color accurately represents the confirmed production state for THIS line.
+ return t.split(/([\/,;|])/).map(v=>/^[\/,;|]$/.test(v)?`<span class="size-separator">${safe(v)}</span>`:`<span class="${completed(p)?'size-done':'size-wait'}">${safe(v)}</span>`).join('');
+}
+function sfwOrderPages(parts,scopeTitle){
+ const ordered=parts.slice().sort((a,b)=>(String(a.rd)+'|'+String(a.quote)).localeCompare(String(b.rd)+'|'+String(b.quote),undefined,{numeric:true}));
+ const pages=[];
+ for(let i=0;i<ordered.length;i+=SFW_ORDER_PAGE_SIZE){
+  const chunk=ordered.slice(i,i+SFW_ORDER_PAGE_SIZE),pageNo=pages.length+1;
+  const tot=chunk.reduce((n,p)=>n+totalCost(p),0),paid=chunk.reduce((n,p)=>n+paidFor(p),0);
+  const rows=chunk.map((p,n)=>`<tr class="${sfwOrderClass(p)}"><td class="mid">${i+n+1}</td><td><b>RD ${safe(p.rd)}</b></td><td>${safe(p.quote)}</td><td class="sheet-item">${safe(p.name)} <small class="sheet-item-kind">· ${safe(p.kind)}</small></td><td class="mid">${safe(p.side)}</td><td>${sfwSizeHTML(p)}</td><td class="mid">${safe(p.qty)}</td><td>${safe(p.doNo||'—')}</td><td>${safe(p.delDate||'—')}</td><td>${safe(wname(p.workerId))}</td><td class="num">${fmt.format(p.rate)}</td><td class="num">${fmt.format(totalCost(p))}</td><td class="num">${fmt.format(paidFor(p))}</td><td class="num">${fmt.format(dueFor(p))}</td><td class="mid">${totalCost(p)>0&&dueFor(p)<=.009?'Paid'+(!completed(p)?'*':''):completed(p)?'Complete':'Pending'}</td></tr>`).join('');
+  pages.push(`<section class="order-sheet-page"><h2>SFW — PRODUCTION & WORKER PAYMENTS ORDER SHEET</h2><div class="order-sheet-sub"><span>Scope: <b>${safe(scopeTitle)}</b></span><span>Generated: ${safe(new Date().toLocaleString('en-GB'))} · Page ${pageNo} / ${Math.ceil(ordered.length/SFW_ORDER_PAGE_SIZE)}</span></div><table class="order-sheet-table"><colgroup><col style="width:3%"><col style="width:6%"><col style="width:6%"><col style="width:15.5%"><col style="width:3.5%"><col style="width:9%"><col style="width:3.5%"><col style="width:6%"><col style="width:7%"><col style="width:8.5%"><col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:7%"></colgroup><thead><tr>${['#','RD No','Quotation','Former / Mould','L/R','Size numbers','Qty','D.O. No','D.O. Date','Worker','Rate','Cost','Paid','Due','Status'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="order-sheet-summary"><span>Rows: ${chunk.length}</span><span>Production value: Rs ${fmt.format(tot)}</span><span>Applied to items: Rs ${fmt.format(paid)}</span><span>Balance: Rs ${fmt.format(chunk.reduce((n,p)=>n+dueFor(p),0))}</span></div><div class="order-sheet-legend"><span><i style="background:#d9f4d9"></i>Paid: item fully paid (*production pending)</span><span><i style="background:#e1f0ff"></i>Complete: production confirmed, payment due</span><span><i style="background:#fff0d9"></i>Pending: production not confirmed</span><span><b style="color:#006b32">Green size</b> Completed item</span><span><b style="color:#b61a25">Red size</b> Pending item</span></div><div class="order-sheet-footer"><span>Size colors indicate each saved ITEM's completion; independent size-by-size confirmation is not recorded in SFW.</span><span>SFW 2.0 · VibeX App Solutions · Print-ready A4 Landscape</span></div></section>`);
+ }
+ return '<div class="order-sheet-preview">'+pages.join('')+'</div>';
+}
+function sfwOrderPreview(parts,label){
+ if(!parts.length)return toast('No active Former/Mould items selected for printing.','error');
+ const html=sfwOrderPages(parts,label);
+ showModal('A4 Landscape — Order Sheet Print Preview',html,[
+  {label:'Change selection',click:sfwOrderChooser},
+  {label:'Print A4 / Save PDF',style:'success',click:()=>{document.body.classList.add('print-order-sheet');window.print();}},
+  {label:'Close',click:closeModal}
+ ]);
+ $('modal-root').querySelector('.modal').classList.add('order-sheet-modal');
+}
+function sfwOrderChooser(){
+ const count=selected.size,visible=filteredParts().length,all=activeParts().length,jobValue=$('job-filter').value;
+ const html=`<div class="order-sheet-scope"><div class="fields"><label>Print which items?<select id="sfw-order-scope"><option value="visible">Current filtered items (${visible})</option><option value="selected" ${count?'':'disabled'}>Selected items (${count})</option><option value="job">One RD Job</option><option value="all">All active items (${all})</option></select></label><label id="sfw-order-job-wrap" class="hide">RD Job<select id="sfw-order-job">${jobs().map(k=>`<option value="${safe(k)}" ${k===jobValue?'selected':''}>RD ${safe(k.replace('|',' / Q '))}</option>`).join('')}</select></label></div><div class="notice">A4 Landscape · up to <b>20 item rows per page</b>. Uses only current SFW quotation, D.O., worker-rate and payment records. Paid, complete and pending rows show in separate colors; size numbers show green or red according to each item's confirmed completion. Each page includes a legend.</div></div>`;
+ showModal('A4 Order Sheet — Choose Jobs',html,[{label:'Cancel',click:closeModal},{label:'Preview Order Sheet',style:'primary',click:()=>{
+  const scope=$('sfw-order-scope').value;let rows,label;
+  if(scope==='selected'){rows=activeParts().filter(p=>selected.has(p.id));label='Selected items'}
+  else if(scope==='job'){const key=$('sfw-order-job').value;rows=activeParts().filter(p=>p.rd+'|'+p.quote===key);label='RD '+key.replace('|',' / Q ')}
+  else if(scope==='all'){rows=activeParts();label='All active SFW jobs'}
+  else {rows=filteredParts();label='Current filters'}
+  sfwOrderPreview(rows,label);
+ }}],true);
+ $('sfw-order-scope').onchange=()=>{$('sfw-order-job-wrap').classList.toggle('hide',$('sfw-order-scope').value!=='job')};
+}
+$('order-sheet-btn').onclick=sfwOrderChooser;
+// Always reset report-only print behavior after closing; existing payment reports stay intact.
+const sfwCloseModalOriginal=closeModal;
+closeModal=function(){document.body.classList.remove('print-order-sheet');sfwCloseModalOriginal()};
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-order-sheet'));
+
+/* Step 62.1: mobile-only bottom-sheet controls; reuse original panels without cloning any data. */
+(()=>{
+ const root=document.getElementById('mobile-lower-sheet'),back=document.getElementById('mobile-sheet-backdrop');
+ const tabs=[...document.querySelectorAll('[data-open-sheet]')];
+ let current='';
+ function close(){current='';document.body.classList.remove('mobile-sheet-open','mobile-sheet-credit','mobile-sheet-history');back.hidden=true;tabs.forEach(b=>b.setAttribute('aria-expanded','false'))}
+ function open(name){if(current===name){close();return} current=name;document.body.classList.add('mobile-sheet-open');document.body.classList.toggle('mobile-sheet-credit',name==='credit');document.body.classList.toggle('mobile-sheet-history',name==='history');back.hidden=false;tabs.forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.openSheet===name)));}
+ tabs.forEach(b=>b.addEventListener('click',()=>open(b.dataset.openSheet)));
+ back.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current){e.preventDefault();close()}});
+ window.addEventListener('resize',()=>{if(!matchMedia('(max-width: 700px), (max-width:960px) and (pointer:coarse)').matches)close()},{passive:true});
+ window.SFWMobileLowerSheets={close};
+})();
+
+/* Step 62.1: immersive landscape item view; browser fullscreen/orientation lock where supported.
+   Fallback retains item-only screen and prompts device rotation. */
+(()=>{
+ const button=$('items-fullscreen-btn');let active=false;
+ async function stop(){
+  active=false;document.body.classList.remove('items-immersive');button.textContent='⛶ Fullscreen / Landscape';button.setAttribute('aria-pressed','false');
+  try{if(screen.orientation?.unlock)screen.orientation.unlock()}catch{}
+  try{if(document.fullscreenElement)await document.exitFullscreen()}catch{}
+ }
+ async function start(){
+  window.SFWMobileLowerSheets?.close();active=true;document.body.classList.add('items-immersive');button.textContent='× Exit Fullscreen';button.setAttribute('aria-pressed','true');
+  try{if(document.documentElement.requestFullscreen && !document.fullscreenElement)await document.documentElement.requestFullscreen()}catch{}
+  try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch{}
+  if(matchMedia('(orientation:portrait)').matches)toast('Rotate your phone to landscape to see every item field without horizontal scrolling.');
+ }
+ button.addEventListener('click',()=>{if(active)void stop();else void start()});
+ document.addEventListener('fullscreenchange',()=>{if(active&&!document.fullscreenElement){document.body.classList.remove('items-immersive');button.textContent='⛶ Fullscreen / Landscape';button.setAttribute('aria-pressed','false');active=false}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)void stop()});
+})();
+$('integrated-close-btn').addEventListener('click',()=>{
+ if(window.parent!==window)window.parent.postMessage({type:'SFW_WORKER_CLOSE'},location.origin);
+ else location.href='index.html';
+});
+
 $('archive-btn').onclick=showArchivedItems;
 $('search').oninput=renderItems; $('job-filter').onchange=renderItems; $('status-filter').onchange=renderItems; $('worker-filter').onchange=renderItems;
 $('select-visible').onclick=()=>{filteredParts().forEach(p=>selected.add(p.id)); renderItems()}; $('clear-select').onclick=()=>{selected.clear(); renderItems()};

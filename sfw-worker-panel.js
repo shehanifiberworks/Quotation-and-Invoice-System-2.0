@@ -10,10 +10,11 @@
   root.hidden=false;document.body.classList.add('sfw-worker-visible');
   if(!loaded){frame.src='worker-payments.html?v=61';loaded=true;}
   else {try{frame.contentWindow?.postMessage({type:'SFW_SYNC_PAYMENTS'},location.origin);}catch(e){console.warn('Worker sync:',e)}}
-  closeButton.focus({preventScroll:true});
+  try{frame.contentWindow?.focus()}catch{}
  }
  function close(){root.hidden=true;document.body.classList.remove('sfw-worker-visible')}
- closeButton.addEventListener('click',close);
+ closeButton?.addEventListener('click',close);
+ window.addEventListener('message',event=>{if(event.origin===location.origin && event.source===frame.contentWindow && event.data?.type==='SFW_WORKER_CLOSE')close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();close()}});
  window.SFWWorkerPanel61=Object.freeze({open,close});
 })();
