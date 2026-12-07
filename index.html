@@ -1172,7 +1172,7 @@ window.addEventListener('load', function(){
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=57"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53"><link rel="stylesheet" href="sfw-mobile-a4-fix.css?v=58">
+    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=59"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53"><link rel="stylesheet" href="sfw-mobile-a4-fix.css?v=58"><link rel="stylesheet" href="sfw-step59.css?v=59">
 </head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">❮</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
@@ -1274,6 +1274,12 @@ window.addEventListener('load', function(){
     <button type="button" id="mobile-edit-tab" class="active" onclick="sfgSetMobileView('edit')">✎ Edit details</button>
     <button type="button" id="mobile-preview-tab" onclick="sfgSetMobileView('preview')">▤ A4 Preview</button>
   </nav>
+<div id="sfw-step59-zoom" class="sfw-step59-zoom no-print" aria-label="A4 preview zoom" role="group">
+  <button type="button" id="sfw-step59-plus" title="Make preview larger" aria-label="Zoom in">+</button>
+  <input id="sfw-step59-range" type="range" min="50" max="100" value="80" step="5" aria-label="A4 preview size percentage">
+  <output id="sfw-step59-percent" for="sfw-step59-range">80%</output>
+  <button type="button" id="sfw-step59-minus" title="Make preview smaller" aria-label="Zoom out">−</button>
+</div>
 <div class="main-wrapper">    <div class="form-container">        <div class="header-bar settings-header"><span>Quotation Details</span><span class="history-actions"><button type="button" id="btn-undo" class="history-btn" title="Undo last edit (Ctrl+Z)" onclick="undoEdit()" disabled>↶</button><button type="button" id="btn-redo" class="history-btn" title="Redo last edit (Ctrl+Y)" onclick="redoEdit()" disabled>↷</button><button type="button" class="settings-btn" onclick="openSettingsModal()" title="Settings">⚙️</button></span></div>        <div class="doc-type-toggle">            <button class="doc-type-btn active" id="btn-doc-quotation" onclick="setDocType('QUOTATION')">QUOTATION</button>            <button class="doc-type-btn" id="btn-doc-invoice" onclick="setDocType('INVOICE')">INVOICE</button>        </div>        <div class="form-content"><span id="sfw-details-section" aria-hidden="true"></span>            <div class="row">                <label>Order Date:</label>                 <input type="date" id="in-date" value="" oninput="sync(); checkAutoSave();" onchange="sync(); checkAutoSave();">                <label style="width: auto;">Complete Date:</label>                 <input type="date" id="in-cdate" placeholder="DD/MM/YYYY" oninput="onManualCompleteDateChange()" onchange="onManualCompleteDateChange()"><button type="button" id="btn-auto-cdate" title="Use completed Delivery Order date again" onclick="enableAutoCompleteDate()" style="font-size:11px; padding:4px 7px; border:1px solid #004085; border-radius:3px; background:#eef5ff; color:#004085; cursor:pointer;">Auto</button>            </div>            <div class="row">                <label>Customer:</label>                 <input list="customer-list" id="in-address" value="" placeholder="Enter or select Customer Name" oninput="sync(); checkAutoSave();">                <datalist id="customer-list">                    <option value="ATG Ceylon (Pvt) Ltd">                    <option value="ATG Hand Care (Pvt) Ltd">                    <option value="ATG Occupational (Pvt) Ltd">                </datalist>            </div>            <div class="row">                <label>Address:</label>                 <input list="address-list" id="in-cust-addr" value="" placeholder="Enter or select Customer Address" oninput="sync(); checkAutoSave();">                <datalist id="address-list">                    <option value="Spur Road 7, Phase II, IPZ Katunayake">                    <option value="Block No. 35, WEPZ, Wathupitiwala, Sri Lanka">                    <option value="Katunayake">                    <option value="Wathupitiwala">                </datalist>            </div>            <div class="row">                <label>PR No:</label>                 <input type="text" id="in-pono" value="............................." placeholder="Enter PR No" onfocus="clearPRPlaceholder(this)" oninput="sync(); checkAutoSave();">                <label style="width: auto;">RD No:</label>                 <input type="text" id="in-rdno" placeholder="Enter RD No" oninput="sync(); checkAutoSave();">            </div>            <div class="row">                <label id="lbl-qno">Quotation No: <button type="button" id="sfw-number-edit" class="sfw-number-edit" onclick="sfwEditQuotationNumber()" title="Verify offline password to change number">Edit No 🔒</button></label>                 <input type="text" id="in-qno" value="" readonly title="Number protected — click Edit No to change with password" onclick="sfwEditQuotationNumber()">                <label style="width: auto; font-size: 11px;">                    <input type="checkbox" id="chk-show-qno" onchange="sync(); checkAutoSave();" checked> Show in Quote                </label>            </div>            <div class="row">                <label>Subject:</label>                 <input type="text" id="in-subject" placeholder="Enter Subject" oninput="sync(); checkAutoSave();" onblur="checkAutoSave()" style="border: 1px solid #444; height: 30px;">            </div>
             <div class="items-pricing-box" id="sfw-items-section">                <strong style="font-size: 13px;">Items & Pricing</strong>                <div id="items-list">                    <div class="item-entry">
 <div class="sfg-classic-item-grid">
@@ -1303,8 +1309,8 @@ window.addEventListener('load', function(){
               <div class="btn-group sfw-mould-actions"><button type="button" class="btn-add" onclick="addMouldItem()">+ Add</button><button type="button" class="btn-del" onclick="delMouldItem()">- Delete</button></div>
             </section>
             <div class="row" style="margin-top: 10px;">                <label>Value added Tax:</label>                 <input type="number" id="in-tax" value="0" oninput="sync(); checkAutoSave();" style="width: 80px; flex: none;">                <label style="width: auto; font-size: 11px;">                    <input type="checkbox" id="chk-show-tax" onchange="sync(); checkAutoSave();"> Show in Quote                </label>            </div>
-            <div class="terms-box" id="quotation-terms-box">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="chk-est" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="chk-req" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-1">At the Request of Mr. </span><input type="text" id="in-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-1"></span></div>                <div><input type="checkbox" id="chk-price" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="chk-adv" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-3">Please give </span><input type="text" id="in-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-3">% Advance payment.</span></div>                <div class="sfw-advance-received-field"><label for="in-advance-received">Advance Received (Rs)</label><input type="number" id="in-advance-received" min="0" step="0.01" value="0" inputmode="decimal" oninput="sync(); checkAutoSave();" aria-label="Actual advance payment received in rupees"><small>Recorded payment for Job Tracker; not a delivery charge</small></div><div id="custom-quotation-terms"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
-            <div class="terms-box" id="invoice-terms-box" style="display: none;">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="inv-chk-1" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="inv-chk-2" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-1">At the Request of Mr. </span><input type="text" id="inv-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="onInvoiceRequestNameInput(this)"><span id="sfw-i-suffix-1"></span></div>                <div><input type="checkbox" id="inv-chk-3" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="inv-chk-4" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-3">An advance payment of </span><input type="text" id="inv-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-i-suffix-3">% has been received for this order.</span></div>                <div style="margin-top: 5px;"><label style="width: auto; font-weight: bold;">Advance Amount:</label> <input type="number" id="inv-advance-amount" value="0" oninput="sync(); checkAutoSave();" style="width: 100px;"></div>                <div id="custom-invoice-notes"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="inv-chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
+            <div class="terms-box" id="quotation-terms-box">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="chk-est" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="chk-req" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-1">At the Request of Mr. </span><input type="text" id="in-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-1"></span></div>                <div><input type="checkbox" id="chk-price" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="chk-adv" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-3">Please give </span><input type="text" id="in-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-3">% Advance payment.</span></div>                <div id="custom-quotation-terms"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
+            <div class="terms-box" id="invoice-terms-box" style="display: none;">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="inv-chk-1" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="inv-chk-2" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-1">At the Request of Mr. </span><input type="text" id="inv-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="onInvoiceRequestNameInput(this)"><span id="sfw-i-suffix-1"></span></div>                <div><input type="checkbox" id="inv-chk-3" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="inv-chk-4" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-3">An advance payment of </span><input type="text" id="inv-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-i-suffix-3">% has been received for this order.</span></div>                <div class="sfw-advance-received-field"><label for="inv-advance-amount">Advance Received (Rs)</label><input type="number" id="inv-advance-amount" min="0" step="0.01" value="0" inputmode="decimal" oninput="sync(); checkAutoSave();" aria-label="Advance received for this invoice"><small>Recorded invoice payment (deducted from balance and shown in Job Tracker)</small></div>                <div id="custom-invoice-notes"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="inv-chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
             <div class="draft-manager-box" id="sfw-drafts-section">                <p style="margin: 0 0 5px 0; font-size: 12px; font-weight: bold;">Saved Drafts Manager <span id="sfw-draft-job-count" class="sfg-draft-tag" aria-live="polite">0 Jobs</span> <span class="sfg-draft-tag">AUTO SAVE</span></p>                <div style="display: flex; gap: 5px; margin-bottom: 5px;">                    <select id="draft-select" style="flex: 1; padding: 4px; font-size: 12px;" onchange="loadSelectedDraft()">                        <option value="">-- Select Saved Draft --</option>                    </select>                    <button class="btn-del" onclick="promptDeleteSelectedDraft()" style="padding: 4px 10px; font-size: 11px; margin: 0;">Delete</button>                </div>                <div style="display: flex; gap: 5px;">                    <button class="draft-btn" onclick="exportDraftsFile()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#28a745, #218838);">📥 Export Backup File</button>                    <button class="draft-btn" onclick="document.getElementById('import-file-input').click()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#17a2b8, #138496);">📤 Import Backup File</button>                    <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDraftsFile(event)">                </div>            </div>
             <div class="upload-section">                <label style="font-size: 12px; font-weight: bold;">Upload stamp:</label><br>                <div class="upload-controls">                    <input type="file" id="in-stamp-file" accept="image/*" onchange="handleStamp(event)" style="font-size: 11px; width: 100%;">
                     <button class="btn-img-del" onclick="deleteStamp()">Delete Image</button>
@@ -1788,7 +1794,7 @@ window.addEventListener('load', function(){
         const duplicate=saved.find(({key,data})=>key!==currentDraftKey && String(data.qno||'').trim().toUpperCase()===String(number).trim().toUpperCase());
         if(duplicate){showCustomAlert('Document number '+number+' is already present in another saved quotation/invoice.','Number Already Used');return false;}
         const message=`Confirm manual number change?\nPrevious: ${previous||'—'}\nRecommended next: ${suggested}\nNew: ${number}\n\nExisting saved documents will retain their numbers.`;
-        if(!window.confirm(message))return false;
+        if(!(await sfwThemeConfirm("Change document number",message,"Apply New Number")))return false;
         input.value=number;sfwRememberConfirmedNumber(number);
         sync();checkAutoSave();saveAllFormState();
         // A new quotation already shown as an automatic draft must update its
@@ -1886,6 +1892,25 @@ window.addEventListener('load', function(){
         setTimeout(() => { modal.style.display = 'none'; }, durationMs);
     }
 
+    async function sfwThemeConfirm(title, message, confirmLabel='Continue', destructive=false) {
+        const dialog=window.SFWWorkspace37?.ask;
+        if (typeof dialog!=='function') {
+            showCustomAlert('The confirmation dialog is not ready. Please reopen this screen.', title, 4000);
+            return false; // Never authorize an unsafe action on a missing UI.
+        }
+        const choice=await dialog({title,message,actions:[
+            {id:'cancel',label:'Cancel'},
+            {id:'confirm',label:confirmLabel,kind:destructive?'danger':'primary'}
+        ]});
+        return choice==='confirm';
+    }
+    async function sfwAuthorizeDeletion(title, message) {
+        const confirmed=await sfwThemeConfirm(title,message,'Continue to password',true);
+        if(!confirmed)return false;
+        const allowed=await window.SFWAuth?.authorizeDelete?.(message);
+        if(allowed!==true){if(allowed===undefined)showCustomAlert('Password verification is unavailable. No data was deleted.','Delete Blocked',4000);return false;}
+        return true;
+    }
     function checkAutoSave() {
         if (isLoadingDraft || document.body.classList.contains('sheet-view')) return;
         const rdVal = getVal('in-rdno').trim();
@@ -2918,6 +2943,14 @@ window.addEventListener('load', function(){
             opt.textContent=`${data.qno||'No No'} - ${types} - RD ${data.rdno||'No RD'} - ${(data.subject||data.address||'New Draft').substring(0,40)} - ${data.date||'No Date'}${isAuto?' (Auto Draft)':''}`;
             opt.style.color=data.cdate?'green':'#963a15';
             select.appendChild(opt);
+            const pending=readDraftStore(AUTO_DRAFTS_KEY)[key];
+            const committed=readDraftStore('sfg_all_drafts')[key];
+            if(committed && pending && String(pending.savedAt||'')>String(committed.savedAt||'')){
+                const editOpt=document.createElement('option');
+                editOpt.value=key;editOpt.dataset.auto='true';editOpt.dataset.pendingEdit='true';
+                editOpt.textContent=`✎ UNSAVED EDIT DRAFT — ${data.qno||'—'} / RD ${data.rdno||'—'} (original not changed)`;
+                editOpt.style.color='#9b5b10';select.appendChild(editOpt);
+            }
         }
     }
 
@@ -2970,6 +3003,13 @@ window.addEventListener('load', function(){
             const variants=job?.variants||{[type.toUpperCase()]:{key,isAuto}};
             for(const subtype of ['QUOTATION','INVOICE']){const record=variants[subtype];if(!record)continue;
               const open=document.createElement('button');open.type='button';open.className='sfg-card-open';open.textContent=job?.hasQuotation&&job?.hasInvoice?'Open '+subtype.slice(0,4):'Open';open.addEventListener('click',()=>openDraftFromDashboard(record.key,record.isAuto));actions.append(open);
+              const pendingEdit=readDraftStore(AUTO_DRAFTS_KEY)[record.key];
+              const committed=readDraftStore('sfg_all_drafts')[record.key];
+              if(committed&&pendingEdit&&String(pendingEdit.savedAt||'')>String(committed.savedAt||'')){
+                const resume=document.createElement('button');resume.type='button';resume.className='sfg-card-open';
+                resume.textContent='Edit Draft';resume.title='Resume unsaved changes; original saved document is unchanged';
+                resume.addEventListener('click',()=>openDraftFromDashboard(record.key,true));actions.append(resume);
+              }
               const del=document.createElement('button');del.type='button';del.className='sfg-card-delete';del.textContent=job?.hasQuotation&&job?.hasInvoice?'Delete '+subtype.slice(0,4):'Delete';del.title='Delete only this original document, not the other version';del.addEventListener('click',()=>deleteDraftFromDashboard(record.key));actions.append(del);
             }
             card.append(number,content,actions);root.appendChild(card);
@@ -3014,6 +3054,7 @@ window.addEventListener('load', function(){
         if (stampFileInput) stampFileInput.value = '';
         applyCustomTermsAndNotes(true);
         isLoadingDraft = false;
+        // Loading a saved sheet does not write the original record; all edits are staged in the AUTO_DRAFTS_KEY store.
         if(data.docType!=='INVOICE')sfwDoReconcile();
         sfwRememberConfirmedNumber(getVal('in-qno'));
         window.SFWWorkspace37?.applyForType(data.docType || 'QUOTATION');
@@ -3024,23 +3065,27 @@ window.addEventListener('load', function(){
         resetEditHistory();
     }
 
-    function deleteDraftFromDashboard(key) {
-        showCustomWarning(() => {
-            let drafts = JSON.parse(localStorage.getItem('sfg_all_drafts') || '{}');
-            delete drafts[key];
-            localStorage.setItem('sfg_all_drafts', JSON.stringify(drafts)); window.SFWJobTracker?.refresh?.(true);
-            const autos = readDraftStore(AUTO_DRAFTS_KEY);
-            delete autos[key];
-            localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify(autos));
-            if (currentDraftKey === key) { currentDraftKey = null; localStorage.removeItem('sfg_current_draft_key'); }
-            updateDraftDropdown();
-            renderDashboardList();
-            if(window.SFGCloud?.enabled()) {
-                window.SFGCloud.write('delete',key).then(result=>{
-                    showCustomAlert(result.ok?'Deleted locally and verified in Google Sheets.':'Deleted locally. Cloud deletion was not verified.','Delete Result');
-                });
-            } else showCustomAlert('Deleted in this browser.','Deleted');
-        });
+    async function deleteDraftFromDashboard(key) {
+        const saved=readDraftStore('sfg_all_drafts');
+        const autos=readDraftStore(AUTO_DRAFTS_KEY);
+        const target=saved[key]||autos[key];if(!target)return;
+        const title='Delete saved document?';
+        const message=`Delete ${target.docType||'QUOTATION'} No ${target.qno||'—'}, RD ${target.rdno||'—'}?\nThis permanently removes the local copy and its unsaved edit draft. A cloud deletion will also be requested. Export a backup first.`;
+        if(!(await sfwAuthorizeDeletion(title,message)))return;
+        delete saved[key];delete autos[key];
+        try{
+            localStorage.setItem('sfg_all_drafts',JSON.stringify(saved));
+            localStorage.setItem(AUTO_DRAFTS_KEY,JSON.stringify(autos));
+            const removed=readDraftStore('sfg_documents_hidden_v1');removed[key]=new Date().toISOString();
+            localStorage.setItem('sfg_documents_hidden_v1',JSON.stringify(removed));
+            const pay=readDraftStore('sfg_document_payment_metadata_v1');delete pay[key];localStorage.setItem('sfg_document_payment_metadata_v1',JSON.stringify(pay));
+        }catch(e){showCustomAlert('Unable to delete safely. Check browser storage.','Delete Error',5000);return;}
+        if(currentDraftKey===key){currentDraftKey=null;localStorage.removeItem('sfg_current_draft_key');}
+        updateDraftDropdown();renderDashboardList();window.SFWJobTracker?.refresh?.(true);
+        if(window.SFGCloud?.enabled()){
+            const result=await window.SFGCloud.write('delete',key).catch(()=>({ok:false}));
+            showCustomAlert(result.ok?'Document deleted locally and verified in Google Sheets.':'Deleted locally. Cloud deletion was NOT verified; please check Google Sheets.','Delete Result',5500);
+        }else showCustomAlert('Document deleted in this browser.','Deleted',3500);
     }
 
     function showCustomWarning(callback) {        
@@ -3054,23 +3099,25 @@ window.addEventListener('load', function(){
 
     function closeCustomWarningModal() { document.getElementById('custom-warning-modal').style.display = 'none'; }
 
-    function promptDeleteSelectedDraft() {
+    async function promptDeleteSelectedDraft() {
         const select=document.getElementById('draft-select');
         const key=select?.value||'';
         if(!key)return showCustomAlert('Please select a job.','Notice');
         const job=window.SFWQuotationRegistry?.findByKey?.(key);
         const linked=Object.values(job?.variants||{});
-        const keys=linked.length?linked.map(x=>x.key):[key];
-        const warning=`Delete Job No ${job?.data.qno||'—'}, RD ${job?.data.rdno||'—'}?\n\nThis deletes ${keys.length} original quotation/invoice document(s) locally. Export a backup first. The deletion is not reversible here.`;
-        if(!window.confirm(warning))return;
-        const drafts=readDraftStore('sfg_all_drafts'),autos=readDraftStore(AUTO_DRAFTS_KEY);
-        for(const id of keys){delete drafts[id];delete autos[id];}
-        try{localStorage.setItem('sfg_all_drafts',JSON.stringify(drafts));localStorage.setItem(AUTO_DRAFTS_KEY,JSON.stringify(autos));}catch(e){showCustomAlert('Deletion not saved. Check browser storage.','Error');return;}
+        const keys=[...new Set(linked.length?linked.map(x=>x.key):[key])];
+        const warning=`Delete Job No ${job?.data.qno||'—'}, RD ${job?.data.rdno||'—'}?\n\nThis deletes ${keys.length} original quotation/invoice document(s) and their edit drafts locally. Export a backup first. Cloud delete will be attempted.`;
+        if(!(await sfwAuthorizeDeletion('Delete job?',warning)))return;
+        const drafts=readDraftStore('sfg_all_drafts'),autos=readDraftStore(AUTO_DRAFTS_KEY),removed=readDraftStore('sfg_documents_hidden_v1'),payment=readDraftStore('sfg_document_payment_metadata_v1');
+        for(const id of keys){delete drafts[id];delete autos[id];delete payment[id];removed[id]=new Date().toISOString();}
+        try{localStorage.setItem('sfg_all_drafts',JSON.stringify(drafts));localStorage.setItem(AUTO_DRAFTS_KEY,JSON.stringify(autos));localStorage.setItem('sfg_documents_hidden_v1',JSON.stringify(removed));localStorage.setItem('sfg_document_payment_metadata_v1',JSON.stringify(payment));}
+        catch(e){showCustomAlert('Deletion not saved. Check browser storage.','Error',5000);return;}
         if(keys.includes(currentDraftKey)){currentDraftKey=null;localStorage.removeItem('sfg_current_draft_key');}
         updateDraftDropdown();window.SFWJobTracker?.refresh?.(true);
         if(window.SFGCloud?.enabled()){
-            Promise.all(keys.map(id=>window.SFGCloud.write('delete',id).catch(()=>({ok:false})))).then(res=>showCustomAlert(res.every(x=>x.ok)?'Job removed locally and cloud deletes verified.':'Removed locally; one or more cloud deletions could not be verified.','Delete Result'));
-        }else showCustomAlert('Job removed from this browser. Export a backup before further changes.','Deleted');
+            const results=await Promise.all(keys.map(id=>window.SFGCloud.write('delete',id).catch(()=>({ok:false}))));
+            showCustomAlert(results.every(x=>x.ok)?'Job deleted locally and all cloud deletes verified.':'Removed locally; one or more cloud deletes NOT verified.','Delete Result',5500);
+        }else showCustomAlert('Job removed from this browser.','Deleted',3500);
     }
 
     // Block identifiers already used by OTHER saved documents, not repeated
@@ -3206,6 +3253,15 @@ window.addEventListener('load', function(){
         // Only an explicit re-save of a previously saved record requires re-authorization.
         // Auto-save (cloud=false) remains usable and never overwrites the manually saved record.
         if (cloud && currentDraftKey && Object.prototype.hasOwnProperty.call(readDraftStore('sfg_all_drafts'), currentDraftKey)) {
+            const original=readDraftStore('sfg_all_drafts')[currentDraftKey];
+            const sameNo=String(original.qno||'').trim()===String(data.qno||'').trim();
+            const message=`You are editing an existing saved ${original.docType||'document'}.
+Original No: ${original.qno||'—'} · RD: ${original.rdno||'—'}
+Current No: ${data.qno||'—'} · RD: ${data.rdno||'—'}
+Number check: ${sameNo?'Same number — update this original on Save':'Changed number — validate duplicates before Save'}.
+
+Until you confirm, changes remain ONLY in the separate Edit Draft. Save will replace this original record after password verification.`;
+            if(!(await sfwThemeConfirm('Save changes to existing document?',message,'Verify & Save')))return false;
             if (!(await window.SFWAuth?.verifyForSavedDocument?.())) return false;
         }
         // Retain a stable identifier when editing an existing saved or unsaved document.
@@ -3220,6 +3276,7 @@ window.addEventListener('load', function(){
                 // Only an explicit Save (or the pre-existing Save & New action) promotes
                 // the current draft to the Dashboard / Google Sheets collection.
                 const saved = readDraftStore('sfg_all_drafts');
+                delete data.sfwWorkingEdit;delete data.sfwOriginalSavedAt;
                 saved[currentDraftKey] = data;
                 localStorage.setItem('sfg_all_drafts', JSON.stringify(saved)); window.SFWJobTracker?.refresh?.(true);
                 const auto = readDraftStore(AUTO_DRAFTS_KEY);
@@ -3230,6 +3287,8 @@ window.addEventListener('load', function(){
             } else {
                 // Background changes NEVER modify the last manually saved document.
                 const auto = readDraftStore(AUTO_DRAFTS_KEY);
+                const committed=readDraftStore('sfg_all_drafts')[currentDraftKey];
+                if(committed){data.sfwWorkingEdit=true;data.sfwOriginalSavedAt=committed.savedAt||'';}
                 auto[currentDraftKey] = data;
                 localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify(auto));
             }
@@ -3257,13 +3316,17 @@ window.addEventListener('load', function(){
     async function saveDraft() {const ok=await saveDraftAutoSilent(true,true);if(ok)sfgManualSaveFeedback();}
     async function saveCurrentDocument() {const ok=await saveDraftAutoSilent(true,true);if(ok)sfgManualSaveFeedback();}
 
-    function loadSelectedDraft() {
+    async function loadSelectedDraft() {
         const select=document.getElementById('draft-select');
         if(!select?.value)return;
+        if(select.selectedOptions[0]?.dataset.pendingEdit==='true'){
+            openDraftFromDashboard(select.value,true);return;
+        }
         const job=window.SFWQuotationRegistry?.findByKey?.(select.value);
         if(job?.hasQuotation&&job?.hasInvoice){
-            const invoice=window.confirm('This job has both Quotation and Invoice.\n\nOK: Open Quotation\nCancel: Open Invoice');
-            const variant=invoice?job.variants.QUOTATION:job.variants.INVOICE;
+            const choice=await window.SFWWorkspace37?.ask({title:'Open job document',message:'This job has both a Quotation and an Invoice. Choose which original to edit.',actions:[{id:'cancel',label:'Cancel'},{id:'quote',label:'Quotation',kind:'primary'},{id:'invoice',label:'Invoice',kind:'primary'}]});
+            if(choice==='cancel'||!choice)return;
+            const variant=choice==='quote'?job.variants.QUOTATION:job.variants.INVOICE;
             return openDraftFromDashboard(variant.key,variant.isAuto);
         }
         openDraftFromDashboard(select.value,select.selectedOptions[0]?.dataset.auto==='true');
@@ -3423,7 +3486,7 @@ window.addEventListener('load', function(){
         if (window.SFWWorkspace37) {
             const result=await SFWWorkspace37.ask({title:'Upload saved documents',message:`Upload ${entries.length} saved documents to Google Sheets / Drive? Documents with newer cloud versions will not be replaced.`,actions:[{id:'cancel',label:'Cancel'},{id:'upload',label:'Upload documents',kind:'primary'}]});
             if(result!=='upload')return;
-        } else if(!confirm(`Upload ${entries.length} saved documents to Google Sheets / Drive? Documents with newer cloud versions will not be replaced.`))return;
+        } else return showCustomAlert('Workspace confirmation is unavailable. Please reload before cloud upload.','Confirmation Required',3500);
         let remote;
         try{remote=await window.SFGCloud.list();}catch(e){showCustomAlert('Cannot read cloud before upload: '+e.message,'Cloud Connection');return;}
         const existing=new Map(remote.map(r=>[r.key||getDocumentKey(r.data),r.data]));
@@ -3646,7 +3709,7 @@ window.addEventListener('load', function(){
               title:'Create a new document',
               message:'The current Quotation / Invoice contains information. Would you like to save your work before creating a new document?',
               actions:[{id:'cancel',label:'Cancel'},{id:'discard',label:'New without saving',kind:'danger'},{id:'save',label:'Save & New',kind:'primary'}]
-            }) : (confirm('Save the current document before starting a new one?')?'save':'cancel');
+            }) : 'cancel';
             if(choice==='cancel' || !choice) return;
             if(choice==='save') {
                 const saved = await saveDraftAutoSilent(true,true);
@@ -4224,12 +4287,12 @@ window.addEventListener('load', function(){
         return {docType:m[1].toUpperCase(),qno:m[2].trim(),rdno:m[3].trim(),subject:(m[4]||'').replace(/\s*\(\d{2}[-/]\d{2}[-/]\d{4}\)\s*$/, '').trim()};
     }
 
-    function sfgApplyPDFDocument(imported, isPartial, existingKey=null) {
+    async function sfgApplyPDFDocument(imported, isPartial, existingKey=null) {
         const data = sfgNormalizeImportedDocument(imported);
         const warning = isPartial
             ? 'Only recognizable text was recovered. Item delivery dates, stamp, terms and other details might be missing. Review all fields before saving.'
             : 'All embedded SFG form fields can be restored, including items, terms, dates and stamp.';
-        if (!confirm('Open PDF in the editor? Current unsaved changes will be replaced.\n\n' + warning)) return false;
+        if (!(await sfwThemeConfirm('Open PDF in editor?', 'Current unsaved changes will be replaced.\n\n' + warning, 'Open PDF'))) return false;
         flushPendingAutoSave();
         clearTimeout(autoSaveTimer); autoSaveTimer = null; autoSavePending = false;
         isLoadingDraft = true;
@@ -4372,7 +4435,7 @@ window.addEventListener('load', function(){
             if(portable){
                 const normalized=sfgNormalizeImportedDocument(portable);
                 const matched=sfgFindSavedDocument(normalized);
-                sfgApplyPDFDocument(normalized,false,matched?.key||null);
+                await sfgApplyPDFDocument(normalized,false,matched?.key||null);
                 return;
             }
             // Chrome Print -> Save as PDF stores the document title in filename.
@@ -4380,7 +4443,7 @@ window.addEventListener('load', function(){
             const filenameData=sfgExtractFromPDFFileName(file.name);
             const saved=filenameData&&sfgFindSavedDocument(filenameData);
             if(saved){
-                if(confirm('This PDF matches a saved SFG document. Open its original fully editable draft?\n\nCurrent unsaved changes will be replaced.')){
+                if(await sfwThemeConfirm('Open saved PDF match?', 'This PDF matches a saved document. Current unsaved changes will be preserved in an Edit Draft before opening.', 'Open Original')){
                     openDraftFromDashboard(saved.key,saved.source==='automatic');
                     showCustomAlert('Matching saved document loaded for editing.','PDF Opened',5000);
                 }
@@ -4393,14 +4456,14 @@ window.addEventListener('load', function(){
             if(partial){
                 const matched=sfgFindSavedDocument(partial);
                 if(matched){
-                    if(confirm('PDF details match a saved SFG document. Open its original editable draft?')){
+                    if(await sfwThemeConfirm('Open matched quotation?', 'PDF details match a saved quotation or invoice. Open the original document?', 'Open Original')){
                         openDraftFromDashboard(matched.key,matched.source==='automatic');
                         showCustomAlert('Matching saved document loaded.','PDF Opened',5000);
                     }
-                } else sfgApplyPDFDocument(partial,true,null);
+                } else await sfgApplyPDFDocument(partial,true,null);
                 return;
             }
-            alert('This PDF contains no recoverable SFG form data, and no matching saved draft was found.\n\nFor reliable editing in future, use Save Editable PDF. Scanned/image-only PDFs cannot be restored automatically.'+(errorText?'\n\nParser detail: '+errorText:''));
+            showCustomAlert('This PDF contains no recoverable form data and no matching saved draft was found. Use Save Editable PDF for future edits.'+(errorText?'\nParser detail: '+errorText:''),'PDF Cannot Be Restored',6500);
         } catch(e){
             console.error('Open PDF failed',e);
             showCustomAlert(e.message||'Unable to open the selected PDF.','Open PDF Error',6000);
@@ -4410,7 +4473,7 @@ window.addEventListener('load', function(){
     }
 
 </script>
-<script defer src="sfw-workspace.js?v=41"></script><script defer src="sfw-job-tracker.js?v=56"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
+<script defer src="sfw-workspace.js?v=59"></script><script defer src="sfw-job-tracker.js?v=59"></script><script defer src="sfw-step59-zoom.js?v=59"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
 <script defer src="sfw-pwa.js?v=46"></script>
 </body>
 </html>

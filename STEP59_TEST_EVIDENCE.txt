@@ -1,0 +1,20 @@
+SFW Step 59 — QA Evidence (2026-12-07)
+
+Source: SFW Step 58 Web/PWA archive. No external package installs.
+Changed files: index.html, documents.html, sfw-security.js, sfw-workspace.js, sfw-job-tracker.js, sw.js.
+Added files: sfw-step59.css, sfw-step59-zoom.js, README_STEP59_SINHALA.txt, STEP59_TEST_EVIDENCE.txt.
+
+PASS: node --check of all 14 standalone JavaScript source files.
+PASS: node --check of inline scripts in index.html and documents.html.
+PASS: source DOM IDs: no in-advance-received input; exactly one inv-advance-amount field.
+PASS: isolated VM regression, existing quotation: old saved body unchanged on auto draft write.
+PASS: isolated VM regression, cancel Save: old saved body unchanged.
+PASS: isolated VM regression, reject authorization: old saved body unchanged.
+PASS: isolated VM regression, approved Save: old saved body updated; auto working draft removed; one cloud-save invocation.
+PASS: no native window.alert()/window.confirm() calls in first-party pages/scripts used for warnings (third-party library excluded).
+PASS: document deletion paths in Dashboard, Draft Manager, and Sheets Register require theme confirmation + offline password check before local/cloud delete.
+PASS: script paths and local assets in Service Worker are present.
+PASS: ZIP central directory CRC integrity verified.
+NOT VERIFIED: actual installed iOS/Android/Windows browser end-to-end UI and real Google Sheets save/delete; local navigation in browser test was blocked by environment policy. Test with backup first.
+
+IMPORTANT: Client-side offline password is NOT a server-side authorization boundary; Google Apps Script backend must independently authorize read/write/delete.

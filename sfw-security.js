@@ -143,7 +143,29 @@ function authorizeNumberChange(previous,suggested){return new Promise(resolve=>{
  });
  input.focus();input.select();
 });}
-const api=Object.freeze({isLoggedIn:()=>loggedIn,verifyForSavedDocument,authorizeNumberChange,lock,renderSecuritySettings,checkPIN:check});window.SFWAuth=api;
+// Step 59: every quotation/invoice deletion requires a fresh offline password.
+// Client-side gate only; cloud/server authorization is separate.
+function authorizeDelete(documentDescription='') {return new Promise(resolve=>{
+  if(!loggedIn){resolve(false);return;}
+  const root=document.createElement('div');root.id='sfw-delete-auth';root.className='sfw-saved-auth no-print';
+  const panel=document.createElement('form');panel.className='sfw-saved-auth-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+  panel.innerHTML=`<h2>Authorize Document Deletion</h2><p id="sfw-delete-description"></p><p class="sfw-delete-caution">This cannot be undone without a backup. Enter your offline password to continue.</p><label>Offline password <input type="password" id="sfw-delete-pin" inputmode="numeric" autocomplete="off" required></label><p id="sfw-delete-error" role="status"></p><div><button type="button" id="sfw-delete-cancel">Cancel</button><button type="submit" class="sfw-delete-submit">Delete after verification</button></div>`;
+  root.append(panel);document.body.append(root);
+  panel.querySelector('#sfw-delete-description').textContent=String(documentDescription).slice(0,600);
+  const prev=document.activeElement;let finished=false;
+  const done=v=>{if(finished)return;finished=true;root.remove();prev?.focus?.({preventScroll:true});resolve(v);};
+  panel.querySelector('#sfw-delete-cancel').addEventListener('click',()=>done(false));
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();done(false);}});
+  panel.addEventListener('submit',async e=>{e.preventDefault();const button=panel.querySelector('button[type=submit]');button.disabled=true;
+    try{if(await check(panel.querySelector('#sfw-delete-pin').value)){done(true);return;}
+        panel.querySelector('#sfw-delete-error').textContent='Incorrect offline password. No records were deleted.';
+    }catch(error){panel.querySelector('#sfw-delete-error').textContent=error.message;}
+    finally{if(!finished)button.disabled=false;}
+  });
+  panel.querySelector('input').focus();
+});}
+
+const api=Object.freeze({isLoggedIn:()=>loggedIn,verifyForSavedDocument,authorizeNumberChange,authorizeDelete,lock,renderSecuritySettings,checkPIN:check});window.SFWAuth=api;
 function init(){makeUI();if(getJSON(STORE)){$('sfw-auth-hint')?.remove();}if(sessionOK()){try{const s=JSON.parse(sessionStorage.getItem(SESSION));unlock(s.mode);}catch(e){lock();}}else lock();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

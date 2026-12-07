@@ -48,7 +48,17 @@
  }
  function theme(){const dark=document.body.classList.toggle('sfw-workspace-dark');try{localStorage.setItem('sfw_step36_dark',dark?'1':'0');}catch(_){} }
  function cloud(){const el=$('sfw-ws-cloud-status');if(!el)return;let on=false;try{on=Boolean(window.SFGCloud?.enabled?.());}catch(_){}el.textContent=on?'Cloud configured · Sync not verified':'Local storage · Cloud not configured';}
- function resize(){if(mobile()||document.body.classList.contains('sheet-view'))return;const host=document.querySelector('.main-wrapper > .preview-viewport');if(!host)return;const width=host.getBoundingClientRect().width;const scale=Math.min(1,Math.max(.28,(width-3)/(210/25.4*96)));host.style.setProperty('--sfw-ws-preview-scale',String(scale));host.style.setProperty('--sfw-ws-preview-h',Math.ceil(297/25.4*96*scale)+5+'px');}
+ function resize(){
+   if(mobile()||document.body.classList.contains('sheet-view'))return;
+   const host=document.querySelector('.main-wrapper > .preview-viewport');if(!host)return;
+   const width=host.getBoundingClientRect().width;
+   const fit=Math.min(1,Math.max(.28,(width-3)/(210/25.4*96)));
+   // Step 59: screen-only zoom percentage. The original A4 print/PDF canvas is unchanged.
+   const percent=window.SFWPreviewZoom59?.get?.() ?? 80;
+   const scale=fit*Math.max(.5,Math.min(1,percent/100));
+   host.style.setProperty('--sfw-ws-preview-scale',String(scale));
+   host.style.setProperty('--sfw-ws-preview-h',Math.ceil(297/25.4*96*scale)+5+'px');
+ }
  // Dialog returns the selected action, never false positives on Cancel.
  function finish(value){if(!resolveDialog)return;const next=resolveDialog;resolveDialog=null;dialog.hidden=true;next(value);lastFocused?.focus?.({preventScroll:true});}
  function ask({title='Please confirm',message='',actions=[{id:'cancel',label:'Cancel'},{id:'ok',label:'Confirm',kind:'primary'}]}={}){

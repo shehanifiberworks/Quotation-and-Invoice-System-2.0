@@ -107,7 +107,7 @@
     rdWrap.append(make('span','sfw-jt-rd-label','RD No'),make('strong','sfw-jt-rd-no',row.rd||'—'));
     const customer=make('span','sfw-jt-customer',row.customer||'Saved quotation');customer.title=row.customer;
     const open=make('button','sfw-jt-open','Open');open.type='button';open.title='Open original saved quotation in editor';
-    open.addEventListener('click',()=>{if(typeof window.openDraftFromDashboard==='function') {window.openDraftFromDashboard(row.key,row.isAuto);closeMobile();}else window.alert('Open saved quotation from Dashboard.');});
+    open.addEventListener('click',()=>{if(typeof window.openDraftFromDashboard==='function') {window.openDraftFromDashboard(row.key,row.isAuto);closeMobile();}else window.showCustomAlert?.('Open a saved quotation from the Dashboard.','Quotation Tracker',3200);});
     head.append(rdWrap,customer,open);card.append(head);
     const fields=make('div','sfw-jt-fields');
     detail(fields,'Job Date',fmtDate(row.jobDate),row.jobDate);
@@ -144,7 +144,7 @@
         pay[key]={...(pay[key]||{}),paid:!!value,paidDate:value?(pay[key]?.paidDate||new Date().toISOString().slice(0,10)):''};
         localStorage.setItem(PAYMENT_KEY,JSON.stringify(pay));
       }
-    }catch(e){window.alert('Tracker changes could not be saved. Browser storage may be full. Export a backup.');return}
+    }catch(e){window.showCustomAlert?.('Tracker changes could not be saved. Browser storage may be full. Export a backup.','Tracker Save Error',5000);return}
     // Updating the DOM during an input blur/change event can trigger re-entrant events.
     // Render on the next frame after the original change event has completed.
     if(queuedRefresh)cancelAnimationFrame(queuedRefresh);
