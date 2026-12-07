@@ -598,15 +598,10 @@ function mainDraftSnapshot(){
  const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
  const savedDrafts=read('sfg_all_drafts');
  const autoDrafts=read('sfg_auto_drafts_v1');
- const hidden=read('sfg_documents_hidden_v1');
- const current=src=>Object.fromEntries(Object.entries(src).filter(([key,d])=>{
-  if(!d || typeof d!=='object')return false;
-  if(!hidden[key])return true;
-  const created=Date.parse(String(d.savedAt||'')),deleted=Date.parse(String(hidden[key]||''));
-  // Main SFW never retains a deliberately deleted document in either store.
-  // When a new Save reuses that key, its newer savedAt supersedes the tombstone.
-  return Number.isFinite(created)&&Number.isFinite(deleted)&&created>deleted;
- }));
+ // Align this fallback with the main Job Tracker and the parent bridge.
+ // Historical hidden/tombstone entries are not authoritative over live drafts.
+ const current=src=>Object.fromEntries(Object.entries(src).filter(([,d])=>
+   d&&typeof d==='object'&&!Array.isArray(d)));
  return {backupVersion:2,savedDrafts:current(savedDrafts),autoDrafts:current(autoDrafts)};
 }
 let awaitingMainSnapshot=false, mainSnapshotTimeout=null;

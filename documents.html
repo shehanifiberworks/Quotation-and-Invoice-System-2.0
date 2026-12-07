@@ -127,8 +127,14 @@ const SCRIPT_URL=""; // Runtime-configured SFGCloud only
 const DOCUMENTS_KEY='sfg_all_drafts', AUTO_KEY='sfg_auto_drafts_v1';
 const PAYMENT_KEY='sfg_document_payment_metadata_v1', DELETED_KEY='sfg_documents_hidden_v1';
 let docs=[],activeTab='ALL',sortKey='qno',sortDir='asc',busyKeys=new Set();
-function readJSON(key){try {const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
-function writeJSON(key,value){localStorage.setItem(key,JSON.stringify(value))}
+// The in-app register and its main editor must always read/write the same
+// local source store, including when an embedded browser partitions iframe storage.
+function registerStore(){
+ try{if(window.parent!==window && window.parent.location.origin===location.origin)return window.parent.localStorage;}catch(_){}
+ return localStorage;
+}
+function readJSON(key){try {const v=JSON.parse(registerStore().getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
+function writeJSON(key,value){registerStore().setItem(key,JSON.stringify(value))}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v){if(!v)return '';const p=String(v).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:safe(v)}
 function typeOf(d){return String(d.docType||'QUOTATION').toUpperCase()==='INVOICE'?'INVOICE':'QUOTATION'}
@@ -140,17 +146,20 @@ async function fetchRemote(){return window.SFGCloud?.enabled()?await window.SFGC
 // Step 62.6: render saved and auto-draft jobs immediately. Network must never
 // block the local register or make a populated register appear as 0 Jobs.
 function loadDocs(){
-  const payments=readJSON(PAYMENT_KEY),deleted=readJSON(DELETED_KEY);
+  const payments=readJSON(PAYMENT_KEY);
   let visible=window.SFWQuotationRegistry?.records?.()||[];
-  // When opened from the main app, use the main window's up-to-date registry
-  // if this tab has not yet observed storage updates (same-origin only).
-  if(!visible.length){
-    try{if(window.opener&&!window.opener.closed&&window.opener.location.origin===location.origin){
-      visible=window.opener.SFWQuotationRegistry?.records?.()||[];
-    }}catch(_){/* cross-origin opener: use local data only */}
-  }
+  // Match the actual current jobs in the main Job Tracker. A stale deletion
+  // tombstone may block an old cloud record, but cannot hide an existing local
+  // saved quotation/invoice. Deletion removes it from the local source store.
+  try{
+    const main=window.parent!==window ? window.parent : window.opener;
+    if(main && !main.closed && main.location.origin===location.origin){
+      const parentJobs=main.SFWQuotationRegistry?.records?.();
+      if(Array.isArray(parentJobs))visible=parentJobs;
+    }
+  }catch(_){/* independent page or inaccessible parent: keep local records */}
   docs=visible.map(job=>{
-    const versions=Object.fromEntries(Object.entries(job.variants||{}).filter(([,v])=>!deleted[v.key]));
+    const versions=Object.fromEntries(Object.entries(job.variants||{}));
     const primary=versions.QUOTATION||versions.INVOICE;
     if(!primary)return null;
     const pay=Object.values(versions).map(v=>payments[v.key]||{});
@@ -328,7 +337,7 @@ async function deleteSheet(d){
  if(!(await window.SFWAuth?.authorizeDelete?.(message))){notice('Delete cancelled: offline password authorization is required.','error');return;}
  const key=d.key;let saved=readJSON(DOCUMENTS_KEY),auto=readJSON(AUTO_KEY),payment=readJSON(PAYMENT_KEY),deleted=readJSON(DELETED_KEY);
  delete saved[key];delete auto[key];delete payment[key];deleted[key]=new Date().toISOString();
- try{writeJSON(DOCUMENTS_KEY,saved);writeJSON(AUTO_KEY,auto);writeJSON(PAYMENT_KEY,payment);writeJSON(DELETED_KEY,deleted);if(localStorage.getItem('sfg_current_draft_key')===key)localStorage.removeItem('sfg_current_draft_key')}
+ try{writeJSON(DOCUMENTS_KEY,saved);writeJSON(AUTO_KEY,auto);writeJSON(PAYMENT_KEY,payment);writeJSON(DELETED_KEY,deleted);if(registerStore().getItem('sfg_current_draft_key')===key)registerStore().removeItem('sfg_current_draft_key')}
  catch(e){notice('Could not delete from browser storage.','error');return}
  docs=docs.filter(x=>x.key!==key);await loadDocs();
  notice('Document deleted in this browser. Checking Google Sheets deletion…');
