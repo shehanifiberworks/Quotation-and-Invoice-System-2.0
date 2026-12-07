@@ -97,3 +97,20 @@
 @media(max-width:900px){#sfw-os-overlay .os-year-picker,#sfw-os-overlay .os-year-picker summary{height:30px}}
 
 #sfw-os-overlay .os-choice.os-target-row{outline:2px solid #2b8bb5;outline-offset:-2px;background:#e5f6ff}
+
+/* Step 62.7: dense, aligned order/payment single row on desktop. */
+@media(min-width:1101px){
+ #sfw-os-overlay .os-content{grid-template-columns:minmax(0,61%) minmax(0,39%)}
+ #sfw-os-overlay .os-choice{grid-template-columns:minmax(0,1fr) auto;min-height:38px;column-gap:8px;padding:3px 8px}
+ #sfw-os-overlay .os-pick{min-width:0;gap:6px}
+ #sfw-os-overlay .os-pick>span{min-width:0;max-width:100%}
+ #sfw-os-overlay .os-pick strong{font-size:10px;line-height:1.15}
+ #sfw-os-overlay .os-pick small{font-size:10px;line-height:1.2;white-space:nowrap}
+ #sfw-os-overlay .os-order-date{font-style:normal;font-weight:500;color:#667e91;margin-left:5px;font-size:9px}
+ #sfw-os-overlay .os-receipt-row{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:0;min-width:0}
+ #sfw-os-overlay .os-receipt-row label{width:123px;min-width:123px;max-width:123px;flex:0 0 123px;gap:0}
+ #sfw-os-overlay .os-receipt-row .os-date-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #sfw-os-overlay .os-receipt-row input[type=date]{height:28px;width:123px;max-width:123px;min-width:123px;font-size:10px}
+ #sfw-os-overlay .os-receipt-row .os-btn{height:28px;min-height:28px;line-height:1;padding:3px 7px;font-size:10px}
+}
+@media(min-width:1101px) and (max-width:1360px){#sfw-os-overlay .os-content{grid-template-columns:minmax(0,64%) minmax(0,36%)}}

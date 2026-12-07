@@ -95,6 +95,15 @@ table{min-width:1220px}thead{position:sticky;top:0;z-index:2}th{background:#0b42
 .paid-date-text{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn-payment-link{background:#33587b}
 </style>
+
+<style id="sfw-register-inline-preview627">
+#sfw-inline-preview627{position:fixed;inset:0;background:#081d33c9;z-index:10060;display:flex;align-items:center;justify-content:center;padding:10px}
+#sfw-inline-preview627 .sfw-prev-window{display:flex;flex-direction:column;width:min(1100px,99vw);height:min(96dvh,1050px);background:#eef4fa;border:1px solid #afc7d9;border-radius:10px;overflow:hidden;box-shadow:0 15px 60px #0007}
+#sfw-inline-preview627 .sfw-prev-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0d3556;padding:8px 12px;color:#fff;font-weight:750;font-size:12px}
+#sfw-inline-preview627 .sfw-prev-top .btn{padding:7px 10px;background:#1d648b;color:#fff;border-color:#7fb0ce;font-size:11px}
+#sfw-inline-preview627 iframe{border:0;width:100%;flex:1;min-height:0;background:#eaf0f5}
+@media(max-width:680px){#sfw-inline-preview627{padding:0}#sfw-inline-preview627 .sfw-prev-window{height:100dvh;border-radius:0}}
+</style>
 </head>
 <body>
 <div class="wrap" id="sfw-sheets-panel">
@@ -238,16 +247,39 @@ function render(){
  });
 }
 function managePayment(d){
+ // This Register is now an overlay in the Main SFW page.
+ // Never open an unrelated blank tab or try to modify paid status here.
  try{
+   if(window.parent!==window&&window.parent.location.origin===location.origin){
+     window.parent.postMessage({type:'SFW_REGISTER_PAYMENT',rd:String(d.rdno||'')},location.origin);
+     return;
+   }
    const main=window.opener;
    if(main&&!main.closed&&main.location.origin===location.origin&&main.SFWOrderSheet?.openForRD){
      main.focus();main.SFWOrderSheet.openForRD(d.rdno);return;
    }
- }catch(_){/* user opened register without a same-origin Main App */}
- notice('To change a Paid status or received date, open the Main SFW tab → WORKSPACE → Payment Details. It verifies incomplete jobs with the main offline password.','error');
+ }catch(_){/* Fall through to guidance only. */}
+ notice('Open the main SFW app → WORKSPACE → Payment Details to confirm payments using the offline-password protection.','error');
 }
-function openSheet(d){window.open('index.html?view=sheet&key='+encodeURIComponent(d.key),'_blank','noopener')}
-function editSheet(d){window.open('index.html?edit=1&key='+encodeURIComponent(d.key),'_blank','noopener')}
+function closeInlinePreview(){document.getElementById('sfw-inline-preview627')?.remove()}
+function openSheet(d){
+ closeInlinePreview();
+ const key=String(d.key||'');
+ if(!key){notice('This saved document has no key. Refresh the register.','error');return}
+ const overlay=document.createElement('div');overlay.id='sfw-inline-preview627';
+ overlay.innerHTML='<div class="sfw-prev-window" role="dialog" aria-modal="true" aria-label="A4 document preview"><header class="sfw-prev-top"><span id="sfw-prev-title627">SFW Quotation / Invoice · Read-only A4 Preview</span><div><button type="button" class="btn" id="sfw-prev-print627">Print A4</button> <button type="button" class="btn" id="sfw-prev-close627">× Close Preview</button></div></header><iframe id="sfw-prev-frame627" title="Read-only A4 quotation invoice preview"></iframe></div>';
+ document.body.append(overlay);
+ const iframe=overlay.querySelector('#sfw-prev-frame627');
+ overlay.querySelector('#sfw-prev-title627').textContent=`${typeOf(d)} ${d.qno||'—'} · RD ${d.rdno||'—'} · A4 Preview`;
+ overlay.querySelector('#sfw-prev-close627').onclick=closeInlinePreview;
+ overlay.querySelector('#sfw-prev-print627').onclick=()=>{try{iframe.contentWindow.print()}catch(e){notice('The A4 preview is not ready to print.','error')}};
+ iframe.src='index.html?view=sheet&key='+encodeURIComponent(key);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeInlinePreview()});
+}
+function editSheet(d){
+ // Preserve old Edit behavior; only Preview is an embedded A4 sheet.
+ window.open('index.html?edit=1&key='+encodeURIComponent(d.key),'_blank','noopener');
+}
 async function saveCloud(payload){
   if(!window.SFGCloud?.enabled())return false;
   const result=await window.SFGCloud.write(payload.action,payload.key,payload.data);
@@ -307,7 +339,7 @@ async function deleteSheet(d){
    notice(remains?'Deleted in browser; the record still exists in Google Sheets. Delete it in the backend to remove it globally.':'Deleted in browser; record not present in the verified Google Sheets list.',remains?'error':'success');
  }catch(e){notice('Deleted in browser. Google Sheets deletion could not be verified; update the Apps Script backend if needed.','error')}
 }
-function closeSheets(){if(window.opener)window.close();else location.href='index.html'}
+function closeSheets(){closeInlinePreview();if(window.parent!==window){window.parent.postMessage({type:'SFW_REGISTER_CLOSE'},location.origin)}else if(window.opener){window.close()}else location.href='index.html'}
 function refreshCloudInfo(){const el=document.getElementById('cloud-info');if(el)el.textContent=window.SFGCloud?.enabled()?'☁ Cloud connection configured for this device. Refresh to synchronize.':'☁ Cloud: not configured. To access files on another device, connect Google Sheets in main editor → Settings.';}
 refreshCloudInfo();
 window.addEventListener('storage',event=>{if([DOCUMENTS_KEY,AUTO_KEY,PAYMENT_KEY,DELETED_KEY].includes(event.key))loadDocs()});
