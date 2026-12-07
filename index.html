@@ -23,7 +23,22 @@
 <link rel="icon" href="favicon-32x32.png?v=51" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon-16x16.png?v=51" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=51" sizes="180x180">
-<link rel="manifest" href="site.webmanifest?v=54"><script src="sfw-quotation-registry.js?v=56"></script>    <script src="image/qrcode-offline.js?v=43"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
+<link rel="manifest" href="site.webmanifest?v=54"><script src="sfw-quotation-registry.js?v=56"></script>    <script src="image/qrcode-offline.js?v=43"></script>    <script defer src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script>
+/* Step 58: Load optional image export helper after first paint; HTML2PDF is bundled locally. */
+window.addEventListener('load', function(){
+  const loadOptional=function(){
+    if (window.html2canvas || document.querySelector('script[data-sfw-optional-canvas]')) return;
+    const script=document.createElement('script');
+    script.setAttribute('data-sfw-optional-canvas','');
+    script.async=true;
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    script.onerror=function(){console.info('Optional image helper is offline; local PDF renderer remains available.');};
+    document.head.appendChild(script);
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(loadOptional,{timeout:4000});
+  else setTimeout(loadOptional,1200);
+},{once:true});
+</script>    <style>
         :root {
             --dark-blue: #004085;
             --light-gray: #e9ecef;
@@ -1157,7 +1172,7 @@
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=57"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53">
+    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=57"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53"><link rel="stylesheet" href="sfw-mobile-a4-fix.css?v=58">
 </head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">❮</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
@@ -4017,7 +4032,18 @@
         document.body.classList.toggle('mobile-form-mode',!preview);
         document.getElementById('mobile-edit-tab')?.classList.toggle('active',!preview);
         document.getElementById('mobile-preview-tab')?.classList.toggle('active',preview);
-        requestAnimationFrame(sfgUpdateMobileLayout);
+        // iOS Safari may keep a previously hidden A4 sheet unpainted until the
+        // second animation frame. Recalculate after the tab becomes visible.
+        requestAnimationFrame(() => {
+            sfgUpdateMobileLayout();
+            if (preview) {
+                requestAnimationFrame(() => {
+                    sfgUpdateMobileLayout();
+                    const view=document.querySelector('.preview-viewport');
+                    if(view) view.getBoundingClientRect();
+                });
+            }
+        });
         window.scrollTo({top:0,behavior:'auto'});
     }
     function sfgUpdateMobileLayout() {
@@ -4025,10 +4051,15 @@
         if(!viewport||!sheet)return;
         const mobile=window.matchMedia('(max-width:900px)').matches;
         if(mobile) {
-            const usable=Math.max(280,Math.min(window.innerWidth-24,viewport.clientWidth));
-            const scale=Math.min(1,usable/(sheet.offsetWidth||794));
+            // Use the real mobile screen width, not clientWidth of a tab which
+            // may have been display:none in Safari during the first layout.
+            const rootWidth=document.documentElement.clientWidth||window.innerWidth||390;
+            const usable=Math.max(240,rootWidth-16);
+            const width=sheet.offsetWidth||794;
+            const height=sheet.offsetHeight||1123;
+            const scale=Math.min(1,usable/width);
             viewport.style.setProperty('--sfg-preview-scale',String(scale));
-            viewport.style.setProperty('--sfg-preview-height',Math.ceil((sheet.offsetHeight||1123)*scale)+'px');
+            viewport.style.setProperty('--sfg-preview-height',Math.ceil(height*scale)+'px');
             const doZoom=Math.min(.9,Math.max(.25,(window.innerWidth-22)/1123));
             document.documentElement.style.setProperty('--sfg-do-zoom',String(doZoom));
         } else {viewport.style.removeProperty('--sfg-preview-scale');viewport.style.removeProperty('--sfg-preview-height');}
