@@ -1172,8 +1172,16 @@ window.addEventListener('load', function(){
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=59"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53"><link rel="stylesheet" href="sfw-mobile-a4-fix.css?v=58"><link rel="stylesheet" href="sfw-step59.css?v=60">
-<link rel="stylesheet" href="sfw-worker-panel.css?v=61"></head><body>
+    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=62"></script><script defer src="cloud/live-sync.js?v=62"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53"><link rel="stylesheet" href="sfw-mobile-a4-fix.css?v=58"><link rel="stylesheet" href="sfw-step59.css?v=60">
+<link rel="stylesheet" href="sfw-worker-panel.css?v=61"><style>
+.sfw-live-settings{margin-top:15px;padding:11px;border:1px solid #9abbd4;border-radius:9px;background:#eaf3fa;color:#163e5a;display:grid;gap:7px}
+.sfw-live-settings h3{font-size:13px;margin:0;color:#0a3d69}.sfw-live-settings>p{font-size:11px;line-height:1.4;margin:0}.sfw-live-settings label{font-size:11px;font-weight:bold}
+.sfw-live-settings input{width:100%;min-height:34px;border:1px solid #8cb2cc;border-radius:6px;padding:7px;color:#113550;background:white}
+.sfw-live-actions{display:flex;flex-wrap:wrap;gap:5px}.sfw-live-actions button{padding:7px 9px;border:1px solid #31638c;border-radius:6px;background:#0c4772;color:#fff;font-size:11px;font-weight:bold;cursor:pointer}
+.sfw-live-actions button:hover{background:#17649a}.sfw-live-settings #sfw-live-sync-status{padding:7px 9px;background:#fff;border-radius:5px;border-left:3px solid #1a8e78;min-height:30px}.sfw-live-settings #sfw-live-sync-status[data-error=true]{border-left-color:#ac3535}
+.sfw-live-dialog{position:fixed;inset:0;background:#0b2035b8;z-index:999999;display:grid;place-items:center;padding:15px}.sfw-live-dialog-panel{background:#fff;color:#163a55;width:min(780px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:18px;box-shadow:0 14px 60px #0005}.sfw-live-dialog-panel h3{margin:0 0 10px}.sfw-live-dialog-line{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #cbdbe7;flex-wrap:wrap}.sfw-live-dialog-line span{flex:1;overflow-wrap:anywhere;min-width:160px}.sfw-live-dialog-line button,.sfw-live-close{border:0;border-radius:5px;background:#165580;color:#fff;padding:7px 10px;cursor:pointer}.sfw-live-close{margin-top:10px}.sfw-live-indicator{font-size:10px;display:inline-block;padding:5px 8px;background:#edf4fa;border-radius:6px;color:#165580}.sfw-live-indicator[data-error=true]{color:#9a2d3a}
+</style>
+</head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">❮</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
   <div class="sfw-ws-scroll">
@@ -1198,7 +1206,7 @@ window.addEventListener('load', function(){
       <button type="button" class="sfw-ws-link" id="sfw-install-pwa" hidden title="Install SFW on this device"><span class="sfw-ws-icon">↓</span><span class="sfw-ws-text">Install SFW App</span></button>
       <button type="button" class="sfw-ws-link" onclick="SFWAuth.lock()" title="Lock workspace"><span class="sfw-ws-icon">⇥</span><span class="sfw-ws-text">Logout / Lock</span></button>
     </div>
-    <div class="sfw-ws-cloud" id="sfw-ws-cloud-status" role="status">Checking cloud setup</div>
+    <div class="sfw-ws-cloud" id="sfw-ws-cloud-status" role="status">Checking cloud setup</div><small id="sfw-live-sync-indicator" class="sfw-live-indicator">○ Live Sync off</small>
   </div>
   <div class="sfw-ws-bottom" id="sfw-ws-bottom">
     <div class="sfw-ws-bottom-title">DOCUMENT ACTIONS</div>
@@ -1562,6 +1570,21 @@ window.addEventListener('load', function(){
                     <button type="button" class="settings-small-btn sfg-cloud-sync" onclick="sfgUploadExistingSavedFiles()">↑ Upload Local Saved Files</button>
                   </div>
                   <p id="sfg-cloud-status" class="settings-note" role="status"></p>
+                  <div class="sfw-live-settings" id="sfw-live-settings">
+                    <h3>↻ Google Sheets Live Sync — All SFW Backups (Step 62)</h3>
+                    <p>Secure Firebase Email Login + new Apps Script Bridge. Syncs Quotations, Invoices, Auto Drafts, Former/Job Tracker, D.O. ledger, Worker Payments, Settings and business assets across devices. The earlier Cloud connection above remains available for compatibility.</p>
+                    <label for="sfw-live-url">New Live Sync Apps Script /exec URL</label>
+                    <input id="sfw-live-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/NEW_DEPLOYMENT_ID/exec">
+                    <div class="sfw-live-actions">
+                      <button type="button" onclick="sfwLiveSave()">Save &amp; Activate</button>
+                      <button type="button" onclick="sfwLiveRun()">Sync Now</button>
+                      <button type="button" onclick="sfwLiveConflicts()">Review conflicts · <span id="sfw-live-conflict-count">0 conflict(s)</span></button>
+                      <button type="button" onclick="sfwLivePause()">Pause</button>
+                    </div>
+                    <p id="sfw-live-sync-status" role="status">Connecting…</p>
+                    <p class="settings-note">Sign in using Firebase Email &amp; Password on every device. Offline changes remain on the device and synchronize when online again. This section requires deployment of the <strong>new</strong> cloud/live-sync-backend files; your existing Apps Script URL cannot run this protocol without the new backend.</p>
+                  </div>
+
                 </div>
                 <div class="settings-footer">
                     <button type="button" class="settings-cancel" onclick="closeSettingsModal()">Cancel</button>
@@ -3089,7 +3112,10 @@ window.addEventListener('load', function(){
         }catch(e){showCustomAlert('Unable to delete safely. Check browser storage.','Delete Error',5000);return;}
         if(currentDraftKey===key){currentDraftKey=null;localStorage.removeItem('sfg_current_draft_key');}
         updateDraftDropdown();renderDashboardList();window.SFWJobTracker?.refresh?.(true);
-        if(window.SFGCloud?.enabled()){
+        if(window.SFWLiveSync?.enabled()){
+            const ok=await window.SFWLiveSync.syncNow();
+            showCustomAlert(ok?'Deletion synchronized through secure Google Sheets.':'Deleted locally. Live Sync is pending or needs conflict review.','Delete Result',5500);
+        }else if(window.SFGCloud?.enabled()){
             const result=await window.SFGCloud.write('delete',key).catch(()=>({ok:false}));
             showCustomAlert(result.ok?'Document deleted locally and verified in Google Sheets.':'Deleted locally. Cloud deletion was NOT verified; please check Google Sheets.','Delete Result',5500);
         }else showCustomAlert('Document deleted in this browser.','Deleted',3500);
@@ -3316,7 +3342,7 @@ Until you confirm, changes remain ONLY in the separate Edit Draft. Save will rep
     async function saveDraftAuto() { await saveDraftAutoSilent(false, false); }
     function sfgManualSaveFeedback(){
         const r=sfgCloudLastResult;
-        if(!window.SFGCloud?.enabled())showCustomAlert('Saved in this browser. To access it from another device, connect Google Sheets in Settings.','Saved Locally');
+        if(!(window.SFGCloud?.enabled()||window.SFWLiveSync?.enabled()))showCustomAlert('Saved in this browser. To access it from another device, connect Google Sheets in Settings.','Saved Locally');
         else if(r.ok)showCustomAlert('Saved locally and verified in Google Sheets.','Saved');
         else showCustomAlert('Saved in this browser, but cloud save was not confirmed. Check your connection and use Sync.','Cloud Not Confirmed',6000);
     }
@@ -3347,14 +3373,25 @@ Until you confirm, changes remain ONLY in the separate Edit Draft. Save will rep
             jobTracker: readDraftStore('sfw_quotation_job_tracker_v1'),
             doLedger: readDraftStore(SFW_DO_LEDGER_KEY),
             paymentMetadata: readDraftStore('sfg_document_payment_metadata_v1'),
-            workerPayments: readDraftStore('sfw_worker_payments_main_v1')
+            workerPayments: readDraftStore('sfw_worker_payments_main_v1'),
+            hidden: readDraftStore('sfg_documents_hidden_v1'),
+            settings: readDraftStore('sfg_quotation_settings'),
+            theme: readDraftStore('sfw_theme_design_v42'),
+            stampLibrary: readDraftStore('sfw_stamp_image_library_v41'),
+            namedStyles: readDraftStore('sfw_named_theme_styles_v43'),
+            companySealLibrary: readDraftStore('sfw_company_seal_library_v44'),
+            officeCompanySeal: localStorage.getItem('sfw_office_company_seal_v42')||'',
+            explicitNumberStart: localStorage.getItem('sfw_explicit_next_quotation_start_v54')||''
         });
         let blob = new Blob([drafts], { type: 'application/json' });
         let a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         const now=new Date(); const stamp=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}-${String(now.getMinutes()).padStart(2,'0')}`; a.download=`SFG_Backup_${stamp}.json`;
         a.click();
-        if (!window.SFGCloud?.enabled()){
+        if(window.SFWLiveSync?.enabled()){
+            const success=await window.SFWLiveSync.syncNow();
+            showCustomAlert(success?'Backup downloaded; live records synchronized.':'Backup downloaded locally. Live Sync was not confirmed; please check Cloud Settings.',success?'Backup Saved':'Sync Pending');
+        }else if (!window.SFGCloud?.enabled()){
             showCustomAlert('Backup downloaded to this device. Google Sheets is not configured.','Backup Saved');
         }else{
             const cloudOK=await saveBackupToCloud(drafts);
@@ -3389,6 +3426,15 @@ Until you confirm, changes remain ONLY in the separate Edit Draft. Save will rep
                         const hasCurrent=Array.isArray(currentWP.payments)&&currentWP.payments.length || Array.isArray(currentWP.workers)&&currentWP.workers.length;
                         if(!hasCurrent)localStorage.setItem('sfw_worker_payments_main_v1',JSON.stringify(backup.workerPayments));
                         else window.sfwWorkerImportSkipped61=true; // Keep current financial history; avoid silent overwrite.
+                    }
+                    // Step 62: Restore non-sensitive settings/assets from a user-selected backup.
+                    for(const [field,key] of [['hidden','sfg_documents_hidden_v1'],['settings','sfg_quotation_settings'],['theme','sfw_theme_design_v42'],['stampLibrary','sfw_stamp_image_library_v41'],['namedStyles','sfw_named_theme_styles_v43'],['companySealLibrary','sfw_company_seal_library_v44']]){
+                        if(!Object.prototype.hasOwnProperty.call(backup,field))continue;
+                        const item=backup[field];if(item===null||typeof item!=='object')continue;
+                        try {localStorage.setItem(key,JSON.stringify(item))}catch(e){console.warn('Could not restore '+field,e)}
+                    }
+                    for(const [field,key] of [['officeCompanySeal','sfw_office_company_seal_v42'],['explicitNumberStart','sfw_explicit_next_quotation_start_v54']]){
+                        if(typeof backup[field]==='string'&&backup[field])try{localStorage.setItem(key,backup[field])}catch(e){console.warn('Could not restore '+field,e)}
                     }
                     if (backup.paymentMetadata && typeof backup.paymentMetadata === 'object' && !Array.isArray(backup.paymentMetadata)) {
                         localStorage.setItem('sfg_document_payment_metadata_v1', JSON.stringify({ ...readDraftStore('sfg_document_payment_metadata_v1'), ...backup.paymentMetadata }));
@@ -3428,10 +3474,22 @@ Until you confirm, changes remain ONLY in the separate Edit Draft. Save will rep
         return rd && no ? `RD_${rd}_NO_${no}` : null;
     }
 
+    // STEP 62: authenticated Google Sheets all-backup sync. Existing legacy Cloud API remains separate.
+    function sfwLivePopulate(){const input=document.getElementById('sfw-live-url');if(input&&window.SFWLiveSync)input.value=window.SFWLiveSync.config()||'';}
+    async function sfwLiveSave(){try{const input=document.getElementById('sfw-live-url');const ok=await window.SFWLiveSync.saveUrl(input.value);showCustomAlert(ok?'Live Sync activated and verified.':'Connection saved, but synchronization is pending or has conflicts. Check the status below.','Live Sync');}catch(e){showCustomAlert(String(e.message||e),'Live Sync Configuration');}}
+    async function sfwLiveRun(){try{await window.SFWLiveSync.syncNow();}catch(e){showCustomAlert(String(e.message||e),'Live Sync');}}
+    function sfwLiveConflicts(){window.SFWLiveSync?.showConflicts?.();}
+    function sfwLivePause(){window.SFWLiveSync?.disable?.();}
+    document.addEventListener('DOMContentLoaded',sfwLivePopulate);
+
     // STEP 12: Google Sheets connection. Offline/browser saves always work.
     // Cross-device cloud changes are never called "saved" until verified.
     let sfgCloudLastResult = {ok:false, configured:false};
     async function saveToCloud(payload) {
+        if(window.SFWLiveSync?.enabled()){
+            const ok=await window.SFWLiveSync.syncNow();
+            sfgCloudLastResult={ok:!!ok,configured:true};return !!ok;
+        }
         if (!window.SFGCloud?.enabled()) {sfgCloudLastResult={ok:false,configured:false};return false;}
         sfgCloudLastResult=await window.SFGCloud.write(payload.action,payload.key||'backup',payload.data);
         return sfgCloudLastResult.ok;
@@ -3441,6 +3499,7 @@ Until you confirm, changes remain ONLY in the separate Edit Draft. Save will rep
     }
     function sfgCloudStatus(text) {const el=document.getElementById('sfg-cloud-status');if(el)el.textContent=text;}
     function sfgPopulateCloudSettings() {
+        sfwLivePopulate();
         const cloud=window.SFGCloud?.config()||{};
         const url=document.getElementById('sfg-cloud-url'),key=document.getElementById('sfg-cloud-key');
         if(url)url.value=cloud.url||'';if(key)key.value=cloud.accessKey||'';

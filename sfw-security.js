@@ -16,6 +16,17 @@ function firebaseWebApiKey(){
  return validWebApiKey(stored)?stored:DEFAULT_FIREBASE_WEB_API_KEY;
 }
 const SESSION='sfw_session_v38';
+const SYNC_AUTH='sfw_live_sync_firebase_tokens_v62';
+function persistFirebaseTokens(v){if(!v||!v.idToken||!v.refreshToken)return;sessionStorage.setItem(SYNC_AUTH,JSON.stringify({idToken:v.idToken,refreshToken:v.refreshToken,expiresAt:Date.now()+Math.max(120,Number(v.expiresIn||3600)-60)*1000,email:v.email||'',localId:v.localId||''}));}
+async function getFreshIdToken(){
+ if(!loggedIn||mode!=='email')throw Error('Sign in with Email & Password to use Google Sheets Live Sync.');
+ let t=getJSONFromSession(SYNC_AUTH);if(!t?.refreshToken)throw Error('Email token unavailable. Log out, then sign in with Email & Password.');
+ if(t.idToken&&t.expiresAt>Date.now()+60000)return t.idToken;
+ const api=firebaseWebApiKey();const resp=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(api),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:t.refreshToken}).toString()});
+ const data=await resp.json();if(!resp.ok||!data.id_token)throw Error('Email login expired. Please sign in again.');
+ t={...t,idToken:data.id_token,refreshToken:data.refresh_token||t.refreshToken,expiresAt:Date.now()+Math.max(120,Number(data.expires_in||3600)-60)*1000};sessionStorage.setItem(SYNC_AUTH,JSON.stringify(t));return t.idToken;
+}
+function getJSONFromSession(k){try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch{return null}}
 const MAX_AGE=8*60*60*1000;
 const BLOCK='sfw_pin_attempts_v38';
 const DEFAULT='862493'; // First-run convenience only. Change immediately.
@@ -50,8 +61,8 @@ async function check(pin){
  return ok;
 }
 function sessionOK(){try{const s=JSON.parse(sessionStorage.getItem(SESSION)||'null');return !!(s&&s.expires>Date.now()&&['offline','email'].includes(s.mode));}catch(e){return false;}}
-function lock(){window.SFWWorkerPanel61?.close?.();loggedIn=false;sessionStorage.removeItem(SESSION);document.documentElement.classList.remove('sfw-login-pending');document.body.classList.add('sfw-locked');$('sfw-auth-root')?.removeAttribute('hidden');if($('sfw-auth-pin'))$('sfw-auth-pin').value='';setMessage('Enter your offline password to unlock this device.');}
-function unlock(method){loggedIn=true;mode=method;sessionStorage.setItem(SESSION,JSON.stringify({mode:method,expires:Date.now()+MAX_AGE}));document.body.classList.remove('sfw-locked');$('sfw-auth-root').hidden=true;document.documentElement.classList.remove('sfw-login-pending');}
+function lock(){window.SFWWorkerPanel61?.close?.();loggedIn=false;sessionStorage.removeItem(SESSION);sessionStorage.removeItem(SYNC_AUTH);window.dispatchEvent(new CustomEvent('sfw-auth-changed',{detail:{mode:'locked'}}));document.documentElement.classList.remove('sfw-login-pending');document.body.classList.add('sfw-locked');$('sfw-auth-root')?.removeAttribute('hidden');if($('sfw-auth-pin'))$('sfw-auth-pin').value='';setMessage('Enter your offline password to unlock this device.');}
+function unlock(method){loggedIn=true;mode=method;sessionStorage.setItem(SESSION,JSON.stringify({mode:method,expires:Date.now()+MAX_AGE}));document.body.classList.remove('sfw-locked');$('sfw-auth-root').hidden=true;document.documentElement.classList.remove('sfw-login-pending');window.dispatchEvent(new CustomEvent('sfw-auth-changed',{detail:{mode:method}}));}
 async function emailLogin(email,password){
  const api=firebaseWebApiKey();
  if(!api)throw new Error('Email login is not configured. Sign in offline, then set the Firebase Web API Key in Settings → Security.');
@@ -79,7 +90,7 @@ function makeUI(){
  const select=(isEmail)=>{mode=isEmail?'email':'offline';$('sfw-auth-offline-form').hidden=isEmail;$('sfw-auth-email-form').hidden=!isEmail;$('sfw-auth-offline-tab').setAttribute('aria-pressed',String(!isEmail));$('sfw-auth-email-tab').setAttribute('aria-pressed',String(isEmail));setMessage(isEmail?'Email login needs an account created in Firebase Authentication.':'Enter your offline password to unlock this device.');};
  $('sfw-auth-offline-tab').addEventListener('click',()=>select(false));$('sfw-auth-email-tab').addEventListener('click',()=>select(true));
  $('sfw-auth-offline-form').addEventListener('submit',async ev=>{ev.preventDefault();const button=ev.target.querySelector('button[type=submit]');button.disabled=true;try{if(await check($('sfw-auth-pin').value))unlock('offline');else setMessage('Incorrect password.',true);}catch(e){setMessage(e.message,true);}finally{button.disabled=false;}});
- $('sfw-auth-email-form').addEventListener('submit',async ev=>{ev.preventDefault();const button=ev.target.querySelector('button[type=submit]');button.disabled=true;try{await emailLogin($('sfw-auth-email').value.trim(),$('sfw-auth-email-pass').value);unlock('email');}catch(e){setMessage(e.message,true);}finally{button.disabled=false;}});
+ $('sfw-auth-email-form').addEventListener('submit',async ev=>{ev.preventDefault();const button=ev.target.querySelector('button[type=submit]');button.disabled=true;try{const result=await emailLogin($('sfw-auth-email').value.trim(),$('sfw-auth-email-pass').value);persistFirebaseTokens(result);unlock('email');}catch(e){setMessage(e.message,true);}finally{button.disabled=false;}});
 }
 async function changePIN(){const old=$('sfw-pin-old').value, fresh=$('sfw-pin-new').value,confirm=$('sfw-pin-confirm').value;const status=$('sfw-pin-status');
  try{if(!await check(old))throw new Error('Current password is incorrect.');if(!/^\d{6,12}$/.test(fresh))throw new Error('New password must contain 6–12 digits.');if(fresh===DEFAULT)throw new Error('Choose a password different from the default.');if(fresh!==confirm)throw new Error('The confirmation password does not match.');
@@ -165,7 +176,7 @@ function authorizeDelete(documentDescription='') {return new Promise(resolve=>{
   panel.querySelector('input').focus();
 });}
 
-const api=Object.freeze({isLoggedIn:()=>loggedIn,verifyForSavedDocument,authorizeNumberChange,authorizeDelete,lock,renderSecuritySettings,checkPIN:check});window.SFWAuth=api;
+const api=Object.freeze({isLoggedIn:()=>loggedIn,verifyForSavedDocument,authorizeNumberChange,authorizeDelete,lock,renderSecuritySettings,checkPIN:check,getFreshIdToken,loginMode:()=>loggedIn?mode:null});window.SFWAuth=api;
 function init(){makeUI();if(getJSON(STORE)){$('sfw-auth-hint')?.remove();}if(sessionOK()){try{const s=JSON.parse(sessionStorage.getItem(SESSION));unlock(s.mode);}catch(e){lock();}}else lock();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

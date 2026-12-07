@@ -147,7 +147,7 @@ body.dark .resize-hint{background:#163e5a;border-color:#517993;color:#eaf6ff}
   <input id="file" class="sr-only" type="file" accept=".json,application/json">
 </header>
 <main class="wrap">
-  <div class="banner"><span id="source-label">Loading saved Quotations / Formers / Moulds</span><b>Worker payments stored in this browser · Included in SFW Backup · Cloud sync requires backend</b></div>
+  <div class="banner"><span id="source-label">Loading saved Quotations / Formers / Moulds</span><b>Worker payments saved locally · Included in SFW Backup · Live Google Sheets sync available after new Bridge setup</b></div>
   <div class="kpis" id="metrics"></div>
 
   <section class="panel">
@@ -201,7 +201,16 @@ function valid(v){return v&&[2,3,4,5].includes(v.version)&&Array.isArray(v.worke
 function migrate(v){if(!valid(v)) throw Error('Invalid data');const x=structuredClone(v);x.version=5;x.audit=Array.isArray(x.audit)?x.audit:[];x.workers.forEach(w=>{if(w.active===undefined)w.active=true});x.payments.forEach(t=>t.allocations=(t.allocations||[]).map(a=>({...a,id:a.id||uid(),partId:a.partId,amount:Number(a.amount||0),allocatedAt:a.allocatedAt||t.date})));return x}
 try{const stored=JSON.parse(localStorage.getItem(KEY)||'null'),previous=JSON.parse(localStorage.getItem(PREVIOUS_KEY)||'null');db=valid(stored)?migrate(stored):valid(previous)?migrate(previous):sample()}catch{db=sample()}
 if(!db.audit)db.audit=[];db.workers.forEach(w=>{if(w.active===undefined)w.active=true});
-function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+let sfwDirtyNoticeAt=0;
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ // Notify the containing SFW application that worker/payment data changed.
+ // No financial data is sent over postMessage; the parent syncs its own local store.
+ if(window.parent!==window&&Date.now()-sfwDirtyNoticeAt>2000){
+  sfwDirtyNoticeAt=Date.now();
+  window.parent.postMessage({type:'SFW_WORKER_PAYMENTS_DIRTY'},location.origin);
+ }
+}
 const worker=id=>db.workers.find(w=>w.id===id), part=id=>db.parts.find(p=>p.id===id), payment=id=>db.payments.find(t=>t.id===id);
 const kindChip=p=>`<span class="kindchip ${p.kind==='Mould'?'m':'f'}">${p.kind==='Mould'?'M':'F'}</span>`;
 const wname=id=>worker(id)?.name||'Unassigned';
