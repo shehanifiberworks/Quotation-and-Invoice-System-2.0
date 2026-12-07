@@ -312,7 +312,7 @@ function mergeImportedParts(incoming){
  }
  const archived=[];let linkedArchived=0;
  for(const old of oldParts){if(consumedOld.has(old.id))continue;
-  if(linkedIds.has(old.id) && !old.archived)linkedArchived++; // Count only newly archived paid items; an old archive must not block every Sync.
+  if(linkedIds.has(old.id))linkedArchived++;
   archived.push({...old,archived:true,archivedAt:old.archivedAt||new Date().toISOString(),archivedReason:old.archivedReason||'Not present or safely identifiable in the latest SFW import'});
  }
  const result=[...merged,...archived];
@@ -521,59 +521,23 @@ async function readSameOrigin(){
 // Integrated Step 61: read main SFW saved quotation records, never import sample data.
 // This operation does not write to the main quotation storage.
 let lastMainSignature='';
-// Step 62.5: Main SFW is authoritative. In the integrated iframe, request an
-// explicit same-origin snapshot from the parent instead of relying on an iframe
-// storage view. This also makes a forced Sync Quotations button truly refresh.
-// A stale deletion tombstone must not hide a newly saved job that reused its key.
 function mainDraftSnapshot(){
- const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
- const savedDrafts=read('sfg_all_drafts');
- const autoDrafts=read('sfg_auto_drafts_v1');
- const hidden=read('sfg_documents_hidden_v1');
- const current=src=>Object.fromEntries(Object.entries(src).filter(([key,d])=>{
-  if(!d || typeof d!=='object')return false;
-  if(!hidden[key])return true;
-  const created=Date.parse(String(d.savedAt||'')),deleted=Date.parse(String(hidden[key]||''));
-  // Main SFW never retains a deliberately deleted document in either store.
-  // When a new Save reuses that key, its newer savedAt supersedes the tombstone.
-  return Number.isFinite(created)&&Number.isFinite(deleted)&&created>deleted;
- }));
- return {backupVersion:2,savedDrafts:current(savedDrafts),autoDrafts:current(autoDrafts)};
+ const savedDrafts=JSON.parse(localStorage.getItem('sfg_all_drafts')||'{}');
+ const autoDrafts=JSON.parse(localStorage.getItem('sfg_auto_drafts_v1')||'{}');
+ const hidden=JSON.parse(localStorage.getItem('sfg_documents_hidden_v1')||'{}');
+ // Exclude soft-deleted documents; manual saved records have priority over auto-drafts.
+ const clean=s=>Object.fromEntries(Object.entries(s).filter(([key])=>!hidden[key]));
+ return {backupVersion:2,savedDrafts:clean(savedDrafts),autoDrafts:clean(autoDrafts)};
 }
-let awaitingMainSnapshot=false, mainSnapshotTimeout=null;
-function requestMainSnapshot(silent){
- if(window.parent===window)return false;
- try{
-  awaitingMainSnapshot=true;
-  window.parent.postMessage({type:'SFW_WORKER_REQUEST_QUOTES',silent:!!silent},location.origin);
-  if(!silent){
-   clearTimeout(mainSnapshotTimeout);
-   mainSnapshotTimeout=setTimeout(()=>{
-    if(!awaitingMainSnapshot)return;
-    awaitingMainSnapshot=false;
-    void themedAlert('Main SFW Sync connection unavailable','The main SFW page did not respond to Sync Quotations. Reload the updated main Web App, then open Worker Payments and retry. Your worker/payment history has not been changed.');
-   },5000);
-  }
-  return true;
- }catch(error){awaitingMainSnapshot=false;console.warn('SFW parent sync request:',error);return false;}
-}
-async function syncMainJobs({force=false,silent=false,snapshot=null}={}){
+async function syncMainJobs({force=false,silent=false}={}){
  if(silent && document.querySelector('#modal-root .modal'))return;
- if(!snapshot && requestMainSnapshot(silent))return;
  try{
-  const current=snapshot||mainDraftSnapshot();
-  if(!current || current.backupVersion!==2 || !current.savedDrafts || !current.autoDrafts)throw Error('Main SFW document snapshot is invalid. No records were changed.');
-  const signature=JSON.stringify(current);
+  const snapshot=mainDraftSnapshot();
+  const signature=JSON.stringify(snapshot);
   if(!force && signature===lastMainSignature)return;
-  const sourceDocs=Object.keys(current.savedDrafts).length+Object.keys(current.autoDrafts).length;
-  const incoming=importJobs(current,{allowEmpty:true});
-  // A source containing documents but no recognizable item lines probably means
-  // an unsupported form or empty Qty/Description, not a deletion of all work.
-  // Never archive the active financial allocations solely on such an import.
-  if(sourceDocs>0 && !incoming.length){
-    if(!silent)await themedAlert('Saved jobs found but no production items',`${sourceDocs} Main SFW document(s) were found, but no Former or Mould lines with both Description and Qty > 0 could be read. Check the saved items and use Sync Quotations again. Worker payment records were not changed.`);
-    return;
-  }
+  // An empty Main SFW source is a REAL update, not a reason to keep obsolete active jobs.
+  // All old links remain in read-only archives, so payment history is never orphaned.
+  const incoming=importJobs(snapshot,{allowEmpty:true});
   const plan=mergeImportedParts(incoming);
   const activeChanged=activeParts().length!==plan.active ||
     db.parts.length!==plan.result.length ||
@@ -588,10 +552,10 @@ async function syncMainJobs({force=false,silent=false,snapshot=null}={}){
    catch(e){await themedAlert('Backup needed','Unable to preserve pre-sync recovery snapshot. Export a Worker Payments backup.');return;}
   }
   db.parts=plan.result;
-  db.sourceName=incoming.length?'Main SFW · '+sourceDocs+' saved/auto quotation documents':'Main SFW · No current Former/Mould quotation items';
+  db.sourceName=incoming.length?'Main SFW · Saved quotations / auto drafts':'Main SFW · No current Former/Mould quotation items';
   db.sourceDate=today();lastMainSignature=signature;selected.clear();render();
   if(!silent)toast(incoming.length
-    ?`${plan.active} current item(s) synced from ${sourceDocs} Main SFW document(s) · ${plan.archived} archived; payments preserved.`
+    ?`${plan.active} current item(s) synced · ${plan.archived} archived, payment history preserved.`
     :`Quotation sync complete: 0 current items. ${plan.archived} older item(s) archived; previous payments preserved.`);
  }catch(e){if(!silent)await themedAlert('Quotation sync could not finish',String(e.message||e));else console.warn('SFW payments sync:',e)}
 }
@@ -600,18 +564,8 @@ window.addEventListener('storage',e=>{
  if(e.key===KEY && e.newValue){try{const updated=JSON.parse(e.newValue);if(valid(updated)){db=migrate(updated);selected.clear();render();syncMainJobs({force:true,silent:true});}}catch(err){console.warn('Could not reload payments backup:',err)}return;}
  if(['sfg_all_drafts','sfg_auto_drafts_v1','sfg_documents_hidden_v1'].includes(e.key))syncMainJobs({force:true,silent:true});
 });
-window.addEventListener('message',e=>{
- if(e.origin!==location.origin)return;
- if(e.data?.type==='SFW_MAIN_QUOTES_SNAPSHOT'){
-  if(e.source!==window.parent)return;
-  awaitingMainSnapshot=false;clearTimeout(mainSnapshotTimeout);
-  void syncMainJobs({force:true,silent:!!e.data.silent,snapshot:e.data.snapshot});
- }else if(e.data?.type==='SFW_SYNC_PAYMENTS'){
-  if(e.source!==window.parent)return;
-  void syncMainJobs({force:true,silent:true});
- }
-});
-window.addEventListener('visibilitychange',()=>{if(!document.hidden)syncMainJobs({silent:true});});
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='SFW_SYNC_PAYMENTS')syncMainJobs({force:true,silent:true});});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncMainJobs({silent:true});});
 window.addEventListener('focus',()=>syncMainJobs({silent:true}));
 
 /* Step 62.1: mobile-only bottom-sheet controls; reuse original panels without cloning any data. */
