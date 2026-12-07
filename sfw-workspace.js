@@ -29,7 +29,7 @@
  function collapse(){
    if(mobile())return;
    const state=panel.classList.toggle('sfw-collapsed');
-   const b=$('sfw-ws-collapse');if(b){b.textContent=state?'▶':'◀';b.title=state?'Expand workspace':'Collapse workspace';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!state));}
+   const b=$('sfw-ws-collapse');if(b){b.textContent=state?'❯':'❮';b.title=state?'Expand workspace':'Collapse workspace';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!state));}
    try{localStorage.setItem('sfw_ws_collapsed_v37',state?'1':'0');}catch(_){}
    resize();
  }
@@ -42,7 +42,7 @@
      requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'smooth'}));
      return;
    }
-   const target=section==='items'?$('sfw-items-section'):section==='drafts'?$('sfw-drafts-section'):$('sfw-details-section');
+   const target=section==='items'?$('sfw-items-section'):section==='mould'?$('sfw-mould-section'):section==='drafts'?$('sfw-drafts-section'):$('sfw-details-section');
    target?.scrollIntoView({behavior:'smooth',block:'start'});
    if(section==='drafts')setTimeout(()=>$('draft-select')?.focus({preventScroll:true}),350);
  }

@@ -80,7 +80,7 @@ function writeJSON(key,value){localStorage.setItem(key,JSON.stringify(value))}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v){if(!v)return '';const p=String(v).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:safe(v)}
 function typeOf(d){return String(d.docType||'QUOTATION').toUpperCase()==='INVOICE'?'INVOICE':'QUOTATION'}
-function total(d){let sub=0;(d.items||[]).forEach(i=>sub+=(parseFloat(i.qty)||0)*(parseFloat(i.price)||0));const tax=d.fields?.['chk-show-tax']?.checked?(parseFloat(d.tax)||0):0;const advance=typeOf(d)==='INVOICE'?(parseFloat(d.fields?.['inv-advance-amount']?.value)||0):0;return sub+tax-advance}
+function total(d){let sub=0;[...(d.items||[]),...(d.mouldItems||[])].forEach(i=>sub+=(parseFloat(i.qty)||0)*(parseFloat(i.price)||0));const tax=d.fields?.['chk-show-tax']?.checked?(parseFloat(d.tax)||0):0;const advance=typeOf(d)==='INVOICE'?(parseFloat(d.fields?.['inv-advance-amount']?.value)||0):0;return sub+tax-advance}
 function getKey(d){return d.key || (String(d.rdno||'').trim()&&String(d.qno||'').trim()?`RD_${d.rdno}_NO_${d.qno}`:(String(d.rdno||'')+'_'+String(d.qno||'')))}
 function notice(message,type=''){const el=document.getElementById('notice');el.textContent=message||'';el.className='notice '+type}
 function remoteList(raw){return Array.isArray(raw)?raw:(raw?.drafts||raw?.data||raw?.records||raw?.items||[])}

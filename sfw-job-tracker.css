@@ -155,3 +155,36 @@ body.sheet-view #sfw-job-tracker,body.sheet-view #sfw-jt-overlay,body.sheet-view
   #sfw-job-tracker .sfw-jt-former-panel table{font-size:9px}
   #sfw-job-tracker .sfw-jt-former-panel td,#sfw-job-tracker .sfw-jt-former-panel th{padding:6px 3px}
 }
+/* Step 53 — card arrangement follows the user-supplied compact RD/PO/Quot screenshot. */
+@media screen {
+  #sfw-job-tracker .sfw-jt-heading {background:#102940!important;}
+  #sfw-job-tracker .sfw-jt-fold,#sfw-job-tracker .sfw-jt-dismiss{background:#204668;border-color:#4b6d8c;border-radius:5px;color:#fff;font-size:16px;font-weight:700;}
+  #sfw-job-tracker .sfw-jt-card-head{background:#f1f6fc;}
+  #sfw-job-tracker .sfw-jt-rd-group{display:flex;align-items:baseline;gap:5px;white-space:nowrap;color:#24445e;}
+  #sfw-job-tracker .sfw-jt-rd-label{font-weight:800;font-size:10px;}
+  #sfw-job-tracker .sfw-jt-rd-no{font-size:21px;line-height:1;}
+  #sfw-job-tracker .sfw-jt-customer{font-size:10px;}
+  #sfw-job-tracker .sfw-jt-fields{grid-template-columns:repeat(6,minmax(0,1fr));}
+  #sfw-job-tracker .sfw-jt-flags{flex-wrap:nowrap;justify-content:flex-start;gap:10px;}
+  #sfw-job-tracker .sfw-jt-advance{display:inline-flex;gap:4px;align-items:baseline;min-width:0;flex:1;}
+  #sfw-job-tracker .sfw-jt-advance>b{font-size:10px;color:#526c81;text-decoration:underline;}
+  #sfw-job-tracker .sfw-jt-advance>strong{font-size:10px;color:#1c3c5a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #sfw-job-tracker .sfw-jt-price{font-weight:850;color:#315472;font-size:14px;white-space:nowrap;margin-left:auto;}
+  #sfw-job-tracker .sfw-jt-card{min-height:75px;}
+  @media(max-width:900px){
+    #sfw-job-tracker .sfw-jt-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;}
+    #sfw-job-tracker .sfw-jt-flags{flex-wrap:wrap;}
+    #sfw-job-tracker .sfw-jt-price{font-size:12px;}
+    /* Mobile toggles occupy one aligned fixed bottom row, no wrapping. */
+    #sfw-workspace-toggle,#sfw-jt-mobile-open{
+      position:fixed!important;bottom:max(10px,env(safe-area-inset-bottom))!important;
+      height:43px!important;min-height:43px!important;box-sizing:border-box!important;
+      width:calc((100vw - 26px)/2)!important;max-width:calc((100vw - 26px)/2)!important;
+      min-width:0!important;border-radius:22px!important;font-size:clamp(9px,2.8vw,12px)!important;
+      padding:7px 5px!important;line-height:1.1!important;display:flex!important;align-items:center!important;justify-content:center!important;
+      text-align:center!important;white-space:nowrap!important;
+    }
+    #sfw-workspace-toggle{left:8px!important;right:auto!important;}
+    #sfw-jt-mobile-open{right:8px!important;left:auto!important;}
+  }
+}

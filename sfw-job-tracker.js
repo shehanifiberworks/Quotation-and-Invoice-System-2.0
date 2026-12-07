@@ -1,4 +1,4 @@
-/* SFW Step 50 — quick quotation job tracker (separate, local-only metadata). */
+/* SFW Step 53 — quotation job tracker with read-only delivery state and advance display. */
 (()=>{
   'use strict';
   const DRAFT_KEY='sfg_all_drafts';
@@ -30,6 +30,7 @@
   const rawPrice=d=>{
     let total=0;
     for(const i of Array.isArray(d.items)?d.items:[]) total+=num(i.qty)*num(i.price);
+    for(const i of Array.isArray(d.mouldItems)?d.mouldItems:[]) total+=num(i.qty)*num(i.price);
     if(d.fields?.['chk-show-tax']?.checked)total+=num(d.tax);
     return round2(total);
   };
@@ -38,11 +39,14 @@
     String(item.desc||'').trim(),String(item.size||'').trim(),!!item.l,!!item.r,
     String(item.qty||'').trim(),String(item.delDate||'').trim(),String(item.doNo||'').trim()
   ]);
-  const isDelivered=item=>!!item.deliveryConfirmed && item.deliverySignature===itemDeliverySignature(item)
-    && !!cleanDate(niceDate(item.delDate)) && !!String(item.doNo||'').trim() && !!String(item.desc||'').trim() && num(item.qty)>0;
+  // A green/active Delivery Order button is the source of delivery status.
+  // The button is active when the item has a delivery date and a D.O. number;
+  // a separate 'Delivery Sheet OK' acknowledgment is optional, not a requirement.
+  const isDelivered=item=>!!cleanDate(niceDate(item.delDate)) && !!String(item.doNo||'').trim();
   const completedDOQty=d=>round2((Array.isArray(d.items)?d.items:[]).reduce((sum,item)=>sum+(isDelivered(item)?num(item.qty):0),0));
   function formerRecords(){
-    return Object.entries(safeRead(DRAFT_KEY)).filter(([key,d])=>validRecord(d) && !['0','1','2','3','4','5'].includes(key)).flatMap(([key,d])=>
+    return (window.SFWQuotationRegistry?.records?.() || Object.entries(safeRead(DRAFT_KEY)).map(([key,data])=>({key,data})))
+      .filter(({data})=>validRecord(data)).flatMap(({key,data:d})=>
       (Array.isArray(d.items)?d.items:[]).filter(item=>String(item.desc||'').trim()).map((item,index)=>({
         key,quote:String(d.qno||key),rd:String(d.rdno||''),name:String(item.desc||''),
         side:item.l&&item.r?'Pair':item.l?'L':item.r?'R':'—',size:String(item.size||''),
@@ -52,24 +56,34 @@
   }
 
   const validRecord=d=>!!d && typeof d==='object' && String(d.docType||'QUOTATION').toUpperCase()!=='INVOICE';
+  const currency=new Intl.NumberFormat('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
   function records(){
-    const drafts=safeRead(DRAFT_KEY),overrides=safeRead(TRACK_KEY),payments=safeRead(PAYMENT_KEY);
-    return Object.entries(drafts).filter(([key,d])=>validRecord(d) && !['0','1','2','3','4','5'].includes(key)).map(([key,d])=>{
-      const o=overrides[key]||{};
-      const p=payments[key]||{};
+    const registry=window.SFWQuotationRegistry;
+    const all=registry?.records?.() || Object.entries(safeRead(DRAFT_KEY)).map(([key,data])=>({key,data,isAuto:false}));
+    const overrides=safeRead(TRACK_KEY),payments=safeRead(PAYMENT_KEY);
+    return all.filter(({data})=>validRecord(data)).map(({key,data:d,isAuto})=>{
+      const o=overrides[key]||{},p=payments[key]||{};
       const baseDate=cleanDate(niceDate(d.cdate));
-      const date=own(o,'completeDate')?cleanDate(o.completeDate):baseDate;
-      return {key,quote:String(d.qno||key),customer:String(d.address||''),
-        jobDate:own(o,'jobDate')?cleanDate(o.jobDate):cleanDate(niceDate(d.date)),
-        po:own(o,'po')?String(o.po):String(d.pono||d.poNo||d.prNo||''),
-        rd:own(o,'rd')?String(o.rd):String(d.rdno||''),
-        orderQty:own(o,'orderQty')?num(o.orderQty):rawQty(d),
-        deliveryQty:completedDOQty(d),
-        completeDate:date,
-        price:own(o,'price')?round2(num(o.price)):rawPrice(d),
-        complete:own(o,'complete')?!!o.complete:!!baseDate,
-        paid:own(o,'paid')?!!o.paid:(own(p,'paid')?!!p.paid:!!d.paid),
-        savedAt:String(d.savedAt||'')};
+      const itemDone=registry?.isComplete?.(d) ?? !!baseDate;
+      const price=rawPrice(d);
+      const f=d.fields||{};
+      const advPercent=String(f['in-adv-val']?.value||'').trim();
+      const requested=f['chk-adv']?.checked && advPercent ? advPercent+'% requested' : '';
+      // Advance can be recorded on the quotation or on a matching invoice.
+      // Do not add the same job's advances twice: use the greatest recorded amount.
+      let received=Math.max(num(f['in-advance-received']?.value),num(f['inv-advance-amount']?.value));
+      for(const inv of registry?.invoicesForRD?.(d.rdno,all) || []){
+        const amount=num(inv.data.fields?.['inv-advance-amount']?.value);
+        received=Math.max(received,amount);
+      }
+      received=round2(received);
+      const advance=[requested,received>0?'Received Rs '+currency.format(received):''].filter(Boolean).join(' · ') || '—';
+      const paid=own(o,'paid')?!!o.paid:(own(p,'paid')?!!p.paid:!!d.paid);
+      return {key,quote:String(d.qno||key),customer:String(d.address||''),isAuto:!!isAuto,
+        jobDate:cleanDate(niceDate(d.date)), po:String(d.pono||d.poNo||d.prNo||''),
+        rd:String(d.rdno||''),orderQty:rawQty(d),deliveryQty:completedDOQty(d),
+        completeDate:baseDate,price,advance,advanceReceived:received,
+        complete:itemDone,paid,savedAt:String(d.savedAt||'')};
     }).sort((a,b)=>String(b.jobDate||b.savedAt||'').localeCompare(String(a.jobDate||a.savedAt||'')) || String(b.quote).localeCompare(String(a.quote),undefined,{numeric:true}));
   }
   function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
@@ -88,38 +102,39 @@
   function drawCard(row){
     const card=make('article','sfw-jt-card '+(row.complete?'is-complete':'is-pending'));
     const head=make('div','sfw-jt-card-head');
-    const quote=make('span','sfw-jt-id','#'+row.quote);quote.title='Quotation Number';
+    const rdWrap=make('span','sfw-jt-rd-group');
+    rdWrap.append(make('span','sfw-jt-rd-label','RD No'),make('strong','sfw-jt-rd-no',row.rd||'—'));
     const customer=make('span','sfw-jt-customer',row.customer||'Saved quotation');customer.title=row.customer;
     const open=make('button','sfw-jt-open','Open');open.type='button';open.title='Open original saved quotation in editor';
-    open.addEventListener('click',()=>{if(typeof window.openDraftFromDashboard==='function') {window.openDraftFromDashboard(row.key);closeMobile();}else window.alert('Open saved quotation from Dashboard.');});
-    head.append(quote,customer,open);card.append(head);
+    open.addEventListener('click',()=>{if(typeof window.openDraftFromDashboard==='function') {window.openDraftFromDashboard(row.key,row.isAuto);closeMobile();}else window.alert('Open saved quotation from Dashboard.');});
+    head.append(rdWrap,customer,open);card.append(head);
     const fields=make('div','sfw-jt-fields');
     detail(fields,'Job Date',fmtDate(row.jobDate),row.jobDate);
     detail(fields,'PO / PR',row.po);
-    detail(fields,'RD No',row.rd);
+    detail(fields,'Quot No',row.quote);
     detail(fields,'Order Qty',row.orderQty);
-    detail(fields,'Delivery Qty',row.deliveryQty,'Sum of valid completed Delivery Order line quantities');
+    detail(fields,'Delivery Qty',row.deliveryQty,'Sum of quantities with active Delivery Order buttons');
     detail(fields,'Complete Date',fmtDate(row.completeDate),row.completeDate);
-    detail(fields,'Price (Rs)',money.format(row.price));
     card.append(fields);
     const flags=make('div','sfw-jt-flags');
-    for(const [field,label] of [['complete','Job complete'],['paid','Paid']]){
-      const wrap=make('label','sfw-jt-flag '+field);
-      const input=make('input');input.type='checkbox';input.checked=!!row[field];input.dataset.key=row.key;input.dataset.field=field;
-      input.setAttribute('aria-label',`${label} – Quotation ${row.quote}`);
-      wrap.append(input,document.createTextNode(label));flags.append(wrap);
-    }
-    const state=make('span','sfw-jt-state',row.complete?'✓ Complete':'● Pending');flags.append(state);
+    const advance=make('span','sfw-jt-advance');advance.append(make('b',null,'Advance'),make('strong',null,row.advance));
+    flags.append(advance);
+    const paidWrap=make('label','sfw-jt-flag paid');
+    const paid=make('input');paid.type='checkbox';paid.checked=!!row.paid;paid.dataset.key=row.key;paid.dataset.field='paid';
+    paid.setAttribute('aria-label',`Paid – Quotation ${row.quote}`);
+    paidWrap.append(paid,document.createTextNode('Paid'));
+    flags.append(paidWrap);
+    const status=make('span','sfw-jt-state',row.complete?'✓ Complete':'● Pending');flags.append(status);
+    const price=make('strong','sfw-jt-price',amount(row.price));flags.append(price);
     card.append(flags);
     return card;
   }
   function write(key,field,value){
-    if(!safeRead(DRAFT_KEY)[key] || !['paid','complete'].includes(field))return;
+    if(!safeRead(DRAFT_KEY)[key] && !safeRead('sfg_auto_drafts_v1')[key])return;
+    if(field!=='paid')return;
     const data=safeRead(TRACK_KEY);
     const before=data[key]||{};
     const after={...before,[field]:value,updatedAt:new Date().toISOString()};
-    if(field==='complete' && value && !after.completeDate) after.completeDate=new Date().toISOString().slice(0,10);
-    if(field==='complete' && !value && !safeRead(DRAFT_KEY)[key]?.cdate) after.completeDate='';
     data[key]=after;
     try{
       localStorage.setItem(TRACK_KEY,JSON.stringify(data));
@@ -177,15 +192,15 @@
     list.replaceChildren(fragment);
     if(preserveScroll)list.scrollTop=scrollTop;
     const totalCents=all.reduce((s,x)=>s+Math.round(x.price*100),0);
-    const paidCents=all.reduce((s,x)=>s+(x.paid?Math.round(x.price*100):0),0);
+    const paidCents=all.reduce((sum,x)=>sum+Math.round(Math.min(x.price, x.paid?x.price:x.advanceReceived)*100),0);
     $('sfw-jt-total').textContent=amount(totalCents/100);
     $('sfw-jt-total-jobs').textContent=String(all.length);
     $('sfw-jt-complete-jobs').textContent=String(all.filter(r=>r.complete).length);
     $('sfw-jt-pending-jobs').textContent=String(all.filter(r=>!r.complete).length);
     $('sfw-jt-paid').textContent=amount(paidCents/100);
     $('sfw-jt-pending').textContent=amount(Math.max(0,totalCents-paidCents)/100);
-    $('sfw-jt-count').textContent=`Showing ${visible.length} / ${all.length} saved quotation${all.length===1?'':'s'}`;
-    $('sfw-jt-summary-caption').textContent=`Totals across all ${all.length} saved quotations (not just filtered results)`;
+    $('sfw-jt-count').textContent=`Showing ${visible.length} / ${all.length} quotation${all.length===1?'':'s'}`;
+    $('sfw-jt-summary-caption').textContent=`Totals across all ${all.length} quotations, including recovered auto drafts`;
     renderFormerList();
     previousDraftJSON=localStorage.getItem(DRAFT_KEY);
   }
@@ -193,7 +208,7 @@
     const open=!closed;
     panel.classList.toggle('sfw-jt-closed',closed);
     document.body.classList.toggle('sfw-jt-expanded',open && !mobile());
-    const fold=$('sfw-jt-fold');fold.textContent=closed?'◀':'▶';fold.setAttribute('aria-expanded',String(open));fold.title=closed?'Expand quotation tracker':'Collapse quotation tracker';
+    const fold=$('sfw-jt-fold');fold.textContent=closed?'❮':'❯';fold.setAttribute('aria-expanded',String(open));fold.title=closed?'Expand quotation tracker':'Collapse quotation tracker';
     requestAnimationFrame(()=>window.SFWWorkspace37?.resize?.());
     setTimeout(()=>window.SFWWorkspace37?.resize?.(),240);
   }
@@ -214,14 +229,14 @@
   $('sfw-jt-refresh').addEventListener('click',()=>refresh(true));
   list.addEventListener('change',e=>{
     const input=e.target.closest('input[type="checkbox"][data-field][data-key]');
-    if(!input || !['complete','paid'].includes(input.dataset.field))return;
+    if(!input || input.dataset.field!=='paid')return;
     write(input.dataset.key,input.dataset.field,!!input.checked);
   });
   function csv(){
     const rows=records();
-    const head=['Quotation No','Job date','PO / PR No','RD No','Order qty','Delivery qty','Complete date','Price (Rs)','Job complete','Paid'];
+    const head=['Quotation No','Job date','PO / PR No','RD No','Order qty','Delivery qty','Complete date','Advance request / received','Advance received (Rs)','Price (Rs)','Job complete (automatic)','Paid'];
     const esc=v=>{let s=String(v??'');if(/^[=+@\-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
-    const body=rows.map(r=>[r.quote,r.jobDate,r.po,r.rd,r.orderQty,r.deliveryQty,r.completeDate,r.price,r.complete?'Yes':'No',r.paid?'Yes':'No']);
+    const body=rows.map(r=>[r.quote,r.jobDate,r.po,r.rd,r.orderQty,r.deliveryQty,r.completeDate,r.advance,r.advanceReceived,r.price,r.complete?'Yes':'No',r.paid?'Yes':'No']);
     const text='\ufeff'+[head,...body].map(r=>r.map(esc).join(',')).join('\r\n');
     const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
     a.href=url;a.download='SFW_Quotation_Job_Tracker_'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
