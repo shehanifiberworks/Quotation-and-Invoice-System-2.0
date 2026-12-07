@@ -21,18 +21,22 @@
 @media screen and (min-width:901px){
   #sfw-job-tracker:not(.sfw-jt-closed){width:474px!important;max-width:calc(100vw - 300px)!important;}
   body.sfw-jt-expanded:not(.sheet-view){margin-right:488px!important;max-width:calc(100vw - 247px - 488px)!important;}
-  #sfw-step59-zoom{
-    display:flex;position:fixed;right:55px;top:clamp(80px,25vh,240px);z-index:1590;
-    flex-direction:column;align-items:center;gap:8px;width:37px;height:236px;
-    border-radius:17px;background:linear-gradient(165deg,#0c2945,#164c79);border:1px solid #6e9abc;
-    box-shadow:0 4px 18px #0b213a3d;padding:7px 3px;color:#fff;
+  /* Integrated into the original tracker panel: NO separate floating zoom toolbar. */
+  #sfw-job-tracker.sfw-jt-closed #sfw-step59-zoom{
+    display:flex;position:absolute;right:auto;left:50%;bottom:14px;top:auto;
+    transform:translateX(-50%);z-index:4;
+    flex-direction:column;align-items:center;justify-content:flex-end;
+    gap:6px;width:32px;height:auto;
+    border:0;border-radius:0;background:none;box-shadow:none;
+    padding:0;color:#fff;
   }
-  #sfw-step59-zoom button{display:grid;place-items:center;width:23px;height:23px;min-height:23px;border:0;border-radius:50%;
+  #sfw-job-tracker:not(.sfw-jt-closed) #sfw-step59-zoom{display:none!important;}
+  #sfw-job-tracker #sfw-step59-zoom button{display:grid;place-items:center;width:23px;height:23px;min-height:23px;border:0;border-radius:50%;
     font-size:15px;font-weight:900;line-height:1;color:#fff;background:#168cc7;cursor:pointer;padding:0;}
-  #sfw-step59-zoom button:hover{background:#2badeb;}
+  #sfw-job-tracker #sfw-step59-zoom button:hover{background:#2badeb;}
   #sfw-step59-range{
     appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;accent-color:#4fc3fa;
-    height:138px;width:14px;min-height:0;cursor:pointer;background:transparent;
+    height:clamp(72px,16vh,126px);width:14px;min-height:0;cursor:pointer;background:transparent;
   }
   #sfw-step59-range::-webkit-slider-runnable-track{width:6px;background:#d3e7f7;border:1px solid #6da8cf;border-radius:6px;}
   #sfw-step59-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
@@ -42,7 +46,7 @@
   #sfw-step59-percent{font-size:9px;font-weight:750;line-height:1;color:#dbefff;white-space:nowrap;}
   body.sfw-jt-expanded #sfw-step59-zoom,body.sheet-view #sfw-step59-zoom{display:none!important;}
 }
-@media screen and (max-width:900px){#sfw-step59-zoom{display:none!important;}}
+@media screen and (max-width:900px){#sfw-job-tracker #sfw-step59-zoom{display:none!important;}}
 @media print{#sfw-step59-zoom{display:none!important}}
 /* Theme-aligned modal warnings and reauthorization dialogs (screen only). */
 @media screen {
