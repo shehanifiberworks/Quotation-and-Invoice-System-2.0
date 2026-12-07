@@ -1,5 +1,5 @@
-/* SFW Step 62.2 — printable annual order register on MAIN Workspace only.
-   Read-only: does not modify original saved quotations, invoices, payment or cloud records. */
+/* SFW Step 62.4 — annual order register and controlled payment confirmation on Main Workspace.
+   Only Payment Details may update saved paid flags and receipt dates; Worker Payments ledger stays independent. */
 (()=>{'use strict';
 const ROOT_ID='sfw-os-overlay', PAGE_SIZE=35;
 const $=id=>document.getElementById(id);
@@ -55,7 +55,7 @@ function allRows(){
   const field=d.fields||{};
   const adv=Math.max(num(field['in-advance-received']?.value),num(field['inv-advance-amount']?.value));
   const price=getPrice(d),received=paidFlag?price:Math.min(price,adv);
-  const paidDate=paidFlag?(iso(pay.paidDate)||iso(d.paidDate)||''):'';
+  const paidDate=paidFlag?(iso(pay.paidDate)||iso(override.paidDate)||iso(d.paidDate)||''):'';
   const sizeData=items.map((i,index)=>({value:norm(i.size)||'—',done:index<formers.length?isFormerDone(i):getWorkerMouldDone(rd,i)}));
   const doValues=[...new Set(formers.map(i=>norm(i.doNo)).filter(Boolean))];
   const doDates=formers.map(i=>iso(i.delDate)).filter(Boolean).sort();
@@ -65,7 +65,7 @@ function allRows(){
   output.push({id:rd,rd,date,year:yearOf(date),po:norm(d.pono)||'—',quote:latestQuote?norm(latestQuote.data?.qno)||'—':(norm(d.docType).toUpperCase()==='INVOICE'?'—':norm(d.qno)||'—'),invoice:latestInvoice?norm(latestInvoice.data?.qno)||'—':(norm(d.docType).toUpperCase()==='INVOICE'?norm(d.qno):'—'),
    description:[...new Set(items.map(i=>norm(i.desc)))].join(' / ')||norm(d.subject)||'—',side:[...new Set(items.map(sides))].join(','),
    sizeData,doNo:doValues.join('/')||'—',qty:items.reduce((s,i)=>s+num(i.qty),0),completedDate:done?(iso(d.cdate)||doDates.at(-1)||''):'',
-   price,received,paidDate,status,sourceCount:records.length,files:records.map(r=>r.data?.qno||'').join(', '),
+   price,received,paidDate,status,done,paid:paidFlag,relatedKeys:[...relatedKeys],sourceCount:records.length,files:records.map(r=>r.data?.qno||'').join(', '),
    itemCount:items.length,raw:source});
  }
  return output.sort(dateSort);
@@ -76,11 +76,87 @@ function filteredRows(){
  const q=norm($('sfw-os-search')?.value).toLowerCase(),year=$('sfw-os-year')?.value||'all',status=$('sfw-os-status')?.value||'all';
  return rows.filter(r=>(year==='all'||r.year===year)&&(status==='all'||r.status===status)&&(!q||[r.rd,r.po,r.quote,r.invoice,r.description,r.doNo].join(' ').toLowerCase().includes(q)));
 }
+function todayLocal(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function activeRow(rd){return rows.find(r=>r.id===rd)}
 function renderList(){
  filtered=filteredRows();$('sfw-os-count').textContent=stateText()+' · '+filtered.length+' visible';
- $('sfw-os-list').innerHTML=filtered.length?filtered.map(r=>`<label class="os-choice"><input type="checkbox" data-id="${esc(r.id)}" ${selected.has(r.id)?'checked':''}><span><strong>${esc(r.rd)} · ${esc(dateDisplay(r.date))}</strong><small>${esc(r.description)} · ${esc(r.po)}</small></span><i class="os-dot ${r.status}"></i></label>`).join(''):'<div class="os-empty">No RD orders match this filter.</div>';
+ $('sfw-os-list').innerHTML=filtered.length?filtered.map(r=>`<div class="os-choice">
+  <label class="os-pick"><input type="checkbox" data-id="${esc(r.id)}" ${selected.has(r.id)?'checked':''}><span><strong>${esc(r.rd)} · ${esc(dateDisplay(r.date))}</strong><small>${esc(r.quote)} · ${esc(r.description)} · ${esc(r.po)}</small></span><i class="os-dot ${r.status}"></i></label>
+  <div class="os-receipt-row"><label>Received date <input type="date" class="os-paid-date" data-pay-date="${esc(r.id)}" value="${esc(r.paidDate||todayLocal())}" aria-label="Payment received date for ${esc(r.rd)}" ${r.paid?'':'max="'+todayLocal()+'"'}></label>
+  <button type="button" class="os-btn ${r.paid?'':'primary'}" data-pay-action="${r.paid?'update':'confirm'}" data-pay-rd="${esc(r.id)}">${r.paid?'Update Date':'Confirm Paid'}</button>
+  ${r.paid?`<button type="button" class="os-btn os-btn-undo" data-pay-action="undo" data-pay-rd="${esc(r.id)}">Undo</button>`:''}<small class="os-payment-state">${r.paid?'✓ Paid · '+esc(dateDisplay(r.paidDate)):r.done?'Job complete':'Job not fully complete'}</small></div>
+ </div>`).join(''):'<div class="os-empty">No RD orders match this filter.</div>';
  $('sfw-os-list').querySelectorAll('input[data-id]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)selected.add(input.dataset.id);else selected.delete(input.dataset.id);renderPreview();$('sfw-os-count').textContent=stateText()+' · '+filtered.length+' visible';}));
+ $('sfw-os-list').querySelectorAll('[data-pay-action]').forEach(button=>button.addEventListener('click',()=>{const rd=button.dataset.payRd;const date=$('sfw-os-list').querySelector(`input[data-pay-date="${CSS.escape(rd)}"]`)?.value||'';handleReceipt(rd,button.dataset.payAction,date)}));
 }
+function showReceiptDialog({rd,warning=false,undo=false,date}){
+ return new Promise(resolve=>{
+   const layer=document.createElement('div');layer.className='os-receipt-backdrop';
+   const pinRequired=warning||undo;
+   const title=undo?'Undo confirmed payment?':warning?'Incomplete order — authorization required':'Confirm payment received';
+   const message=undo?`This will remove the Paid status for ${rd} and its associated quotation/invoice seals. Existing worker bank payments are NOT affected.`:warning?`${rd} has one or more incomplete Former/Mould items. You can confirm payment received, but you must acknowledge this warning and enter the main SFW offline password.`:`Confirm full payment received for ${rd} on ${dateDisplay(date)}? The Job Tracker and saved Quotation/Invoice PAID seals will be updated.`;
+   layer.innerHTML=`<form class="os-receipt-dialog" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(message)}</p>${pinRequired?'<label>Main SFW offline password <input name="pin" type="password" inputmode="numeric" minlength="6" required autocomplete="off" placeholder="Enter offline password"></label>':''}<small class="os-auth-error" role="alert"></small><div class="os-dialog-buttons"><button type="button" class="os-btn" data-action="cancel">Cancel</button><button type="submit" class="os-btn primary">${undo?'Confirm Undo':'Confirm Paid'}</button></div></form>`;
+   document.getElementById(ROOT_ID).append(layer);let done=false;
+   const finish=value=>{if(done)return;done=true;layer.remove();resolve(value)};
+   layer.querySelector('[data-action="cancel"]').onclick=()=>finish(false);
+   layer.addEventListener('click',e=>{if(e.target===layer)finish(false)});
+   layer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();finish(false)}});
+   const form=layer.querySelector('form');form.onsubmit=async e=>{
+    e.preventDefault();const submit=form.querySelector('[type="submit"]');submit.disabled=true;
+    try{
+      if(pinRequired){if(!window.SFWAuth?.isLoggedIn?.())throw Error('Unlock the main SFW app first.');if(!window.SFWAuth?.checkPIN)throw Error('Main SFW password verification unavailable.');if(!await window.SFWAuth.checkPIN(form.elements.pin.value))throw Error('Incorrect offline password. Payment not changed.');}
+      finish(true);
+    }catch(error){form.querySelector('.os-auth-error').textContent=error.message||'Authorization failed.';submit.disabled=false;}
+   };
+   (pinRequired?form.elements.pin:form.querySelector('[type="submit"]')).focus();
+ });
+}
+function commitPaid(rd, paid, date){
+ const stores=['sfg_all_drafts','sfg_auto_drafts_v1'];const trackerKey='sfw_quotation_job_tracker_v1',payKey='sfg_document_payment_metadata_v1';
+ const backup=new Map();const content=new Map();
+ for(const key of [...stores,trackerKey,payKey]){backup.set(key,localStorage.getItem(key));content.set(key,read(key));}
+ const related=[];for(const key of stores){for(const [id,d] of Object.entries(content.get(key))){if(d&&canonRD(d.rdno)===rd)related.push({store:key,id,doc:d})}}
+ if(!related.length)throw Error('This RD was removed from Saved Quotations. Reload Payment Details.');
+ const seal=paid?window.SFWDesign?.makePaidSeal?.()||'':'';
+ const now=new Date().toISOString();
+ const payMeta=content.get(payKey),tracker=content.get(trackerKey);
+ for(const {store,id,doc} of related){
+    const marker=doc.sfwAutoPaidSeal===true||doc.sfwDesign?.sfwAutoPaidSeal===true;
+    const nextDesign=structuredClone(doc.sfwDesign||{});
+    if(paid){if(!marker)nextDesign.sfwPriorStatusSeal=nextDesign.statusSeal||'';nextDesign.statusSeal=seal;nextDesign.sfwAutoPaidSeal=true;}
+    else if(marker){nextDesign.statusSeal=nextDesign.sfwPriorStatusSeal||'';delete nextDesign.sfwPriorStatusSeal;nextDesign.sfwAutoPaidSeal=false;}
+    content.get(store)[id]={...doc,paid,paidDate:paid?date:'',sfwDesign:nextDesign,sfwAutoPaidSeal:paid};
+    const old=payMeta[id]||{};
+    payMeta[id]={...old,paid,paidDate:paid?date:'',updatedAt:now,source:'Payment Details',history:[...(Array.isArray(old.history)?old.history:[]).slice(-49),{action:paid?'confirmed':'undone',date:paid?date:'',at:now}]};
+    tracker[id]={...(tracker[id]||{}),paid,paidDate:paid?date:'',updatedAt:now};
+ }
+ // Save all representations without knowingly leaving one side of RD out.
+ try{for(const key of [...stores,trackerKey,payKey])localStorage.setItem(key,JSON.stringify(content.get(key)))}
+ catch(error){for(const [key,prior] of backup){try{if(prior===null)localStorage.removeItem(key);else localStorage.setItem(key,prior)}catch(_){}}throw Error('Could not save the payment status. Check device storage and export a backup. '+error.message)}
+ window.dispatchEvent(new CustomEvent('sfw-payment-details-updated',{detail:{rd,paid,date:paid?date:'',seal}}));
+ window.SFWJobTracker?.refresh?.(true);
+ if(window.SFWLiveSync?.enabled?.())window.SFWLiveSync.syncNow?.().catch(()=>{});
+}
+async function handleReceipt(rd,action,date){
+ if(working)return;const row=activeRow(rd);if(!row)return;
+ const undo=action==='undo';
+ if(!undo&&(!iso(date)||iso(date)!==date)){showMsg('Choose a valid payment received date.');return}
+ if(!undo&&date>todayLocal()){showMsg('Received Date cannot be in the future.');return}
+ const requiresPin=undo||!row.done;
+ const allowed=await showReceiptDialog({rd,warning:!undo&&!row.done,undo,date});
+ if(!allowed)return;
+ working=true;
+ try{
+  // Recheck existence and completion before committing, in case another tab changed it.
+  const current=allRows().find(x=>x.rd===rd);if(!current)throw Error('Order no longer exists. Reopen Payment Details.');
+  if(!undo&&row.done!==current.done)throw Error('Job completion status changed. Please review and confirm again.');
+  commitPaid(rd,!undo,undo?'':date);
+  rows=allRows();renderList();renderPreview();
+  showMsg(undo?rd+' marked Unpaid. Saved documents updated.':rd+' payment confirmed for '+dateDisplay(date)+'. Tracker, Invoice and Quotation updated.',false);
+ }catch(error){showMsg(error.message||'Payment update failed.');}
+ finally{working=false}
+}
+function showMsg(message,error=true){const box=$('sfw-os-notice');if(!box)return;box.textContent=message;box.className='os-notice '+(error?'error':'success');box.hidden=false}
 const SHEET_CSS=`
 @page{size:A4 landscape;margin:0}
 *,*:before,*:after{box-sizing:border-box}
@@ -141,14 +217,14 @@ function renderPreview(){
 function resizePages(){const host=$('sfw-os-preview');if(!host)return;const s=Math.min(1,(host.clientWidth-32)/1123);const scale=Number.isFinite(s)?Math.max(.18,s):.55;for(const h of host.querySelectorAll('.os-page-holder')){const sheet=h.firstElementChild;sheet.style.transformOrigin='top left';sheet.style.transform=`scale(${scale})`;h.style.width=`${1123*scale}px`;h.style.height=`${794*scale}px`;h.style.margin='0 auto 14px';}}
 function print(){if(!printMarkup)return;
  const frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');Object.assign(frame.style,{position:'fixed',left:'-10000px',top:'0',width:'1123px',height:'794px',border:'0'});document.body.append(frame);
- const html='<!doctype html><html><head><meta charset="utf-8"><title>SFW Order Sheet</title><style>'+SHEET_CSS+'</style></head><body class="sfw-os-print-document">'+printMarkup+'</body></html>';
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>SFW Payment Details - Order Sheet</title><style>'+SHEET_CSS+'</style></head><body class="sfw-os-print-document">'+printMarkup+'</body></html>';
  frame.onload=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){console.warn('Order Sheet print error',e);alert('Print could not start. Please retry.')}setTimeout(()=>frame.remove(),65000)};
  frame.srcdoc=html;
 }
 function onOpen(){
  rows=allRows();selected=new Set(rows.map(x=>x.id));
  let root=$(ROOT_ID);if(root)root.remove();
- root=document.createElement('section');root.id=ROOT_ID;root.innerHTML=`<div class="os-window" role="dialog" aria-modal="true" aria-label="SFW Order Sheet Print Preview"><header class="os-title"><div><h2>▤ Order Sheet Print</h2><small>Main SFW Workspace · 1 RD = 1 row · A4 Landscape · 35 rows per page</small></div><div class="os-actions"><button type="button" class="os-btn primary" id="sfw-os-print">▤ Print A4 / Save PDF</button><button type="button" class="os-btn" id="sfw-os-close">× Close</button></div></header><div class="os-content"><aside class="os-side"><div class="os-filters"><h3>Select orders to print</h3><input id="sfw-os-search" placeholder="Search RD, PO, quotation, invoice, item" aria-label="Search orders"><div class="os-filtergrid"><select id="sfw-os-year" aria-label="Order year"><option value="all">All years</option></select><select id="sfw-os-status" aria-label="Payment and job status"><option value="all">All statuses</option><option value="paid">Paid</option><option value="complete">Complete</option><option value="pending">Pending</option></select></div><div class="os-select-tools"><button type="button" class="os-btn" id="sfw-os-only">Only filtered</button><button type="button" class="os-btn" id="sfw-os-all">Add filtered</button><button type="button" class="os-btn" id="sfw-os-none">Clear all</button><button type="button" class="os-btn" id="sfw-os-reset">Select all</button></div></div><div id="sfw-os-count" class="os-count"></div><div class="os-record-list" id="sfw-os-list"></div></aside><div class="os-view"><div class="os-toolbar"><span id="sfw-os-pages">Preparing preview…</span><span>Print: A4 · Landscape · Color</span></div><div class="os-preview-scroll" id="sfw-os-preview"></div><div class="os-hint">Tip: Use Only filtered to print just the year/status shown. This preview uses your current SFW documents, not sample Excel data. For a repeated RD, the latest saved document is used. Printed size colors reflect each item's delivery status; individual size completion is not recorded separately.</div></div></div></div>`;
+ root=document.createElement('section');root.id=ROOT_ID;root.innerHTML=`<div class="os-window" role="dialog" aria-modal="true" aria-label="SFW Payment Details and A4 Order Sheet"><header class="os-title"><div><h2>▤ Payment Details</h2><small>Confirm received payments · 1 RD per row · A4 Landscape · 35 rows per page</small></div><div class="os-actions"><button type="button" class="os-btn primary" id="sfw-os-print">▤ Print A4 / Save PDF</button><button type="button" class="os-btn" id="sfw-os-close">× Close</button></div></header><div class="os-content"><aside class="os-side"><div class="os-filters"><h3>Select RD orders & confirm payments</h3><input id="sfw-os-search" placeholder="Search RD, PO, quotation, invoice, item" aria-label="Search orders"><div class="os-filtergrid"><select id="sfw-os-year" aria-label="Order year"><option value="all">All years</option></select><select id="sfw-os-status" aria-label="Payment and job status"><option value="all">All statuses</option><option value="paid">Paid</option><option value="complete">Complete</option><option value="pending">Pending</option></select></div><div class="os-select-tools"><button type="button" class="os-btn" id="sfw-os-only">Only filtered</button><button type="button" class="os-btn" id="sfw-os-all">Add filtered</button><button type="button" class="os-btn" id="sfw-os-none">Clear all</button><button type="button" class="os-btn" id="sfw-os-reset">Select all</button></div></div><div id="sfw-os-count" class="os-count"></div><div class="os-notice" id="sfw-os-notice" hidden role="status"></div><div class="os-record-list" id="sfw-os-list"></div></aside><div class="os-view"><div class="os-toolbar"><span id="sfw-os-pages">Preparing preview…</span><span>Print: A4 · Landscape · Color</span></div><div class="os-preview-scroll" id="sfw-os-preview"></div><div class="os-hint">Tip: Use Only filtered to print just the year/status shown. This preview uses your current SFW documents, not sample Excel data. For a repeated RD, the latest saved document is used. Printed size colors reflect each item's delivery status; individual size completion is not recorded separately.</div></div></div></div>`;
  document.body.append(root);
  const years=[...new Set(rows.map(r=>r.year))].sort();$('sfw-os-year').innerHTML='<option value="all">All years</option>'+years.map(y=>`<option value="${esc(y)}">${esc(y)}</option>`).join('');
  $('sfw-os-close').onclick=close;

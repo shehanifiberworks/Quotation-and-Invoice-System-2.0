@@ -312,7 +312,7 @@ function mergeImportedParts(incoming){
  }
  const archived=[];let linkedArchived=0;
  for(const old of oldParts){if(consumedOld.has(old.id))continue;
-  if(linkedIds.has(old.id) && !old.archived)linkedArchived++;
+  if(linkedIds.has(old.id))linkedArchived++;
   archived.push({...old,archived:true,archivedAt:old.archivedAt||new Date().toISOString(),archivedReason:old.archivedReason||'Not present or safely identifiable in the latest SFW import'});
  }
  const result=[...merged,...archived];

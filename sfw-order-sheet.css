@@ -38,3 +38,30 @@
 #sfw-os-overlay .os-empty{margin:30px auto;padding:20px;background:#fff;border:1px solid #cadce9;max-width:480px;text-align:center;border-radius:9px;line-height:1.7}
 #sfw-os-overlay .os-hint{padding:8px 12px;font-size:10px;line-height:1.5;background:#f7fbfe;border-top:1px solid #c6d8e6;color:#537087}
 @media(max-width:900px){#sfw-os-overlay{padding:0}#sfw-os-overlay .os-window{width:100%;height:100dvh;max-height:none;border-radius:0}#sfw-os-overlay .os-content{grid-template-columns:1fr;grid-template-rows:minmax(150px,39%) minmax(0,1fr)}#sfw-os-overlay .os-side{border-right:0;border-bottom:1px solid #b6cbdb}#sfw-os-overlay .os-filters{padding:7px;gap:5px}#sfw-os-overlay .os-filters input:not([type=checkbox]),#sfw-os-overlay .os-filters select{height:30px}#sfw-os-overlay .os-choice{min-height:35px}#sfw-os-overlay .os-title{padding:7px}#sfw-os-overlay .os-title h2{font-size:13px}#sfw-os-overlay .os-title small{display:none}#sfw-os-overlay .os-btn{padding:6px 7px}}
+
+/* Step 62.4 Payment Details: RD-specific receipt date & confirmation */
+#sfw-os-overlay .os-choice{display:block;padding:7px 10px;cursor:default;min-height:72px}
+#sfw-os-overlay .os-pick{display:flex;align-items:center;gap:8px;cursor:pointer}
+#sfw-os-overlay .os-pick>span{flex:1;min-width:0}
+#sfw-os-overlay .os-pick strong{display:block;color:#153d5d;font-size:11px}
+#sfw-os-overlay .os-pick small{display:block;font-size:10px;color:#607788;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sfw-os-overlay .os-receipt-row{display:flex;gap:4px;align-items:end;flex-wrap:wrap;padding:5px 0 0 24px}
+#sfw-os-overlay .os-receipt-row label{display:flex;flex-direction:column;gap:2px;color:#597186;font-size:9px;font-weight:700;max-width:130px}
+#sfw-os-overlay .os-receipt-row input[type=date]{height:29px;max-width:130px;border:1px solid #b8cfdf;border-radius:5px;padding:2px 3px;background:white;color:#183953;font:10px 'Segoe UI',Arial,sans-serif}
+#sfw-os-overlay .os-receipt-row .os-btn{height:29px;padding:3px 7px;font-size:10px;white-space:nowrap}
+#sfw-os-overlay .os-receipt-row .os-btn-undo{color:#a03845;background:#fff8f8;border-color:#e2b5ba}
+#sfw-os-overlay .os-payment-state{font-size:9px;color:#568064;flex-basis:100%;padding-left:2px}
+#sfw-os-overlay .os-notice{border-bottom:1px solid #d0e6d5;padding:8px 11px;background:#e8f7eb;color:#1d6b43;font-weight:750;font-size:10px}
+#sfw-os-overlay .os-notice.error{background:#fff0ee;color:#a12736;border-bottom-color:#eebec5}
+#sfw-os-overlay .os-receipt-backdrop{position:absolute;inset:0;z-index:10;background:#05182f99;display:flex;align-items:center;justify-content:center;padding:12px}
+#sfw-os-overlay .os-receipt-dialog{display:flex;flex-direction:column;gap:12px;width:min(430px,96vw);border-radius:10px;background:#f9fcff;border:1px solid #adc2d4;padding:18px;box-shadow:0 13px 45px #081c3359;color:#173a56}
+#sfw-os-overlay .os-receipt-dialog h3{margin:0;font-size:15px;font-weight:850;color:#123b5d}
+#sfw-os-overlay .os-receipt-dialog p{margin:0;line-height:1.5;font-size:12px;white-space:pre-line}
+#sfw-os-overlay .os-receipt-dialog>label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700}
+#sfw-os-overlay .os-receipt-dialog input{padding:9px;border:1px solid #9eb9cd;border-radius:6px;background:#fff;color:#123b55;font-size:13px}
+#sfw-os-overlay .os-dialog-buttons{display:flex;justify-content:flex-end;gap:7px}
+#sfw-os-overlay .os-auth-error{min-height:1em;color:#b42336;font-weight:750;font-size:11px}
+@media(max-width:900px){#sfw-os-overlay .os-choice{min-height:82px}#sfw-os-overlay .os-receipt-row{padding-left:22px}}
+/* Keep the native received-date picker legible in the narrow RD selector. */
+#sfw-os-overlay .os-receipt-row label{width:126px;min-width:126px;flex:0 0 126px;max-width:126px}
+#sfw-os-overlay .os-receipt-row input[type=date]{width:126px;min-width:126px;max-width:126px;font-family:'Segoe UI',Arial,sans-serif;font-size:11px}

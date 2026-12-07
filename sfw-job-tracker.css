@@ -188,3 +188,6 @@ body.sheet-view #sfw-job-tracker,body.sheet-view #sfw-jt-overlay,body.sheet-view
     #sfw-jt-mobile-open{right:8px!important;left:auto!important;}
   }
 }
+
+/* Step 62.4 — confirmed receipts read-only in tracker */
+@media screen{#sfw-job-tracker .sfw-jt-price-paid{color:#bd1f35!important;font-weight:900;}#sfw-job-tracker .sfw-jt-flag.paid{cursor:default;border-radius:4px;padding:3px 7px;}#sfw-job-tracker .sfw-jt-flag.is-paid{background:#e0f3e5;color:#18704c;}#sfw-job-tracker .sfw-jt-flag.is-unpaid{background:#f2f4f7;color:#6e7a89;}}

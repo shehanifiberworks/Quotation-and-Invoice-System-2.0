@@ -117,7 +117,7 @@ function apply(){
   }
 }
 function snapshot(){return JSON.parse(JSON.stringify(state));}
-function clearStatus(){state.statusSeal='';apply();persist();}
+function clearStatus(){state.statusSeal='';state.sfwAutoPaidSeal=false;delete state.sfwPriorStatusSeal;apply();persist();}
 function resetForNew(){
   // Stored named styles and saved company image remain available for re-use.
   // Only the active sheet is cleared and Original styling becomes active.
@@ -133,7 +133,7 @@ function restore(raw){
  populate();apply();persist();
 }
 function changed(){state.enabled=true;const ck=$('sfw-design-enabled');if(ck)ck.checked=true;apply();persist();}
-function setAsset(which,data){if(!['logoQuotation','logoInvoice','signature','companySeal','statusSeal'].includes(which))return;state[which]=safeAsset(data);if(which==='companySeal'&&state.companySeal){try{localStorage.setItem(OFFICE_SEAL_KEY,state.companySeal);}catch(e){}}if(which==='companySeal'||which==='statusSeal')rotatePosition(which==='companySeal'?'company':'status');apply();persist();msg(which+' updated for this document.');}
+function setAsset(which,data){if(which==='statusSeal'){state.sfwAutoPaidSeal=false;delete state.sfwPriorStatusSeal;}if(!['logoQuotation','logoInvoice','signature','companySeal','statusSeal'].includes(which))return;state[which]=safeAsset(data);if(which==='companySeal'&&state.companySeal){try{localStorage.setItem(OFFICE_SEAL_KEY,state.companySeal);}catch(e){}}if(which==='companySeal'||which==='statusSeal')rotatePosition(which==='companySeal'?'company':'status');apply();persist();msg(which+' updated for this document.');}
 function imageData(file,kind){return new Promise((resolve,reject)=>{
   if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>4*1024*1024)return reject(new Error('Choose a PNG, JPG or WebP image under 4MB.'));
   const url=URL.createObjectURL(file),im=new Image();
@@ -150,7 +150,13 @@ function genStatus(label,color){
   ctx.restore();return c.toDataURL('image/png');
 }
 const presets={COMPLETE:'#278044',REJECT:'#bb2532',PENDING:'#d47a08','IN PROGRESS':'#1669ae',HOLD:'#c18018',PAID:'#278044'};
-function preset(label){const color=presets[label];if(!color)return;const originalCompany=state.companySeal;state.statusSeal=genStatus(label,color);state.companySeal=originalCompany;rotatePosition('status');apply();persist();msg(label+' status seal added to this sheet. Company seal unchanged.');}
+function setPaidSealFromPaymentDetails(paid, seal){
+ const asset=safeAsset(seal);
+ if(paid){if(!state.sfwAutoPaidSeal)state.sfwPriorStatusSeal=state.statusSeal||'';state.statusSeal=asset || genStatus('PAID',presets.PAID);state.sfwAutoPaidSeal=true;}
+ else if(state.sfwAutoPaidSeal){state.statusSeal=arguments[2]||state.sfwPriorStatusSeal||'';state.sfwAutoPaidSeal=false;delete state.sfwPriorStatusSeal;}
+ apply();persist();
+}
+function preset(label){const color=presets[label];if(!color)return;state.sfwAutoPaidSeal=false;delete state.sfwPriorStatusSeal;const originalCompany=state.companySeal;state.statusSeal=genStatus(label,color);state.companySeal=originalCompany;rotatePosition('status');apply();persist();msg(label+' status seal added to this sheet. Company seal unchanged.');}
 function rotatePosition(which){
  const key=which==='company'?'companyPosition':'statusPosition';
  const positions=which==='company'?COMPANY_POSITIONS:STATUS_POSITIONS;
@@ -388,6 +394,6 @@ function showTab(tab){
  const footer=document.querySelector('#settings-modal .settings-footer');if(footer)footer.hidden=tab!=='standard';
  if(tab==='stamps')window.SFWStampLibrary?.render?.();
 }
-const api=Object.freeze({apply,snapshot,restore,buildSettingsTabs,showTab,saveDesign,clearStatus,resetForNew});window.SFWDesign=api;
+const api=Object.freeze({apply,snapshot,restore,buildSettingsTabs,showTab,saveDesign,clearStatus,resetForNew,makePaidSeal:()=>genStatus('PAID',presets.PAID),setPaidSealFromPaymentDetails});window.SFWDesign=api;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{buildSettingsTabs();apply();},{once:true});else{buildSettingsTabs();apply();}
 })();

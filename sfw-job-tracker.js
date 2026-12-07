@@ -120,13 +120,13 @@
     const flags=make('div','sfw-jt-flags');
     const advance=make('span','sfw-jt-advance');advance.append(make('b',null,'Advance'),make('strong',null,row.advance));
     flags.append(advance);
-    const paidWrap=make('label','sfw-jt-flag paid');
-    const paid=make('input');paid.type='checkbox';paid.checked=!!row.paid;paid.dataset.key=row.key;paid.dataset.field='paid';
-    paid.setAttribute('aria-label',`Paid – Quotation ${row.quote}`);
-    paidWrap.append(paid,document.createTextNode('Paid'));
+    // Step 62.4: Payment Details is the sole place for confirming paid status.
+    // The tracker displays the status only, never an independent paid checkbox.
+    const paidWrap=make('span','sfw-jt-flag paid '+(row.paid?'is-paid':'is-unpaid'),row.paid?'Paid':'Unpaid');
+    paidWrap.title=row.paid?'Payment confirmed in Payment Details':'Payment not confirmed';
     flags.append(paidWrap);
     const status=make('span','sfw-jt-state',row.complete?'✓ Complete':'● Pending');flags.append(status);
-    const price=make('strong','sfw-jt-price',amount(row.price));flags.append(price);
+    const price=make('strong','sfw-jt-price'+(row.paid?' sfw-jt-price-paid':''),amount(row.price));flags.append(price);
     card.append(flags);
     return card;
   }
@@ -228,11 +228,7 @@
     refresh();
   });
   $('sfw-jt-refresh').addEventListener('click',()=>refresh(true));
-  list.addEventListener('change',e=>{
-    const input=e.target.closest('input[type="checkbox"][data-field][data-key]');
-    if(!input || input.dataset.field!=='paid')return;
-    write(input.dataset.key,input.dataset.field,!!input.checked);
-  });
+  // Paid status is read-only here; update it through Workspace → Payment Details.
   function csv(){
     const rows=records();
     const head=['Job Document No','Job date','PO / PR No','RD No','Order qty','Delivery qty','Complete date','Advance request / received','Advance received (Rs)','Price (Rs)','Job complete (automatic)','Paid'];
@@ -245,6 +241,7 @@
   $('sfw-jt-export').addEventListener('click',csv);
   window.SFWJobTracker=Object.freeze({refresh,openMobile,closeMobile});
   window.addEventListener('storage',e=>{if([DRAFT_KEY,TRACK_KEY,PAYMENT_KEY].includes(e.key))refresh(true)});
+  window.addEventListener('sfw-payment-details-updated',()=>refresh(true));
   window.addEventListener('focus',()=>refresh(true));
   window.addEventListener('resize',()=>{if(mobile())closeMobile();syncLayout()});
   setInterval(()=>{if(!closed||panel.classList.contains('sfw-jt-mobile-visible')){const now=localStorage.getItem(DRAFT_KEY);if(now!==previousDraftJSON)refresh(true)}},1800);
