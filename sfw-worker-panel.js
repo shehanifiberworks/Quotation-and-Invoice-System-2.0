@@ -1,0 +1,19 @@
+/* Step 61: integrated Worker Production and Payments, without modifying existing forms. */
+(()=>{'use strict';
+ const root=document.getElementById('sfw-worker-panel');
+ const frame=document.getElementById('sfw-worker-frame');
+ const closeButton=document.getElementById('sfw-worker-close');
+ let loaded=false;
+ function open(){
+  if(!window.SFWAuth?.isLoggedIn?.())return;
+  window.SFWWorkspace37?.close?.();
+  root.hidden=false;document.body.classList.add('sfw-worker-visible');
+  if(!loaded){frame.src='worker-payments.html?v=61';loaded=true;}
+  else {try{frame.contentWindow?.postMessage({type:'SFW_SYNC_PAYMENTS'},location.origin);}catch(e){console.warn('Worker sync:',e)}}
+  closeButton.focus({preventScroll:true});
+ }
+ function close(){root.hidden=true;document.body.classList.remove('sfw-worker-visible')}
+ closeButton.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden){e.preventDefault();close()}});
+ window.SFWWorkerPanel61=Object.freeze({open,close});
+})();

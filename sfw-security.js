@@ -50,7 +50,7 @@ async function check(pin){
  return ok;
 }
 function sessionOK(){try{const s=JSON.parse(sessionStorage.getItem(SESSION)||'null');return !!(s&&s.expires>Date.now()&&['offline','email'].includes(s.mode));}catch(e){return false;}}
-function lock(){loggedIn=false;sessionStorage.removeItem(SESSION);document.documentElement.classList.remove('sfw-login-pending');document.body.classList.add('sfw-locked');$('sfw-auth-root')?.removeAttribute('hidden');if($('sfw-auth-pin'))$('sfw-auth-pin').value='';setMessage('Enter your offline password to unlock this device.');}
+function lock(){window.SFWWorkerPanel61?.close?.();loggedIn=false;sessionStorage.removeItem(SESSION);document.documentElement.classList.remove('sfw-login-pending');document.body.classList.add('sfw-locked');$('sfw-auth-root')?.removeAttribute('hidden');if($('sfw-auth-pin'))$('sfw-auth-pin').value='';setMessage('Enter your offline password to unlock this device.');}
 function unlock(method){loggedIn=true;mode=method;sessionStorage.setItem(SESSION,JSON.stringify({mode:method,expires:Date.now()+MAX_AGE}));document.body.classList.remove('sfw-locked');$('sfw-auth-root').hidden=true;document.documentElement.classList.remove('sfw-login-pending');}
 async function emailLogin(email,password){
  const api=firebaseWebApiKey();
