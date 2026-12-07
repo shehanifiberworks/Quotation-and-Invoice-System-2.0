@@ -361,18 +361,20 @@ function buildSettingsTabs(){
   const pane=document.createElement('section');pane.className='sfw-settings-pane';pane.id='sfw-settings-'+id;pane.innerHTML=markup;body.insertBefore(pane,footer);
  }
  renderSettings();renderSeals();window.SFWAuth?.renderSecuritySettings();window.SFWStampLibrary?.render?.();
- // Numbers, Customers (including Addresses), Terms, Notes and Cloud: one compact
- // settings category at a time, with each category's inputs laid out vertically.
+ // Restore one-to-one mapping between General sub-tabs and their true settings panels.
+ // Use explicit keys, not section order; adding a new section cannot hide Cloud by accident.
  const sections=[...general.children].filter(x=>x.classList.contains('settings-section'));
+ const categories=[['numbers','Numbers'],['customers','Customers'],['quotation-terms','Terms'],['invoice-terms','Notes'],['cloud','Cloud']];
  const nav=document.createElement('nav');nav.id='sfw-general-menu';nav.className='sfw-v41-menu sfw-v41-general-menu';nav.setAttribute('aria-label','General settings categories');
- for(const [idx,label] of ['Numbers','Customers','Terms','Notes','Cloud'].entries()){
-   const btn=document.createElement('button');btn.type='button';btn.dataset.generalIndex=String(idx);btn.textContent=label;
+ for(const [idx,[key,label]] of categories.entries()){
+   const btn=document.createElement('button');btn.type='button';btn.dataset.generalIndex=String(idx);btn.dataset.generalKey=key;btn.textContent=label;
    btn.addEventListener('click',()=>selectGeneral(idx));nav.append(btn);
  }
  general.prepend(nav);
  function selectGeneral(index){
-   sections.forEach((el,i)=>el.hidden=i!==index);
-   nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index));});
+   const activeKey=categories[index]?.[0] || 'numbers';
+   sections.forEach(el=>{el.hidden=el.dataset.settingsGroup!==activeKey;});
+   nav.querySelectorAll('button').forEach(b=>{const active=b.dataset.generalKey===activeKey;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
  }
  window.SFWGeneral=Object.freeze({show:selectGeneral});
  selectGeneral(0);showTab('standard');

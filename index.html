@@ -1157,7 +1157,7 @@
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=56"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=56"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53">
+    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=57"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=57"></script><script defer src="sfw-theme-design.js?v=57"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53">
 </head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">❮</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
@@ -1482,7 +1482,7 @@
                 <button type="button" class="settings-close" onclick="closeSettingsModal()">X</button>
             </div>
             <div class="settings-body">
-                <div class="settings-section">
+                <div class="settings-section" data-settings-group="numbers">
                     <div class="settings-section-title">Document Numbers</div>
                     <div class="settings-grid">
                         <div class="settings-field"><label>Quotation / Invoice No</label><input type="number" id="settings-q-no" min="0"></div>
@@ -1491,7 +1491,7 @@
                     <div class="settings-note">The starting number is a minimum for NEW documents only. Saved quotations remain unchanged. <strong id="sfw-recommended-next-no"></strong></div>
                 </div>
 
-                <div class="settings-section">
+                <div class="settings-section" data-settings-group="customers">
                     <div class="settings-section-title">Customer & Address</div>
                     <div class="settings-field" style="margin-bottom:10px;">
                         <label>Customer</label>
@@ -1506,26 +1506,19 @@
                     <div class="settings-note">Edit an existing entry directly, or add a new customer/address. Changes are saved in this browser.</div>
                 </div>
 
-                <div class="settings-section" aria-label="Terms editor shortcuts">
-                    <div class="settings-section-title">TERMS & CONDITIONS — QUICK EDIT</div>
-                    <div class="settings-field" style="display:flex;gap:8px;flex-wrap:wrap">
-                        <button type="button" class="settings-small-btn settings-add" onclick="document.getElementById('settings-terms-list').scrollIntoView({behavior:'smooth',block:'center'})">Edit Quotation Terms</button>
-                        <button type="button" class="settings-small-btn settings-add" onclick="document.getElementById('settings-notes-list').scrollIntoView({behavior:'smooth',block:'center'})">Edit Invoice Terms</button>
-                    </div>
-                </div>
-                <div class="settings-section">
+                <div class="settings-section" data-settings-group="quotation-terms">
                     <div class="settings-section-title">QUOTATION — TERMS & CONDITIONS (Edit / Add)</div><p class="settings-note">Separate from Invoice terms. Changes here affect quotation templates only.</p>
                     <div id="settings-terms-list"></div>
                     <button type="button" class="settings-small-btn settings-add" onclick="addSettingsTerm()">+ Add Term</button>
                 </div>
 
-                <div class="settings-section">
+                <div class="settings-section" data-settings-group="invoice-terms">
                     <div class="settings-section-title">INVOICE — TERMS & CONDITIONS (Edit / Add)</div><p class="settings-note">Separate from Quotation terms. Keep {advance} in the advance sentence to retain the percentage box.</p>
                     <div id="settings-notes-list"></div>
                     <button type="button" class="settings-small-btn settings-add" onclick="addSettingsNote()">+ Add Invoice Term</button>
                 </div>
 
-                <div class="settings-section" id="sfg-cloud-settings">
+                <div class="settings-section" id="sfg-cloud-settings" data-settings-group="cloud">
                   <div class="settings-section-title">☁ Google Sheets Cloud — Optional Setup</div>
                   <div class="settings-field"><label>Apps Script Web App URL (/exec)</label>
                     <input type="url" id="sfg-cloud-url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
