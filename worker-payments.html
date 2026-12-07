@@ -182,18 +182,6 @@ body.dark .resize-hint{background:#163e5a;border-color:#517993;color:#eaf6ff}
  body.items-immersive .compact-table tbody tr:not(.jobhead)>td:last-child{grid-column:auto / span 2}
 }
 
-
-/* Step 62.7: Select several RD jobs and a real month-range basis. */
-.rp-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rp-job-chooser{margin:9px 0;border:1px solid #d1e0ec;border-radius:8px;overflow:hidden}
-.rp-job-toolbar{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#edf5fb;padding:7px 10px;font-size:11px}
-.rp-job-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;padding:7px;max-height:235px;overflow:auto}
-.rp-job-choice{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid #e0edf4;border-radius:6px;min-width:0;cursor:pointer}
-.rp-job-choice input{width:16px;height:16px;flex:0 0 auto}
-.rp-job-choice span{font-size:11px;font-weight:750;min-width:0}.rp-job-choice small{font-size:9px;font-weight:400;color:#60788b;display:block}
-body.dark .rp-job-chooser,body.dark .rp-job-choice{border-color:#3a607d}body.dark .rp-job-toolbar{background:#193f5d}
-@media(max-width:600px){.rp-fields,.rp-job-checks{grid-template-columns:1fr 1fr}}
-@media print{html,body{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.modal{max-height:none!important;height:auto!important}.modal-body{overflow:visible!important;max-height:none!important}.rp-job-chooser{display:none!important}.report-page{break-inside:auto;page-break-inside:auto}}
 </style>
 </head>
 <body>
@@ -286,9 +274,7 @@ const paymentUsed=t=>t.reversedAt?0:(t.allocations||[]).reduce((s,a)=>s+(a.rever
 const paymentCredit=t=>t.reversedAt?0:Math.max(0,Number(t.amount||0)-paymentUsed(t));
 const activeParts=()=>db.parts.filter(p=>!p.archived);
 const archivedParts=()=>db.parts.filter(p=>p.archived);
-const jobDate=key=>activeParts().find(p=>p.rd+'|'+p.quote===key)?.orderDate||'';
-const sortJobKeys=(a,b)=>String(jobDate(b)).localeCompare(String(jobDate(a)))||b.localeCompare(a,undefined,{numeric:true});
-const jobs=()=>[...new Set(activeParts().map(p=>p.rd+'|'+p.quote))].sort(sortJobKeys);
+const jobs=()=>[...new Set(activeParts().map(p=>p.rd+'|'+p.quote))];
 const PREIMPORT_SNAPSHOT_KEY='sfw_worker_main_v1_pre_import_snapshot';
 function partIdentity(p){
  // Do not use Quotation Number or item index as the sole basis for reassignment.
@@ -409,7 +395,7 @@ function workerOptions(selectedId='',includeBlank=true){return (includeBlank?'<o
 function txSummary(tx){const rows=(tx.allocations||[]).map(a=>({a,p:part(a.partId)})); if(!rows.length) return '<span class="subtle">No item allocated yet</span>'; return rows.slice(0,2).map(({a,p})=>`<div>${kindChip(p)}RD ${safe(p?.rd||'—')} · ${safe(p?.name||'—')} <span class="subtle">${money(a.amount)}${tx.reversedAt||a.reversedAt?' (reversed)':''}</span></div>`).join('')+(rows.length>2?`<div class="subtle">+${rows.length-2} more</div>`:'')}
 
 function renderFilters(){const jobSel=$('job-filter'), workerSel=$('worker-filter'); const oldJob=jobSel.value||'all', oldWorker=workerSel.value||'all'; jobSel.innerHTML='<option value="all">All RD jobs</option>'+jobs().map(j=>`<option value="${safe(j)}">RD ${safe(j.replace('|',' / Q '))}</option>`).join(''); workerSel.innerHTML='<option value="all">All workers</option>'+db.workers.map(w=>`<option value="${safe(w.id)}">${safe(w.name)}${w.active===false?' (removed)':''}</option>`).join(''); if([...jobSel.options].some(o=>o.value===oldJob)) jobSel.value=oldJob; if([...workerSel.options].some(o=>o.value===oldWorker)) workerSel.value=oldWorker; }
-function filteredParts(){const search=$('search').value.trim().toLowerCase(), job=$('job-filter').value, status=$('status-filter').value, wid=$('worker-filter').value; return activeParts().filter(p=>{if(job!=='all' && p.rd+'|'+p.quote!==job) return false; if(wid!=='all' && p.workerId!==wid) return false; const text=[p.rd,p.quote,p.name,p.kind,p.side,p.size,p.doNo,p.delDate,p.orderDate,wname(p.workerId)].join(' ').toLowerCase(); if(search && !text.includes(search)) return false; if(status==='complete' && !completed(p)) return false; if(status==='pending' && completed(p)) return false; if(status==='due' && dueFor(p)<=0) return false; if(status==='partial' && paidFor(p)<=0) return false; return true; }).sort((a,b)=>String(b.orderDate||'').localeCompare(String(a.orderDate||''))||(b.rd+'|'+b.quote).localeCompare(a.rd+'|'+a.quote,undefined,{numeric:true})); }
+function filteredParts(){const search=$('search').value.trim().toLowerCase(), job=$('job-filter').value, status=$('status-filter').value, wid=$('worker-filter').value; return activeParts().filter(p=>{if(job!=='all' && p.rd+'|'+p.quote!==job) return false; if(wid!=='all' && p.workerId!==wid) return false; const text=[p.rd,p.quote,p.name,p.kind,p.side,p.size,p.doNo,p.delDate,p.orderDate,wname(p.workerId)].join(' ').toLowerCase(); if(search && !text.includes(search)) return false; if(status==='complete' && !completed(p)) return false; if(status==='pending' && completed(p)) return false; if(status==='due' && dueFor(p)<=0) return false; if(status==='partial' && paidFor(p)<=0) return false; return true; }).sort((a,b)=>(a.rd+'|'+a.quote).localeCompare(b.rd+'|'+b.quote,undefined,{numeric:true})); }
 function renderMetrics(){const active=activeParts();const total=active.reduce((s,p)=>s+totalCost(p),0), applied=active.reduce((s,p)=>s+paidFor(p),0), credit=db.payments.reduce((s,t)=>s+paymentCredit(t),0); const vals=[['Total parts',active.length,''],['Production completed',active.filter(completed).length,'green'],['Total cost',money(total),''],['Applied to items',money(applied),'green'],['Available worker credit',money(credit),'credit']]; $('metrics').innerHTML=vals.map(v=>`<div class="kpi ${v[2]}"><span>${v[0]}</span><b>${v[1]}</b></div>`).join(''); $('source-label').textContent='Source: '+db.sourceName+' · '+db.sourceDate + (archivedParts().length?' · '+archivedParts().length+' older item records archived safely':''); }
 function renderItems(){const rows=filteredParts(); $('item-count').textContent=`· ${rows.length}/${activeParts().length}`;const arch=archivedParts().length;$('archive-btn').textContent='Archived records · '+arch;$('archive-btn').classList.toggle('hide',arch===0); $('selection-count').textContent=selected.size+' selected'; let out='', prev='', g=0; for(const p of rows){const key=p.rd+'|'+p.quote; if(key!==prev){g++; prev=key; const same=rows.filter(x=>x.rd===p.rd&&x.quote===p.quote); out+=`<tr class="jobhead ${g%2===0?'alt':''}"><td colspan="16">RD ${safe(p.rd)} · Quotation ${safe(p.quote)} · Order Date ${safe(displayOrderDate(p.orderDate))} · ${same.length} item(s) · Completed ${same.filter(completed).length} · Pending ${same.filter(x=>!completed(x)).length}</td></tr>`} const state=wordStatus(p), statusClass=state==='Paid'?'ok':state.includes('Partial')?'part':'pending', hasCredit=db.payments.some(t=>t.workerId===p.workerId&&paymentCredit(t)>0); out+=`<tr class="${selected.has(p.id)?'selected':''}"><td data-col="Select"><input type="checkbox" class="row-check" data-id="${safe(p.id)}" ${selected.has(p.id)?'checked':''}></td><td data-col="RD No"><b>RD ${safe(p.rd)}</b></td><td data-col="Quotation No"><b>${safe(p.quote)}</b></td><td data-col="Order Date">${safe(displayOrderDate(p.orderDate))}</td><td data-col="Former / Mould"><div class="namecell">${kindChip(p)}<div class="text"><div class="clip" title="${safe(p.name)}">${safe(p.name)}</div><div class="subtle">${safe(p.kind)}</div></div></div></td><td data-col="Side">${safe(p.side)}</td><td data-col="Size">${safe(p.size)}</td><td data-col="Qty" class="right">${safe(p.qty)}</td><td data-col="D.O. / Date"><b>${safe(p.doNo||'—')}</b><div class="subtle">${safe(p.delDate||'—')}</div></td><td data-col="Production"><span class="tag ${completed(p)?'ok':'pending'}">${completed(p)?'Complete':'Pending'}</span>${p.kind==='Mould'?`<div class="subtle" style="margin-top:3px"><label><input type="checkbox" class="mould-finish" data-id="${safe(p.id)}" ${p.mouldDone?'checked':''}> Finished</label></div>`:''}</td><td data-col="Worker"><select class="worker-change" data-id="${safe(p.id)}">${workerOptions(p.workerId)}</select></td><td data-col="Rate Rs" class="right"><div class="rate-cell"><select class="rate-preset" data-id="${safe(p.id)}" aria-label="Quick rate preset"><option value="">Rate…</option>${(p.kind==='Mould'?[4000,5000,6000]:[3000,5000,7500]).map(v=>`<option value="${v}" ${Number(p.rate)===v?'selected':''}>${v.toLocaleString('en-US')}</option>`).join('')}</select><input class="rate" type="number" min="0" step="50" data-id="${safe(p.id)}" value="${p.rate||''}" aria-label="Custom rate"></div></td><td data-col="Cost" class="right">${fmt.format(totalCost(p))}</td><td data-col="Paid" class="right stronggreen">${fmt.format(paidFor(p))}</td><td data-col="Due" class="right strongamber">${fmt.format(dueFor(p))}</td><td data-col="Payment actions"><span class="tag ${statusClass}">${safe(state)}</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" data-action="details" data-id="${safe(p.id)}">Payments</button><button class="btn sm primary" data-action="quickpay" data-id="${safe(p.id)}" ${hasCredit?'':'disabled'}>Apply credit</button></div></td></tr>` }
  $('item-rows').innerHTML=out||'<tr><td colspan="16" class="empty">No items match the filters.</td></tr>' }
@@ -482,78 +468,23 @@ function showTransactionReceipt(tx){showModal('Payment History · Receipt '+tx.r
 const reportRow=(cells,cls='')=>`<tr class="${cls}">${cells.map((c,i)=>`<td class="${typeof c==='number'?'num':''}">${typeof c==='number'?money(c):safe(c)}</td>`).join('')}</tr>`;
 const reportHeading=(title,description,details,headers,body,footer='')=>`<div class="report-page"><small>SFW 2.0 · VibeX App Solutions · Worker Production & Payments</small><h2>${safe(title)}</h2><div class="subtle">Generated ${safe(new Date().toLocaleString('en-GB'))} · ${safe(description)}</div><div class="report-summary">${details.map(([k,v])=>`<span>${safe(k)}: <b>${typeof v==='number'?money(v):safe(v)}</b></span>`).join('')}</div><table><thead><tr>${headers.map(h=>`<th>${safe(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table><p class="report-foot">${safe(footer||'Bank transfers are records entered in this demo, not independently verified. A bank payment may fund more than one RD job.')} · No changes made to Main SFW.</p></div>`;
 function buildJobReport(jobKey){const ps=activeParts().filter(p=>p.rd+'|'+p.quote===jobKey),[rd,quote]=jobKey.split('|'); const total=ps.reduce((s,p)=>s+totalCost(p),0),paid=ps.reduce((s,p)=>s+paidFor(p),0);
- const itemRows=ps.map(p=>reportRow([`RD ${p.rd} · ${p.kind} · ${p.name}`,displayOrderDate(p.orderDate),p.side,p.size,String(p.qty),totalCost(p),wname(p.workerId),completed(p)?'Complete':'Pending',paidFor(p),dueFor(p)] )).join('');
+ const itemRows=ps.map(p=>reportRow([`RD ${p.rd} · ${p.kind} · ${p.name}`,p.side,p.size,String(p.qty),totalCost(p),wname(p.workerId),completed(p)?'Complete':'Pending',paidFor(p),dueFor(p)] )).join('');
  const allocations=db.payments.flatMap(tx=>(tx.allocations||[]).filter(a=>ps.some(p=>p.id===a.partId)).map(a=>({tx,a,p:part(a.partId)})));
- const ledger=allocations.map(({tx,a,p})=>reportRow([`${p.kind} · ${p.name}`,displayOrderDate(p.orderDate),p.side,tx.ref,tx.date,a.allocatedAt||tx.date,wname(tx.workerId),a.amount,tx.reversedAt||a.reversedAt?'REVERSED':'Applied'])).join('');
- return reportHeading(`RD ${rd} / Quotation ${quote} — Job Payments`,'Job-specific production costs and allocations',[['Production cost',total],['Applied to this job',paid],['Due',total-paid],['Items',String(ps.length)]],['Item','Order Date','Side','Size','Qty','Cost','Worker','Production','Applied','Due'],itemRows)+`<div class="report-page"><h3 class="sectiontitle">Item Payment Allocations · Receipt Details</h3><table><thead><tr>${['Item','Order Date','Side','Bank receipt','Bank paid date','Allocated date','Worker','Allocated Rs','Status'].map(h=>`<th>${safe(h)}</th>`).join('')}</tr></thead><tbody>${ledger||'<tr><td colspan="9">No allocations.</td></tr>'}</tbody></table></div>`;
+ const ledger=allocations.map(({tx,a,p})=>reportRow([`${p.kind} · ${p.name}`,p.side,tx.ref,tx.date,a.allocatedAt||tx.date,wname(tx.workerId),a.amount,tx.reversedAt||a.reversedAt?'REVERSED':'Applied'])).join('');
+ return reportHeading(`RD ${rd} / Quotation ${quote} — Job Payments`,'Job-specific production costs and allocations',[['Production cost',total],['Applied to this job',paid],['Due',total-paid],['Items',String(ps.length)]],['Item','Side','Size','Qty','Cost','Worker','Production','Applied','Due'],itemRows)+`<div class="report-page"><h3 class="sectiontitle">Item Payment Allocations · Receipt Details</h3><table><thead><tr>${['Item','Side','Bank receipt','Bank paid date','Allocated date','Worker','Allocated Rs','Status'].map(h=>`<th>${safe(h)}</th>`).join('')}</tr></thead><tbody>${ledger||'<tr><td colspan="8">No allocations.</td></tr>'}</tbody></table></div>`;
 }
-function buildBankReport(tx){const list=(tx.allocations||[]).map(a=>({a,p:part(a.partId)}));const body=list.map(({a,p})=>reportRow([`RD ${p?.rd||'—'}`,`Q ${p?.quote||'—'}`,`${p?.kind||'—'} · ${p?.name||'—'} · Ordered ${displayOrderDate(p?.orderDate)}`,p?.side||'—',p?.size||'—',a.allocatedAt||tx.date,a.amount,tx.reversedAt||a.reversedAt?'REVERSED':'Applied'])).join('');
+function buildBankReport(tx){const list=(tx.allocations||[]).map(a=>({a,p:part(a.partId)}));const body=list.map(({a,p})=>reportRow([`RD ${p?.rd||'—'}`,`Q ${p?.quote||'—'}`,`${p?.kind||'—'} · ${p?.name||'—'}`,p?.side||'—',p?.size||'—',a.allocatedAt||tx.date,a.amount,tx.reversedAt||a.reversedAt?'REVERSED':'Applied'])).join('');
  return reportHeading(`Bank Payment · ${tx.ref}`,`Bank paid ${tx.date} · ${wname(tx.workerId)} · ${tx.kind||'Payment'}`,[['Original bank payment',tx.amount],['Active allocations',paymentUsed(tx)],['Available credit',paymentCredit(tx)],['Status',tx.reversedAt?'REVERSED':'Active']],['RD','Quotation','Item','Side','Size','Allocation date','Amount','Status'],body||'<tr><td colspan="8">No item allocations yet.</td></tr>',tx.reversedAt?'Payment reversed: '+(tx.reversalReason||''):'Includes all RD jobs funded by this one bank payment.');
 }
 function buildMonthReport(from,to){const txs=db.payments.filter(t=>t.date?.slice(0,7)>=from&&t.date?.slice(0,7)<=to).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const bank=txs.filter(t=>!t.reversedAt).reduce((s,t)=>s+Number(t.amount||0),0),allocated=txs.reduce((s,t)=>s+paymentUsed(t),0),remaining=txs.reduce((s,t)=>s+paymentCredit(t),0);
- const body=txs.flatMap(t=>{const rows=(t.allocations||[]).map(a=>{const p=part(a.partId);return reportRow([t.date,t.ref,wname(t.workerId),`RD ${p?.rd||'—'} / Q ${p?.quote||'—'}`,displayOrderDate(p?.orderDate),`${p?.kind||'—'} · ${p?.name||'—'}`,a.allocatedAt||t.date,a.amount,t.reversedAt||a.reversedAt?'REVERSED':'Applied'])});return rows.length?rows:[reportRow([t.date,t.ref,wname(t.workerId),'—','—','Unallocated worker credit',t.date,0,t.reversedAt?'REVERSED':'Unallocated'])]}).join('');
- return reportHeading(`Monthly Payments · ${from} to ${to}`,'Grouped by original bank payment date; allocation date is shown separately',[['Active bank paid',bank],['Allocated',allocated],['Available credit',remaining],['Bank receipts',String(txs.length)]],['Bank date','Receipt','Worker','RD / Quotation','Order Date','Item','Alloc. date','Allocated Rs','Status'],body||'<tr><td colspan="9">No bank receipts in the selected months.</td></tr>','Month membership is based on original bank date, not allocation date. Reversed payments are excluded from totals.');
+ const body=txs.flatMap(t=>{const rows=(t.allocations||[]).map(a=>{const p=part(a.partId);return reportRow([t.date,t.ref,wname(t.workerId),`RD ${p?.rd||'—'} / Q ${p?.quote||'—'}`,`${p?.kind||'—'} · ${p?.name||'—'}`,a.allocatedAt||t.date,a.amount,t.reversedAt||a.reversedAt?'REVERSED':'Applied'])});return rows.length?rows:[reportRow([t.date,t.ref,wname(t.workerId),'—','Unallocated worker credit',t.date,0,t.reversedAt?'REVERSED':'Unallocated'])]}).join('');
+ return reportHeading(`Monthly Payments · ${from} to ${to}`,'Grouped by original bank payment date; allocation date is shown separately',[['Active bank paid',bank],['Allocated',allocated],['Available credit',remaining],['Bank receipts',String(txs.length)]],['Bank date','Receipt','Worker','RD / Quotation','Item','Alloc. date','Allocated Rs','Status'],body||'<tr><td colspan="8">No bank receipts in the selected months.</td></tr>','Month membership is based on original bank date, not allocation date. Reversed payments are excluded from totals.');
 }
-// Step 62.7: an RD selection report retains order dates and all receipt links.
-function buildSelectedJobsReport(keys){
- const wanted=new Set(keys),ps=activeParts().filter(p=>wanted.has(p.rd+'|'+p.quote));
- const ordered=[...ps].sort((a,b)=>String(b.orderDate||'').localeCompare(String(a.orderDate||''))||(a.rd+'|'+a.quote).localeCompare(b.rd+'|'+b.quote,undefined,{numeric:true}));
- const rows=ordered.map(p=>reportRow([`RD ${p.rd} / Q ${p.quote}`,displayOrderDate(p.orderDate),p.kind+' · '+p.name,p.side,p.size,p.qty,wname(p.workerId),totalCost(p),paidFor(p),dueFor(p)])).join('');
- const activeAllocations=db.payments.flatMap(tx=>(tx.allocations||[]).filter(a=>{
-   const pp=part(a.partId);return pp&&!pp.archived&&wanted.has(pp.rd+'|'+pp.quote);
- }).map(a=>({tx,a,p:part(a.partId)})));
- const led=activeAllocations.sort((a,b)=>String(b.tx.date).localeCompare(String(a.tx.date))).map(({tx,a,p})=>reportRow([`RD ${p.rd} / Q ${p.quote}`,displayOrderDate(p.orderDate),tx.date,tx.ref,wname(tx.workerId),p.kind+' · '+p.name,a.amount,tx.reversedAt||a.reversedAt?'REVERSED':'Applied'])).join('');
- const cost=ordered.reduce((v,p)=>v+totalCost(p),0),paid=ordered.reduce((v,p)=>v+paidFor(p),0);
- return reportHeading(`Selected RD Jobs — Worker Payments`,'Multiple selected quotation jobs; original bank receipts listed below',[["Jobs",String(wanted.size)],["Parts",String(ordered.length)],["Total cost",cost],["Applied",paid],["Due",Math.max(0,cost-paid)]],['RD / Quotation','Order Date','Former / Mould','Side','Size','Qty','Worker','Cost','Applied','Due'],rows||'<tr><td colspan="10">No items in selected jobs.</td></tr>')+
- `<div class="report-page"><h3 class="sectiontitle">Payment History · Selected Jobs</h3><table><thead><tr>${['RD / Quotation','Order Date','Bank Date','Receipt','Worker','Item','Allocated Rs','Status'].map(x=>`<th>${safe(x)}</th>`).join('')}</tr></thead><tbody>${led||'<tr><td colspan="8">No allocations for the selected jobs.</td></tr>'}</tbody></table></div>`;
-}
-function buildOrderMonthReport(from,to){
- const ps=activeParts().filter(p=>String(p.orderDate||'').slice(0,7)>=from&&String(p.orderDate||'').slice(0,7)<=to);
- const wanted=new Set(ps.map(p=>p.id));
- const ordered=[...ps].sort((a,b)=>String(b.orderDate||'').localeCompare(String(a.orderDate||'')));
- const cost=ps.reduce((a,p)=>a+totalCost(p),0),applied=ps.reduce((a,p)=>a+paidFor(p),0);
- const list=ordered.map(p=>reportRow([`RD ${p.rd} / Q ${p.quote}`,displayOrderDate(p.orderDate),p.kind+' · '+p.name,p.side,p.size,wname(p.workerId),totalCost(p),paidFor(p),dueFor(p)])).join('');
- // Keep bank receipt references even when the payment was recorded in a later
- // month. This is an Order-Month report, not a Bank-Date report.
- const ledger=db.payments.flatMap(tx=>(tx.allocations||[]).filter(a=>wanted.has(a.partId)).map(a=>({tx,a,p:part(a.partId)})));
- const receipts=ledger.sort((a,b)=>String(b.tx.date).localeCompare(String(a.tx.date))).map(({tx,a,p})=>reportRow([`RD ${p.rd} / Q ${p.quote}`,displayOrderDate(p.orderDate),tx.ref,tx.date,wname(tx.workerId),p.kind+' · '+p.name,a.amount,tx.reversedAt||a.reversedAt?'REVERSED':'Applied'])).join('');
- return reportHeading(`Orders by Month · ${from} to ${to}`,'Filtered by original quotation order date, including jobs without a bank payment',[["Jobs",String(new Set(ps.map(p=>p.rd+'|'+p.quote)).size)],["Production cost",cost],["Allocated",applied],["Due",Math.max(0,cost-applied)]],['RD / Quotation','Order Date','Former / Mould','Side','Size','Worker','Cost','Applied','Due'],list||'<tr><td colspan="9">No jobs were ordered in these months.</td></tr>','Bank payments and allocation amounts come from preserved Worker Payment History.')+
- `<div class="report-page"><h3 class="sectiontitle">Related Bank Receipts · Allocations</h3><table><thead><tr>${['RD / Quotation','Order Date','Bank Receipt','Bank Paid Date','Worker','Item','Allocated Rs','Status'].map(x=>`<th>${safe(x)}</th>`).join('')}</tr></thead><tbody>${receipts||'<tr><td colspan="8">No bank allocations for these orders.</td></tr>'}</tbody></table></div>`;
-}
-let reportChoice={type:'jobs',job:'',selectedJobs:[],bank:'',from:'',to:'',basis:'bank'};
-function openReportChooser(){
- const opts=jobs(), jobOpts=opts.map(v=>`<option value="${safe(v)}">RD ${safe(v.replace('|',' / Q '))} · ${safe(displayOrderDate(jobDate(v)))}</option>`).join('');
- const bankOpts=db.payments.map(tx=>`<option value="${safe(tx.id)}">${safe(tx.ref)} · ${safe(wname(tx.workerId))} · ${safe(tx.date)}</option>`).join('');
- const ym=today().slice(0,7),chosen=new Set(reportChoice.selectedJobs.length?reportChoice.selectedJobs:opts);
- const multi=opts.map(key=>`<label class="rp-job-choice"><input type="checkbox" class="rp-job-check" value="${safe(key)}" ${chosen.has(key)?'checked':''}><span>RD ${safe(key.replace('|',' / Q '))} <small>Order ${safe(displayOrderDate(jobDate(key)))}</small></span></label>`).join('');
- const body=`<div class="fields rp-fields"><label>Report type<select id="rp-type"><option value="jobs">Selected RD Jobs (multiple)</option><option value="job">One RD Job</option><option value="bank">One Bank Payment (all related jobs)</option><option value="month">Month to month</option></select></label><label id="rp-job-wrap" class="hide">Job<select id="rp-job">${jobOpts}</select></label><label id="rp-bank-wrap" class="hide">Bank payment<select id="rp-bank">${bankOpts}</select></label><label id="rp-from-wrap" class="hide">From month<input id="rp-from" type="month" value="${safe(reportChoice.from||ym)}"></label><label id="rp-to-wrap" class="hide">To month<input id="rp-to" type="month" value="${safe(reportChoice.to||ym)}"></label><label id="rp-basis-wrap" class="hide">Select month by<select id="rp-basis"><option value="bank">Bank payment date</option><option value="order">Quotation order date</option></select></label></div>
- <section id="rp-jobs-wrap" class="rp-job-chooser"><div class="rp-job-toolbar"><b>Select RD Jobs to print</b><span><button type="button" class="btn sm" id="rp-select-all">All</button> <button type="button" class="btn sm" id="rp-select-none">Clear</button></span></div><div class="rp-job-checks">${multi||'<p>No saved RD jobs available.</p>'}</div></section>
- <div class="notice">Preview A4 before printing. Month range uses <b>Bank payment date</b> or <b>Quotation order date</b> as selected. One bank receipt may cover several jobs; its total is not counted twice.</div>`;
- showModal('A4 Payment Reports — Choose Jobs or Date Range',body,[{label:'Cancel',click:closeModal},{label:'Preview Report',style:'primary',click:()=>{
-   const type=$('rp-type').value,job=$('rp-job').value,bank=$('rp-bank').value,from=$('rp-from').value,to=$('rp-to').value,basis=$('rp-basis').value;
-   const keys=[...document.querySelectorAll('#rp-jobs-wrap input.rp-job-check:checked')].map(e=>e.value);
-   if(type==='month'&&(!from||!to||from>to)){toast('Enter a valid From/To month range.','error');return}
-   if(type==='jobs'&&!keys.length){toast('Select one or more RD jobs.','error');return}
-   if(type==='job'&&!job){toast('No job available for report.','error');return}
-   if(type==='bank'&&!bank){toast('No bank receipt available.','error');return}
-   reportChoice={type,job,selectedJobs:keys,bank,from,to,basis};
-   const html=type==='jobs'?buildSelectedJobsReport(keys):type==='job'?buildJobReport(job):type==='bank'?buildBankReport(payment(bank)):basis==='order'?buildOrderMonthReport(from,to):buildMonthReport(from,to);
-   openReportPreview(html);
- }}],true);
- $('rp-type').value=reportChoice.type;
- if([...$('rp-job').options].some(x=>x.value===reportChoice.job))$('rp-job').value=reportChoice.job;
- if([...$('rp-bank').options].some(x=>x.value===reportChoice.bank))$('rp-bank').value=reportChoice.bank;
- $('rp-basis').value=reportChoice.basis;
- const updateType=()=>{
-  const type=$('rp-type').value;
-  ['job','bank','from','to','basis'].forEach(k=>$('rp-'+k+'-wrap').classList.toggle('hide',!(type==='job'?k==='job':type==='bank'?k==='bank':type==='month'?['from','to','basis'].includes(k):false)));
-  $('rp-jobs-wrap').classList.toggle('hide',type!=='jobs');
- };
- $('rp-type').onchange=updateType;
- $('rp-select-all').onclick=()=>document.querySelectorAll('#rp-jobs-wrap input.rp-job-check').forEach(e=>e.checked=true);
- $('rp-select-none').onclick=()=>document.querySelectorAll('#rp-jobs-wrap input.rp-job-check').forEach(e=>e.checked=false);
- updateType();
+function openReportChooser(){const jobOpts=jobs().map(v=>`<option value="${safe(v)}">RD ${safe(v.replace('|',' / Q '))}</option>`).join('');const bankOpts=db.payments.map(tx=>`<option value="${safe(tx.id)}">${safe(tx.ref)} · ${safe(wname(tx.workerId))} · ${safe(tx.date)}</option>`).join('');const ym=today().slice(0,7);
+ const body=`<div class="fields"><label>Report type<select id="rp-type"><option value="job">One RD Job</option><option value="bank">One Bank Payment (all related jobs)</option><option value="month">Month to month</option></select></label><label id="rp-job-wrap">Job<select id="rp-job">${jobOpts}</select></label><label id="rp-bank-wrap" class="hide">Bank payment<select id="rp-bank">${bankOpts}</select></label><label id="rp-from-wrap" class="hide">From month<input id="rp-from" type="month" value="${ym}"></label><label id="rp-to-wrap" class="hide">To month<input id="rp-to" type="month" value="${ym}"></label></div><div class="notice">Preview all item payments and original bank references. Use Print A4 to print or choose Save as PDF in the browser print dialog. This demo does not initiate bank transfers.</div>`;
+ showModal('A4 Payment Reports — Select Scope',body,[{label:'Cancel',click:closeModal},{label:'Preview Report',style:'primary',click:()=>{const type=$('rp-type').value,job=$('rp-job').value,bank=$('rp-bank').value,from=$('rp-from').value,to=$('rp-to').value;if(type==='month'&&(!from||!to||from>to)){toast('Enter a valid From/To month range.','error');return}if(type==='job'&&!job){toast('No job available for report.','error');return}if(type==='bank'&&!bank){toast('No bank receipt available.','error');return}const html=type==='job'?buildJobReport(job):type==='bank'?buildBankReport(payment(bank)):buildMonthReport(from,to);openReportPreview(html)}}],true);
+ const fields=['job','bank','from','to'];$('rp-type').onchange=()=>{const type=$('rp-type').value;fields.forEach(k=>$('rp-'+k+'-wrap').classList.toggle('hide',(type==='job'?k!=='job':type==='bank'?k!=='bank':!['from','to'].includes(k))))};
 }
 function openReportPreview(html){showModal('A4 Print Preview',html,[{label:'Back to report options',click:openReportChooser},{label:'Print A4 / Save PDF',style:'success',click:()=>window.print()},{label:'Close',click:closeModal}]);}
 
@@ -598,10 +529,15 @@ function mainDraftSnapshot(){
  const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
  const savedDrafts=read('sfg_all_drafts');
  const autoDrafts=read('sfg_auto_drafts_v1');
- // Align this fallback with the main Job Tracker and the parent bridge.
- // Historical hidden/tombstone entries are not authoritative over live drafts.
- const current=src=>Object.fromEntries(Object.entries(src).filter(([,d])=>
-   d&&typeof d==='object'&&!Array.isArray(d)));
+ const hidden=read('sfg_documents_hidden_v1');
+ const current=src=>Object.fromEntries(Object.entries(src).filter(([key,d])=>{
+  if(!d || typeof d!=='object')return false;
+  if(!hidden[key])return true;
+  const created=Date.parse(String(d.savedAt||'')),deleted=Date.parse(String(hidden[key]||''));
+  // Main SFW never retains a deliberately deleted document in either store.
+  // When a new Save reuses that key, its newer savedAt supersedes the tombstone.
+  return Number.isFinite(created)&&Number.isFinite(deleted)&&created>deleted;
+ }));
  return {backupVersion:2,savedDrafts:current(savedDrafts),autoDrafts:current(autoDrafts)};
 }
 let awaitingMainSnapshot=false, mainSnapshotTimeout=null;
@@ -712,12 +648,8 @@ window.addEventListener('focus',()=>syncMainJobs({silent:true}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)void stop()});
 })();
 $('integrated-close-btn').addEventListener('click',()=>{
- if(window.parent!==window){
-  // Same-origin direct call is reliable even when a message listener was
-  // delayed; keep postMessage for the normal integration pathway.
-  try{window.parent.SFWWorkerPanel61?.close?.()}catch(e){console.warn('Direct worker close:',e)}
-  window.parent.postMessage({type:'SFW_WORKER_CLOSE'},location.origin);
- }else location.href='index.html';
+ if(window.parent!==window)window.parent.postMessage({type:'SFW_WORKER_CLOSE'},location.origin);
+ else location.href='index.html';
 });
 
 $('archive-btn').onclick=showArchivedItems;

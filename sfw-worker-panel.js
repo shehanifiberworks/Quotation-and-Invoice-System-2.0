@@ -9,14 +9,17 @@
  let loaded=false;
  const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
  function currentDocs(){
+  const hidden=read('sfg_documents_hidden_v1');
   const pick=d=>({rdno:d.rdno,qno:d.qno,date:d.date,docType:d.docType,savedAt:d.savedAt,
    items:Array.isArray(d.items)?d.items.map(i=>({desc:i?.desc,size:i?.size,qty:i?.qty,l:i?.l,r:i?.r,doNo:i?.doNo,delDate:i?.delDate,deliveryConfirmed:i?.deliveryConfirmed})):[],
    mouldItems:Array.isArray(d.mouldItems)?d.mouldItems.map(i=>({desc:i?.desc,size:i?.size,qty:i?.qty,l:i?.l,r:i?.r,doNo:i?.doNo,delDate:i?.delDate})):[]});
-  // The main store itself is authoritative. Delete operations remove their
-  // source record; an old cloud tombstone must not suppress an active saved job.
-  const valid=store=>Object.fromEntries(Object.entries(read(store))
-   .filter(([,d])=>d&&typeof d==='object'&&!Array.isArray(d))
-   .map(([key,d])=>[key,pick(d)]));
+  const valid=store=>Object.fromEntries(Object.entries(read(store)).filter(([key,d])=>{
+   if(!d||typeof d!=='object')return false;
+   if(!hidden[key])return true;
+   const savedAt=Date.parse(String(d.savedAt||''));
+   const deletedAt=Date.parse(String(hidden[key]||''));
+   return Number.isFinite(savedAt)&&Number.isFinite(deletedAt)&&savedAt>deletedAt;
+  }).map(([key,d])=>[key,pick(d)]));
   return {backupVersion:2,savedDrafts:valid('sfg_all_drafts'),autoDrafts:valid('sfg_auto_drafts_v1')};
  }
  function sendSnapshot(silent=true){
@@ -31,7 +34,7 @@
   if(!window.SFWAuth?.isLoggedIn?.())return;
   window.SFWWorkspace37?.close?.();
   root.hidden=false;document.body.classList.add('sfw-worker-visible');
-  if(!loaded){frame.src='worker-payments.html?v=628';loaded=true;}
+  if(!loaded){frame.src='worker-payments.html?v=625';loaded=true;}
   else sendSnapshot(true);
   try{frame.contentWindow?.focus()}catch{}
  }
