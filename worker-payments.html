@@ -137,35 +137,6 @@ body.dark .resize-hint{background:#163e5a;border-color:#517993;color:#eaf6ff}
 /* Step 62.1: mobile-only bottom sheets, immersive items view, printable A4 order sheets. */
 .mobile-items-expand,.mobile-bottom-dock,.mobile-sheet-backdrop{display:none!important}
 #integrated-close-btn{border-color:#a8c8dd;background:#103b5f;color:#fff}
-.desktop-ordersheet{background:#e3f2fc!important;color:#073656!important;border-color:#8ebbd7!important}
-body.dark .desktop-ordersheet{background:#1c4c70!important;color:#edf8ff!important}
-.order-sheet-modal{width:min(1320px,99vw)!important;max-height:96dvh}
-.order-sheet-preview{background:#e9eff3;padding:12px 3px;overflow:visible}
-.order-sheet-page{background:#fff;color:#122e43;border:1px solid #bbcdd9;box-shadow:0 2px 13px #112d4925;margin:0 auto 14px;padding:12px;width:100%;min-height:580px;box-sizing:border-box;font:11px "Segoe UI",Arial,sans-serif}
-.order-sheet-page h2{text-align:center;font-size:18px;color:#0b2d49;margin:4px 0 5px;letter-spacing:.04em}
-.order-sheet-sub{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;margin-bottom:8px;color:#395c76}
-.order-sheet-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px;color:#173247}
-.order-sheet-table th,.order-sheet-table td{border:1px solid #a5b4bf;padding:5px 3px;text-align:left;vertical-align:middle;overflow-wrap:anywhere;line-height:1.22}
-.order-sheet-table th{background:#dbe7f0;text-align:center;font-size:9.5px;font-weight:800;color:#092c48}
-.order-sheet-table td.num,.order-sheet-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.order-sheet-table td.mid{text-align:center}
-.order-sheet-table .row-paid td{background:#d9f4d9!important}
-.order-sheet-table .row-complete td{background:#e1f0ff!important}
-.order-sheet-table .row-pending td{background:#fff0d9!important}
-.order-sheet-table .size-done{color:#066b38;font-weight:850}
-.order-sheet-table .size-wait{color:#ba2030;font-weight:850}
-.order-sheet-table .size-separator{color:#567084;font-weight:400}
-.order-sheet-table .sheet-item{font-weight:650}
-.order-sheet-legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 4px;font-size:10px;color:#294255}
-.order-sheet-legend span{display:inline-flex;align-items:center;gap:4px}
-.order-sheet-legend i{display:inline-block;width:14px;height:10px;border:1px solid #a9bdc9;border-radius:2px}
-.order-sheet-footer{display:flex;justify-content:space-between;gap:12px;margin-top:7px;padding-top:6px;border-top:1px solid #c9d7e0;font-size:9px;color:#526c7a;flex-wrap:wrap}
-.order-sheet-summary{margin:8px 0;display:flex;gap:14px;flex-wrap:wrap;color:#234965;font-weight:800;font-size:10px}
-.order-sheet-scope{font-size:11px;line-height:1.5}
-.order-sheet-scope .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
-.order-sheet-scope .notice{line-height:1.5}
-body.dark .order-sheet-preview{background:#112334}
-body.dark .order-sheet-page{background:#fff;color:#14324a}
 @media(max-width:700px), (max-width:960px) and (pointer:coarse){.desktop-ordersheet{display:none!important}}
 @media(max-width:700px), (max-width:960px) and (pointer:coarse){
  .mobile-items-expand{display:inline-flex!important;align-items:center;justify-content:center;background:#0f5c8b!important;color:#fff!important}
@@ -210,26 +181,7 @@ body.dark .order-sheet-page{background:#fff;color:#14324a}
  body.items-immersive .compact-table tbody tr:not(.jobhead){grid-template-columns:repeat(4,minmax(0,1fr))}
  body.items-immersive .compact-table tbody tr:not(.jobhead)>td:last-child{grid-column:auto / span 2}
 }
-@media print{
- body.print-order-sheet{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;background:#fff!important}
- body.print-order-sheet #modal-root{display:block!important;position:static!important}
- body.print-order-sheet .modal-cover{display:block!important;position:static!important;background:#fff!important;padding:0!important}
- body.print-order-sheet .modal{display:block!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;background:#fff!important;box-shadow:none!important}
- body.print-order-sheet .modal-body{padding:0!important;overflow:visible!important}
- body.print-order-sheet .order-sheet-preview{background:#fff!important;padding:0!important;overflow:visible!important}
- body.print-order-sheet .order-sheet-page{width:100%!important;min-height:0!important;margin:0!important;padding:2mm 0!important;box-shadow:none!important;border:0!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
- body.print-order-sheet .order-sheet-page:last-child{break-after:auto;page-break-after:auto}
- body.print-order-sheet .order-sheet-table th{font-size:7.8pt!important;padding:1mm .8mm!important;line-height:1.12!important;background:#dbe7f0!important}
- body.print-order-sheet .order-sheet-table td{font-size:7.6pt!important;padding:.8mm .8mm!important;line-height:1.1!important;overflow-wrap:anywhere}
- body.print-order-sheet .order-sheet-table .sheet-item-kind{font-size:6.3pt!important;font-weight:400!important}
- body.print-order-sheet .order-sheet-table .row-paid td{background:#d9f4d9!important}
- body.print-order-sheet .order-sheet-table .row-complete td{background:#e1f0ff!important}
- body.print-order-sheet .order-sheet-table .row-pending td{background:#fff0d9!important}
- body.print-order-sheet .order-sheet-table .size-done{color:#006b32!important}
- body.print-order-sheet .order-sheet-table .size-wait{color:#b61a25!important}
- body.print-order-sheet .order-sheet-table tr{break-inside:avoid;page-break-inside:avoid}
- body.print-order-sheet .order-sheet-page,body.print-order-sheet .order-sheet-page *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-}
+
 </style>
 </head>
 <body>
@@ -238,7 +190,7 @@ body.dark .order-sheet-page{background:#fff;color:#14324a}
   <div class="actions">
     <button class="btn dark" id="import-btn">↑ Import Backup</button>
     <button class="btn dark" id="same-origin-btn">↻ Sync Quotations</button>
-    <button class="btn dark" id="reports-btn">▤ A4 Reports</button><button class="btn dark desktop-ordersheet" id="order-sheet-btn" title="Print selected, filtered or all active SFW jobs in an A4 landscape order sheet">▤ Order Sheet Print</button><button class="btn dark" id="theme-btn" aria-pressed="false">☾ Dark Mode</button><button class="btn dark" id="backup-btn">↓ Backup Payments</button>
+    <button class="btn dark" id="reports-btn">▤ A4 Reports</button><button class="btn dark" id="theme-btn" aria-pressed="false">☾ Dark Mode</button><button class="btn dark" id="backup-btn">↓ Backup Payments</button>
     <button class="btn dark" id="reset-btn" hidden aria-hidden="true">↺ Reset Demo</button><button class="btn dark" id="integrated-close-btn" type="button" title="Close Production & Worker Payments">× Close</button>
   </div>
   <input id="file" class="sr-only" type="file" accept=".json,application/json">
@@ -607,56 +559,6 @@ window.addEventListener('storage',e=>{
  if(['sfg_all_drafts','sfg_auto_drafts_v1','sfg_documents_hidden_v1'].includes(e.key))syncMainJobs({force:true,silent:true});
 });
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='SFW_SYNC_PAYMENTS')syncMainJobs({force:true,silent:true});});
-
-/* Step 62.1: print order sheet from saved integrated quotation/payment records.
-   No Excel-imported values or guessed document/PO/payment dates are introduced. */
-const SFW_ORDER_PAGE_SIZE=20;
-function sfwOrderClass(p){return totalCost(p)>0 && dueFor(p)<=.009?'row-paid':completed(p)?'row-complete':'row-pending'}
-function sfwSizeHTML(p){
- const t=String(p.size||'—');
- // Per-size production state is not present in current saved SFW model;
- // the color accurately represents the confirmed production state for THIS line.
- return t.split(/([\/,;|])/).map(v=>/^[\/,;|]$/.test(v)?`<span class="size-separator">${safe(v)}</span>`:`<span class="${completed(p)?'size-done':'size-wait'}">${safe(v)}</span>`).join('');
-}
-function sfwOrderPages(parts,scopeTitle){
- const ordered=parts.slice().sort((a,b)=>(String(a.rd)+'|'+String(a.quote)).localeCompare(String(b.rd)+'|'+String(b.quote),undefined,{numeric:true}));
- const pages=[];
- for(let i=0;i<ordered.length;i+=SFW_ORDER_PAGE_SIZE){
-  const chunk=ordered.slice(i,i+SFW_ORDER_PAGE_SIZE),pageNo=pages.length+1;
-  const tot=chunk.reduce((n,p)=>n+totalCost(p),0),paid=chunk.reduce((n,p)=>n+paidFor(p),0);
-  const rows=chunk.map((p,n)=>`<tr class="${sfwOrderClass(p)}"><td class="mid">${i+n+1}</td><td><b>RD ${safe(p.rd)}</b></td><td>${safe(p.quote)}</td><td class="sheet-item">${safe(p.name)} <small class="sheet-item-kind">· ${safe(p.kind)}</small></td><td class="mid">${safe(p.side)}</td><td>${sfwSizeHTML(p)}</td><td class="mid">${safe(p.qty)}</td><td>${safe(p.doNo||'—')}</td><td>${safe(p.delDate||'—')}</td><td>${safe(wname(p.workerId))}</td><td class="num">${fmt.format(p.rate)}</td><td class="num">${fmt.format(totalCost(p))}</td><td class="num">${fmt.format(paidFor(p))}</td><td class="num">${fmt.format(dueFor(p))}</td><td class="mid">${totalCost(p)>0&&dueFor(p)<=.009?'Paid'+(!completed(p)?'*':''):completed(p)?'Complete':'Pending'}</td></tr>`).join('');
-  pages.push(`<section class="order-sheet-page"><h2>SFW — PRODUCTION & WORKER PAYMENTS ORDER SHEET</h2><div class="order-sheet-sub"><span>Scope: <b>${safe(scopeTitle)}</b></span><span>Generated: ${safe(new Date().toLocaleString('en-GB'))} · Page ${pageNo} / ${Math.ceil(ordered.length/SFW_ORDER_PAGE_SIZE)}</span></div><table class="order-sheet-table"><colgroup><col style="width:3%"><col style="width:6%"><col style="width:6%"><col style="width:15.5%"><col style="width:3.5%"><col style="width:9%"><col style="width:3.5%"><col style="width:6%"><col style="width:7%"><col style="width:8.5%"><col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:7%"></colgroup><thead><tr>${['#','RD No','Quotation','Former / Mould','L/R','Size numbers','Qty','D.O. No','D.O. Date','Worker','Rate','Cost','Paid','Due','Status'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="order-sheet-summary"><span>Rows: ${chunk.length}</span><span>Production value: Rs ${fmt.format(tot)}</span><span>Applied to items: Rs ${fmt.format(paid)}</span><span>Balance: Rs ${fmt.format(chunk.reduce((n,p)=>n+dueFor(p),0))}</span></div><div class="order-sheet-legend"><span><i style="background:#d9f4d9"></i>Paid: item fully paid (*production pending)</span><span><i style="background:#e1f0ff"></i>Complete: production confirmed, payment due</span><span><i style="background:#fff0d9"></i>Pending: production not confirmed</span><span><b style="color:#006b32">Green size</b> Completed item</span><span><b style="color:#b61a25">Red size</b> Pending item</span></div><div class="order-sheet-footer"><span>Size colors indicate each saved ITEM's completion; independent size-by-size confirmation is not recorded in SFW.</span><span>SFW 2.0 · VibeX App Solutions · Print-ready A4 Landscape</span></div></section>`);
- }
- return '<div class="order-sheet-preview">'+pages.join('')+'</div>';
-}
-function sfwOrderPreview(parts,label){
- if(!parts.length)return toast('No active Former/Mould items selected for printing.','error');
- const html=sfwOrderPages(parts,label);
- showModal('A4 Landscape — Order Sheet Print Preview',html,[
-  {label:'Change selection',click:sfwOrderChooser},
-  {label:'Print A4 / Save PDF',style:'success',click:()=>{document.body.classList.add('print-order-sheet');window.print();}},
-  {label:'Close',click:closeModal}
- ]);
- $('modal-root').querySelector('.modal').classList.add('order-sheet-modal');
-}
-function sfwOrderChooser(){
- const count=selected.size,visible=filteredParts().length,all=activeParts().length,jobValue=$('job-filter').value;
- const html=`<div class="order-sheet-scope"><div class="fields"><label>Print which items?<select id="sfw-order-scope"><option value="visible">Current filtered items (${visible})</option><option value="selected" ${count?'':'disabled'}>Selected items (${count})</option><option value="job">One RD Job</option><option value="all">All active items (${all})</option></select></label><label id="sfw-order-job-wrap" class="hide">RD Job<select id="sfw-order-job">${jobs().map(k=>`<option value="${safe(k)}" ${k===jobValue?'selected':''}>RD ${safe(k.replace('|',' / Q '))}</option>`).join('')}</select></label></div><div class="notice">A4 Landscape · up to <b>20 item rows per page</b>. Uses only current SFW quotation, D.O., worker-rate and payment records. Paid, complete and pending rows show in separate colors; size numbers show green or red according to each item's confirmed completion. Each page includes a legend.</div></div>`;
- showModal('A4 Order Sheet — Choose Jobs',html,[{label:'Cancel',click:closeModal},{label:'Preview Order Sheet',style:'primary',click:()=>{
-  const scope=$('sfw-order-scope').value;let rows,label;
-  if(scope==='selected'){rows=activeParts().filter(p=>selected.has(p.id));label='Selected items'}
-  else if(scope==='job'){const key=$('sfw-order-job').value;rows=activeParts().filter(p=>p.rd+'|'+p.quote===key);label='RD '+key.replace('|',' / Q ')}
-  else if(scope==='all'){rows=activeParts();label='All active SFW jobs'}
-  else {rows=filteredParts();label='Current filters'}
-  sfwOrderPreview(rows,label);
- }}],true);
- $('sfw-order-scope').onchange=()=>{$('sfw-order-job-wrap').classList.toggle('hide',$('sfw-order-scope').value!=='job')};
-}
-$('order-sheet-btn').onclick=sfwOrderChooser;
-// Always reset report-only print behavior after closing; existing payment reports stay intact.
-const sfwCloseModalOriginal=closeModal;
-closeModal=function(){document.body.classList.remove('print-order-sheet');sfwCloseModalOriginal()};
-window.addEventListener('afterprint',()=>document.body.classList.remove('print-order-sheet'));
 
 /* Step 62.1: mobile-only bottom-sheet controls; reuse original panels without cloning any data. */
 (()=>{
