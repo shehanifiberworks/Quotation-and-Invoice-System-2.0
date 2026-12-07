@@ -9,19 +9,30 @@
  let loaded=false;
  const read=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
  function currentDocs(){
-  const hidden=read('sfg_documents_hidden_v1');
   const pick=d=>({rdno:d.rdno,qno:d.qno,date:d.date,docType:d.docType,savedAt:d.savedAt,
    items:Array.isArray(d.items)?d.items.map(i=>({desc:i?.desc,size:i?.size,qty:i?.qty,l:i?.l,r:i?.r,doNo:i?.doNo,delDate:i?.delDate,deliveryConfirmed:i?.deliveryConfirmed})):[],
    mouldItems:Array.isArray(d.mouldItems)?d.mouldItems.map(i=>({desc:i?.desc,size:i?.size,qty:i?.qty,l:i?.l,r:i?.r,doNo:i?.doNo,delDate:i?.delDate})):[]});
-  const valid=store=>Object.fromEntries(Object.entries(read(store)).filter(([key,d])=>{
-   if(!d||typeof d!=='object')return false;
-   if(!hidden[key])return true;
-   const savedAt=Date.parse(String(d.savedAt||''));
-   const deletedAt=Date.parse(String(hidden[key]||''));
-   return Number.isFinite(savedAt)&&Number.isFinite(deletedAt)&&savedAt>deletedAt;
-  }).map(([key,d])=>[key,pick(d)]));
-  return {backupVersion:2,savedDrafts:valid('sfg_all_drafts'),autoDrafts:valid('sfg_auto_drafts_v1')};
+  const savedDrafts={},autoDrafts={};
+  // One authority for Tracker, Register and Worker module: this same registry
+  // indexes all current manual + auto documents. Never consult tombstones here.
+  const registry=window.SFWQuotationRegistry;
+  const records=registry?.records?.();
+  if(Array.isArray(records)){
+   for(const job of records){
+    for(const doc of Object.values(job.variants||{})){
+     if(!doc || !doc.key || !doc.data)continue;
+     (doc.isAuto?autoDrafts:savedDrafts)[doc.key]=pick(doc.data);
+    }
+   }
+   return {backupVersion:2,savedDrafts,autoDrafts,expectedJobs:records.length,bridge:'main-quotation-registry'};
+  }
+  // Compatibility only for older index.html builds that lack the registry.
+  const valid=store=>Object.fromEntries(Object.entries(read(store))
+    .filter(([,d])=>d&&typeof d==='object'&&!Array.isArray(d))
+    .map(([key,d])=>[key,pick(d)]));
+  return {backupVersion:2,savedDrafts:valid('sfg_all_drafts'),autoDrafts:valid('sfg_auto_drafts_v1'),bridge:'legacy-stores'};
  }
+
  function sendSnapshot(silent=true){
   if(!loaded || !frame.contentWindow)return;
   // Save a pending local autosave before taking a snapshot. This writes only
@@ -34,7 +45,7 @@
   if(!window.SFWAuth?.isLoggedIn?.())return;
   window.SFWWorkspace37?.close?.();
   root.hidden=false;document.body.classList.add('sfw-worker-visible');
-  if(!loaded){frame.src='worker-payments.html?v=625';loaded=true;}
+  if(!loaded){frame.src='worker-payments.html?v=629';loaded=true;}
   else sendSnapshot(true);
   try{frame.contentWindow?.focus()}catch{}
  }

@@ -95,6 +95,15 @@ table{min-width:1220px}thead{position:sticky;top:0;z-index:2}th{background:#0b42
 .paid-date-text{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn-payment-link{background:#33587b}
 </style>
+
+<style id="sfw-register-inline-preview627">
+#sfw-inline-preview627{position:fixed;inset:0;background:#081d33c9;z-index:10060;display:flex;align-items:center;justify-content:center;padding:10px}
+#sfw-inline-preview627 .sfw-prev-window{display:flex;flex-direction:column;width:min(1100px,99vw);height:min(96dvh,1050px);background:#eef4fa;border:1px solid #afc7d9;border-radius:10px;overflow:hidden;box-shadow:0 15px 60px #0007}
+#sfw-inline-preview627 .sfw-prev-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0d3556;padding:8px 12px;color:#fff;font-weight:750;font-size:12px}
+#sfw-inline-preview627 .sfw-prev-top .btn{padding:7px 10px;background:#1d648b;color:#fff;border-color:#7fb0ce;font-size:11px}
+#sfw-inline-preview627 iframe{border:0;width:100%;flex:1;min-height:0;background:#eaf0f5}
+@media(max-width:680px){#sfw-inline-preview627{padding:0}#sfw-inline-preview627 .sfw-prev-window{height:100dvh;border-radius:0}}
+</style>
 </head>
 <body>
 <div class="wrap" id="sfw-sheets-panel">
@@ -118,8 +127,16 @@ const SCRIPT_URL=""; // Runtime-configured SFGCloud only
 const DOCUMENTS_KEY='sfg_all_drafts', AUTO_KEY='sfg_auto_drafts_v1';
 const PAYMENT_KEY='sfg_document_payment_metadata_v1', DELETED_KEY='sfg_documents_hidden_v1';
 let docs=[],activeTab='ALL',sortKey='qno',sortDir='asc',busyKeys=new Set();
-function readJSON(key){try {const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
-function writeJSON(key,value){localStorage.setItem(key,JSON.stringify(value))}
+let mainJobsSnapshot=null,mainJobsArrived=false;
+
+// The in-app register and its main editor must always read/write the same
+// local source store, including when an embedded browser partitions iframe storage.
+function registerStore(){
+ try{if(window.parent!==window && window.parent.location.origin===location.origin)return window.parent.localStorage;}catch(_){}
+ return localStorage;
+}
+function readJSON(key){try {const v=JSON.parse(registerStore().getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
+function writeJSON(key,value){registerStore().setItem(key,JSON.stringify(value))}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v){if(!v)return '';const p=String(v).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:safe(v)}
 function typeOf(d){return String(d.docType||'QUOTATION').toUpperCase()==='INVOICE'?'INVOICE':'QUOTATION'}
@@ -131,26 +148,44 @@ async function fetchRemote(){return window.SFGCloud?.enabled()?await window.SFGC
 // Step 62.6: render saved and auto-draft jobs immediately. Network must never
 // block the local register or make a populated register appear as 0 Jobs.
 function loadDocs(){
-  const payments=readJSON(PAYMENT_KEY),deleted=readJSON(DELETED_KEY);
-  let visible=window.SFWQuotationRegistry?.records?.()||[];
-  // When opened from the main app, use the main window's up-to-date registry
-  // if this tab has not yet observed storage updates (same-origin only).
-  if(!visible.length){
-    try{if(window.opener&&!window.opener.closed&&window.opener.location.origin===location.origin){
-      visible=window.opener.SFWQuotationRegistry?.records?.()||[];
-    }}catch(_){/* cross-origin opener: use local data only */}
-  }
-  docs=visible.map(job=>{
-    const versions=Object.fromEntries(Object.entries(job.variants||{}).filter(([,v])=>!deleted[v.key]));
+  const payments=readJSON(PAYMENT_KEY);
+  // Embedded registers must consume the parent's canonical saved-job snapshot.
+  // An iframe's separate storage/registry is never proof that the main Job
+  // Tracker has 0 jobs. A 0-job snapshot from the parent *is* authoritative.
+  let visible=mainJobsArrived?mainJobsSnapshot:(window.SFWQuotationRegistry?.records?.()||[]);
+  // Only use direct parent access as a temporary fallback on a genuine same-origin
+  // browser; explicit postMessage below works even with partitioned frame storage.
+  if(!mainJobsArrived){try{
+    const main=window.parent!==window?window.parent:window.opener;
+    if(main&&!main.closed && main.location.origin===location.origin){
+      const parentJobs=main.SFWQuotationRegistry?.records?.();
+      if(Array.isArray(parentJobs))visible=parentJobs;
+    }
+  }catch(_){}}
+  docs=(Array.isArray(visible)?visible:[]).map(job=>{
+    const versions=job.variants||{};
     const primary=versions.QUOTATION||versions.INVOICE;
-    if(!primary)return null;
+    if(!primary||!primary.data)return null;
     const pay=Object.values(versions).map(v=>payments[v.key]||{});
-    const paid=pay.some(x=>x.paid===true)||Object.values(versions).some(v=>v.data.paid===true);
-    const paidDate=pay.map(x=>x.paidDate).find(Boolean)||Object.values(versions).map(v=>v.data.paidDate).find(Boolean)||'';
+    const paid=pay.some(x=>x.paid===true)||Object.values(versions).some(v=>v.data?.paid===true);
+    const paidDate=pay.map(x=>x.paidDate).find(Boolean)||Object.values(versions).map(v=>v.data?.paidDate).find(Boolean)||'';
     return {...primary.data,key:primary.key,isAuto:primary.isAuto,variants:versions,paid,paidDate};
   }).filter(Boolean);
   updateSummary();render();
 }
+function requestMainJobs(){
+ if(window.parent===window)return;
+ try{window.parent.postMessage({type:'SFW_REGISTER_REQUEST_DOCS'},location.origin)}
+ catch(error){console.warn('Register to main quotation sync:',error)}
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ if(event.data?.type!=='SFW_REGISTER_DOCS_SNAPSHOT')return;
+ const jobs=event.data.jobs;
+ if(!Array.isArray(jobs))return;
+ mainJobsSnapshot=jobs;mainJobsArrived=true;
+ loadDocs();
+});
 function updateSummary(){
   const count=document.getElementById('sfw-register-job-count');if(count)count.textContent=docs.length+' Jobs';
   const total=document.getElementById('sfw-register-count-total');if(total)total.textContent=docs.length;
@@ -179,6 +214,11 @@ function mergeCloudBatch(batch){
 }
 async function refreshCloud(initial=false){
   if(cloudLoadRunning)return;
+  if(window.parent!==window){
+    requestMainJobs();
+    notice('Showing '+docs.length+' jobs from the main SFW saved-job register. Cloud updates are managed by the main app.','success');
+    return;
+  }
   if(!window.SFGCloud?.enabled()){
     if(!initial)notice('Showing '+docs.length+' browser jobs. Google Sheets is not configured on this device.','');
     return;
@@ -199,7 +239,7 @@ async function refreshCloud(initial=false){
     loadDocs();notice('Showing '+docs.length+' browser jobs. Cloud refresh unavailable: '+String(e.message||e),'error');
   }finally{cloudLoadRunning=false;if(refreshButton)refreshButton.disabled=false}
 }
-function refreshSheets(){loadDocs();void refreshCloud(false)}
+function refreshSheets(){requestMainJobs();loadDocs();void refreshCloud(false)}
 function setTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+(tab==='ALL'?'all':tab.toLowerCase())).classList.add('active');render()}
 function sortBy(key){if(sortKey===key)sortDir=sortDir==='asc'?'desc':'asc';else{sortKey=key;sortDir='asc'}render()}
 function compare(a,b){
@@ -238,16 +278,39 @@ function render(){
  });
 }
 function managePayment(d){
+ // This Register is now an overlay in the Main SFW page.
+ // Never open an unrelated blank tab or try to modify paid status here.
  try{
+   if(window.parent!==window&&window.parent.location.origin===location.origin){
+     window.parent.postMessage({type:'SFW_REGISTER_PAYMENT',rd:String(d.rdno||'')},location.origin);
+     return;
+   }
    const main=window.opener;
    if(main&&!main.closed&&main.location.origin===location.origin&&main.SFWOrderSheet?.openForRD){
      main.focus();main.SFWOrderSheet.openForRD(d.rdno);return;
    }
- }catch(_){/* user opened register without a same-origin Main App */}
- notice('To change a Paid status or received date, open the Main SFW tab → WORKSPACE → Payment Details. It verifies incomplete jobs with the main offline password.','error');
+ }catch(_){/* Fall through to guidance only. */}
+ notice('Open the main SFW app → WORKSPACE → Payment Details to confirm payments using the offline-password protection.','error');
 }
-function openSheet(d){window.open('index.html?view=sheet&key='+encodeURIComponent(d.key),'_blank','noopener')}
-function editSheet(d){window.open('index.html?edit=1&key='+encodeURIComponent(d.key),'_blank','noopener')}
+function closeInlinePreview(){document.getElementById('sfw-inline-preview627')?.remove()}
+function openSheet(d){
+ closeInlinePreview();
+ const key=String(d.key||'');
+ if(!key){notice('This saved document has no key. Refresh the register.','error');return}
+ const overlay=document.createElement('div');overlay.id='sfw-inline-preview627';
+ overlay.innerHTML='<div class="sfw-prev-window" role="dialog" aria-modal="true" aria-label="A4 document preview"><header class="sfw-prev-top"><span id="sfw-prev-title627">SFW Quotation / Invoice · Read-only A4 Preview</span><div><button type="button" class="btn" id="sfw-prev-print627">Print A4</button> <button type="button" class="btn" id="sfw-prev-close627">× Close Preview</button></div></header><iframe id="sfw-prev-frame627" title="Read-only A4 quotation invoice preview"></iframe></div>';
+ document.body.append(overlay);
+ const iframe=overlay.querySelector('#sfw-prev-frame627');
+ overlay.querySelector('#sfw-prev-title627').textContent=`${typeOf(d)} ${d.qno||'—'} · RD ${d.rdno||'—'} · A4 Preview`;
+ overlay.querySelector('#sfw-prev-close627').onclick=closeInlinePreview;
+ overlay.querySelector('#sfw-prev-print627').onclick=()=>{try{iframe.contentWindow.print()}catch(e){notice('The A4 preview is not ready to print.','error')}};
+ iframe.src='index.html?view=sheet&key='+encodeURIComponent(key);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeInlinePreview()});
+}
+function editSheet(d){
+ // Preserve old Edit behavior; only Preview is an embedded A4 sheet.
+ window.open('index.html?edit=1&key='+encodeURIComponent(d.key),'_blank','noopener');
+}
 async function saveCloud(payload){
   if(!window.SFGCloud?.enabled())return false;
   const result=await window.SFGCloud.write(payload.action,payload.key,payload.data);
@@ -296,7 +359,7 @@ async function deleteSheet(d){
  if(!(await window.SFWAuth?.authorizeDelete?.(message))){notice('Delete cancelled: offline password authorization is required.','error');return;}
  const key=d.key;let saved=readJSON(DOCUMENTS_KEY),auto=readJSON(AUTO_KEY),payment=readJSON(PAYMENT_KEY),deleted=readJSON(DELETED_KEY);
  delete saved[key];delete auto[key];delete payment[key];deleted[key]=new Date().toISOString();
- try{writeJSON(DOCUMENTS_KEY,saved);writeJSON(AUTO_KEY,auto);writeJSON(PAYMENT_KEY,payment);writeJSON(DELETED_KEY,deleted);if(localStorage.getItem('sfg_current_draft_key')===key)localStorage.removeItem('sfg_current_draft_key')}
+ try{writeJSON(DOCUMENTS_KEY,saved);writeJSON(AUTO_KEY,auto);writeJSON(PAYMENT_KEY,payment);writeJSON(DELETED_KEY,deleted);if(registerStore().getItem('sfg_current_draft_key')===key)registerStore().removeItem('sfg_current_draft_key')}
  catch(e){notice('Could not delete from browser storage.','error');return}
  docs=docs.filter(x=>x.key!==key);await loadDocs();
  notice('Document deleted in this browser. Checking Google Sheets deletion…');
@@ -307,15 +370,15 @@ async function deleteSheet(d){
    notice(remains?'Deleted in browser; the record still exists in Google Sheets. Delete it in the backend to remove it globally.':'Deleted in browser; record not present in the verified Google Sheets list.',remains?'error':'success');
  }catch(e){notice('Deleted in browser. Google Sheets deletion could not be verified; update the Apps Script backend if needed.','error')}
 }
-function closeSheets(){if(window.opener)window.close();else location.href='index.html'}
+function closeSheets(){closeInlinePreview();if(window.parent!==window){window.parent.postMessage({type:'SFW_REGISTER_CLOSE'},location.origin)}else if(window.opener){window.close()}else location.href='index.html'}
 function refreshCloudInfo(){const el=document.getElementById('cloud-info');if(el)el.textContent=window.SFGCloud?.enabled()?'☁ Cloud connection configured for this device. Refresh to synchronize.':'☁ Cloud: not configured. To access files on another device, connect Google Sheets in main editor → Settings.';}
 refreshCloudInfo();
 window.addEventListener('storage',event=>{if([DOCUMENTS_KEY,AUTO_KEY,PAYMENT_KEY,DELETED_KEY].includes(event.key))loadDocs()});
-loadDocs();
+loadDocs();requestMainJobs();
 // Fetch optional cloud data without delaying first local render.
 setTimeout(()=>{void refreshCloud(true)},50);
 // Recheck only local data: never start a 66-document cloud download every 15 seconds.
-setInterval(()=>{if(!document.activeElement?.matches('.paid-date,.paid-check'))loadDocs()},15000);
+setInterval(()=>{if(!document.activeElement?.matches('.paid-date,.paid-check')){requestMainJobs();loadDocs()}},15000);
 </script>
 <script defer src="sfw-pwa.js?v=51"></script>
 </body>
