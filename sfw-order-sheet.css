@@ -65,3 +65,35 @@
 /* Keep the native received-date picker legible in the narrow RD selector. */
 #sfw-os-overlay .os-receipt-row label{width:126px;min-width:126px;flex:0 0 126px;max-width:126px}
 #sfw-os-overlay .os-receipt-row input[type=date]{width:126px;min-width:126px;max-width:126px;font-family:'Segoe UI',Arial,sans-serif;font-size:11px}
+
+/* SFW Step 62.6 — wider Payment Details dialog; each desktop RD occupies one compact row. */
+@media(min-width:1101px){
+ #sfw-os-overlay{padding:5px}
+ #sfw-os-overlay .os-window{width:min(1900px,99vw);height:min(97vh,1040px)}
+ #sfw-os-overlay .os-content{grid-template-columns:minmax(640px,55%) minmax(0,45%)}
+ #sfw-os-overlay .os-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:7px;min-height:50px;padding:5px 7px}
+ #sfw-os-overlay .os-pick{min-width:0;gap:5px}
+ #sfw-os-overlay .os-pick strong{font-size:10px}
+ #sfw-os-overlay .os-pick small{font-size:9px}
+ #sfw-os-overlay .os-receipt-row{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;padding:0}
+ #sfw-os-overlay .os-receipt-row label{width:118px;min-width:118px;max-width:118px;flex:0 0 118px;gap:1px;font-size:9px}
+ #sfw-os-overlay .os-receipt-row input[type=date]{width:118px;min-width:118px;max-width:118px;height:28px;font-size:10px}
+ #sfw-os-overlay .os-receipt-row .os-btn{height:28px;padding:3px 6px;font-size:10px}
+ #sfw-os-overlay .os-payment-state{flex:0 1 auto;padding:0;font-size:9px;max-width:78px;line-height:1.2}
+}
+@media(min-width:1101px) and (max-width:1340px){
+ #sfw-os-overlay .os-content{grid-template-columns:minmax(610px,54%) minmax(0,46%)}
+ #sfw-os-overlay .os-payment-state{display:none}
+}
+/* Native multi-year selection: selecting two or more years keeps all those orders eligible for print. */
+#sfw-os-overlay .os-year-picker{position:relative;min-width:0;height:35px;font-size:11px}
+#sfw-os-overlay .os-year-picker summary{list-style:none;border:1px solid #a6bfd1;background:#fff;color:#1f425c;border-radius:6px;height:35px;display:flex;align-items:center;padding:0 9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sfw-os-overlay .os-year-picker summary::-webkit-details-marker{display:none}
+#sfw-os-overlay .os-year-options{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:156px;max-height:250px;overflow:auto;border:1px solid #b0c9d9;border-radius:7px;background:#fff;box-shadow:0 8px 22px #092b4555;z-index:20;padding:5px}
+#sfw-os-overlay .os-year-options label{display:flex;align-items:center;gap:7px;padding:6px;border-radius:4px;font-size:11px;cursor:pointer}
+#sfw-os-overlay .os-year-options label:hover{background:#e8f4fc}
+#sfw-os-overlay .os-year-all{display:block;width:100%;border:0;background:#eaf3fa;color:#185b87;text-align:left;padding:6px;border-radius:4px;font-size:10px;font-weight:800;cursor:pointer}
+#sfw-os-overlay .os-year-options input{height:14px;width:14px;accent-color:#095b8c}
+@media(max-width:900px){#sfw-os-overlay .os-year-picker,#sfw-os-overlay .os-year-picker summary{height:30px}}
+
+#sfw-os-overlay .os-choice.os-target-row{outline:2px solid #2b8bb5;outline-offset:-2px;background:#e5f6ff}
