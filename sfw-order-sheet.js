@@ -70,16 +70,17 @@ function allRows(){
  }
  return output.sort(dateSort);
 }
+let selectedYears=new Set();
 let rows=[], selected=new Set(),filtered=[], previewMarkup='',printMarkup='',pageno=0,working=false;
-function stateText(){return `${selected.size} of ${rows.length} RD orders selected`}
+function stateText(){return `${filteredRows().filter(r=>selected.has(r.id)).length} matching orders selected · ${rows.length} total`}
 function filteredRows(){
- const q=norm($('sfw-os-search')?.value).toLowerCase(),year=$('sfw-os-year')?.value||'all',status=$('sfw-os-status')?.value||'all';
- return rows.filter(r=>(year==='all'||r.year===year)&&(status==='all'||r.status===status)&&(!q||[r.rd,r.po,r.quote,r.invoice,r.description,r.doNo].join(' ').toLowerCase().includes(q)));
+ const q=norm($('sfw-os-search')?.value).toLowerCase(),status=$('sfw-os-status')?.value||'all';
+ return rows.filter(r=>(selectedYears.size===0||selectedYears.has(r.year))&&(status==='all'||r.status===status)&&(!q||[r.rd,r.po,r.quote,r.invoice,r.description,r.doNo].join(' ').toLowerCase().includes(q)));
 }
 function todayLocal(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function activeRow(rd){return rows.find(r=>r.id===rd)}
 function renderList(){
- filtered=filteredRows();$('sfw-os-count').textContent=stateText()+' · '+filtered.length+' visible';
+ filtered=filteredRows();$('sfw-os-count').textContent=stateText()+' · '+filtered.length+' matching filter';
  $('sfw-os-list').innerHTML=filtered.length?filtered.map(r=>`<div class="os-choice">
   <label class="os-pick"><input type="checkbox" data-id="${esc(r.id)}" ${selected.has(r.id)?'checked':''}><span><strong>${esc(r.rd)} · ${esc(dateDisplay(r.date))}</strong><small>${esc(r.quote)} · ${esc(r.description)} · ${esc(r.po)}</small></span><i class="os-dot ${r.status}"></i></label>
   <div class="os-receipt-row"><label>Received date <input type="date" class="os-paid-date" data-pay-date="${esc(r.id)}" value="${esc(r.paidDate||todayLocal())}" aria-label="Payment received date for ${esc(r.rd)}" ${r.paid?'':'max="'+todayLocal()+'"'}></label>
@@ -201,12 +202,12 @@ function makePages(chosen){
  }).join('');
 }
 function renderPreview(){
- const chosen=rows.filter(r=>selected.has(r.id));$('sfw-os-print').disabled=!chosen.length;
+ const chosen=filteredRows().filter(r=>selected.has(r.id));$('sfw-os-print').disabled=!chosen.length;
  const host=$('sfw-os-preview');host.innerHTML='';
  if(!chosen.length){host.innerHTML='<div class="os-empty">Select at least one RD order to see the A4 print preview.</div>';$('sfw-os-pages').textContent='No pages selected';return}
  previewMarkup=makePages(chosen);printMarkup=previewMarkup;
  const pages=(previewMarkup.match(/<section class="os-sheet">/g)||[]).length;
- $('sfw-os-pages').textContent=`${pages} A4 Landscape page${pages>1?'s':''} · 35 RD rows per page`;
+ $('sfw-os-pages').textContent=`${chosen.length} selected · ${pages} A4 Landscape page${pages>1?'s':''} · 35 RD rows per page`;
  const doc=document.createElement('div');doc.innerHTML=previewMarkup;
  const style=document.createElement('style');style.textContent=SHEET_CSS;host.append(style);
  for(const page of [...doc.children]){
@@ -224,12 +225,15 @@ function print(){if(!printMarkup)return;
 function onOpen(){
  rows=allRows();selected=new Set(rows.map(x=>x.id));
  let root=$(ROOT_ID);if(root)root.remove();
- root=document.createElement('section');root.id=ROOT_ID;root.innerHTML=`<div class="os-window" role="dialog" aria-modal="true" aria-label="SFW Payment Details and A4 Order Sheet"><header class="os-title"><div><h2>▤ Payment Details</h2><small>Confirm received payments · 1 RD per row · A4 Landscape · 35 rows per page</small></div><div class="os-actions"><button type="button" class="os-btn primary" id="sfw-os-print">▤ Print A4 / Save PDF</button><button type="button" class="os-btn" id="sfw-os-close">× Close</button></div></header><div class="os-content"><aside class="os-side"><div class="os-filters"><h3>Select RD orders & confirm payments</h3><input id="sfw-os-search" placeholder="Search RD, PO, quotation, invoice, item" aria-label="Search orders"><div class="os-filtergrid"><select id="sfw-os-year" aria-label="Order year"><option value="all">All years</option></select><select id="sfw-os-status" aria-label="Payment and job status"><option value="all">All statuses</option><option value="paid">Paid</option><option value="complete">Complete</option><option value="pending">Pending</option></select></div><div class="os-select-tools"><button type="button" class="os-btn" id="sfw-os-only">Only filtered</button><button type="button" class="os-btn" id="sfw-os-all">Add filtered</button><button type="button" class="os-btn" id="sfw-os-none">Clear all</button><button type="button" class="os-btn" id="sfw-os-reset">Select all</button></div></div><div id="sfw-os-count" class="os-count"></div><div class="os-notice" id="sfw-os-notice" hidden role="status"></div><div class="os-record-list" id="sfw-os-list"></div></aside><div class="os-view"><div class="os-toolbar"><span id="sfw-os-pages">Preparing preview…</span><span>Print: A4 · Landscape · Color</span></div><div class="os-preview-scroll" id="sfw-os-preview"></div><div class="os-hint">Tip: Use Only filtered to print just the year/status shown. This preview uses your current SFW documents, not sample Excel data. For a repeated RD, the latest saved document is used. Printed size colors reflect each item's delivery status; individual size completion is not recorded separately.</div></div></div></div>`;
+ root=document.createElement('section');root.id=ROOT_ID;root.innerHTML=`<div class="os-window" role="dialog" aria-modal="true" aria-label="SFW Payment Details and A4 Order Sheet"><header class="os-title"><div><h2>▤ Payment Details</h2><small>Confirm received payments · 1 RD per row · A4 Landscape · 35 rows per page</small></div><div class="os-actions"><button type="button" class="os-btn primary" id="sfw-os-print">▤ Print A4 / Save PDF</button><button type="button" class="os-btn" id="sfw-os-close">× Close</button></div></header><div class="os-content"><aside class="os-side"><div class="os-filters"><h3>Select RD orders & confirm payments</h3><input id="sfw-os-search" placeholder="Search RD, PO, quotation, invoice, item" aria-label="Search orders"><div class="os-filtergrid"><details id="sfw-os-year-picker" class="os-year-picker"><summary id="sfw-os-year-label">All years ▾</summary><div class="os-year-options" id="sfw-os-years" aria-label="Choose one or more years"></div></details><select id="sfw-os-status" aria-label="Payment and job status"><option value="all">All statuses</option><option value="paid">Paid</option><option value="complete">Complete</option><option value="pending">Pending</option></select></div><div class="os-select-tools"><button type="button" class="os-btn" id="sfw-os-only">Only filtered</button><button type="button" class="os-btn" id="sfw-os-all">Add filtered</button><button type="button" class="os-btn" id="sfw-os-none">Clear all</button><button type="button" class="os-btn" id="sfw-os-reset">Select all</button></div></div><div id="sfw-os-count" class="os-count"></div><div class="os-notice" id="sfw-os-notice" hidden role="status"></div><div class="os-record-list" id="sfw-os-list"></div></aside><div class="os-view"><div class="os-toolbar"><span id="sfw-os-pages">Preparing preview…</span><span>Print: A4 · Landscape · Color</span></div><div class="os-preview-scroll" id="sfw-os-preview"></div><div class="os-hint">Tip: Year/Status/Search filters automatically control which checked RD orders appear in the print preview. This preview uses your current SFW documents, not sample Excel data. For a repeated RD, the latest saved document is used. Printed size colors reflect each item's delivery status; individual size completion is not recorded separately.</div></div></div></div>`;
  document.body.append(root);
- const years=[...new Set(rows.map(r=>r.year))].sort();$('sfw-os-year').innerHTML='<option value="all">All years</option>'+years.map(y=>`<option value="${esc(y)}">${esc(y)}</option>`).join('');
+ const years=[...new Set(rows.map(r=>r.year))].sort();selectedYears.clear();
+ $('sfw-os-years').innerHTML='<button type="button" class="os-year-all" id="sfw-os-years-clear">All years (clear filter)</button>'+years.map(y=>`<label><input type="checkbox" data-year="${esc(y)}"> ${esc(y)}</label>`).join('');
+ $('sfw-os-years-clear').onclick=()=>{selectedYears.clear();$('sfw-os-years').querySelectorAll('input[data-year]').forEach(c=>c.checked=false);updateYearFilter()};
+ $('sfw-os-years').querySelectorAll('input[data-year]').forEach(c=>c.onchange=()=>{if(c.checked)selectedYears.add(c.dataset.year);else selectedYears.delete(c.dataset.year);updateYearFilter()});
  $('sfw-os-close').onclick=close;
  $('sfw-os-print').onclick=print;
- ['sfw-os-search','sfw-os-year','sfw-os-status'].forEach(id=>$(id).addEventListener(id==='sfw-os-search'?'input':'change',renderList));
+ ['sfw-os-search','sfw-os-status'].forEach(id=>$(id).addEventListener(id==='sfw-os-search'?'input':'change',()=>{renderList();renderPreview()}));
  $('sfw-os-only').onclick=()=>{selected=new Set(filteredRows().map(r=>r.id));renderList();renderPreview()};
  $('sfw-os-all').onclick=()=>{filteredRows().forEach(r=>selected.add(r.id));renderList();renderPreview()};
  $('sfw-os-none').onclick=()=>{selected.clear();renderList();renderPreview()};
@@ -238,7 +242,13 @@ function onOpen(){
  document.addEventListener('keydown',onKeyDown);
  renderList();renderPreview();
 }
+function updateYearFilter(){const label=$('sfw-os-year-label');if(label)label.textContent=selectedYears.size?[...selectedYears].sort().join(', ')+' ▾':'All years ▾';renderList();renderPreview()}
 function onKeyDown(e){if(e.key==='Escape')close()}
 function close(){document.removeEventListener('keydown',onKeyDown);$(ROOT_ID)?.remove()}
-window.SFWOrderSheet=Object.freeze({open:onOpen,close,collect:allRows,makePages});
+function openForRD(value){
+ onOpen();const rd=canonRD(value);
+ const match=[...$(ROOT_ID).querySelectorAll('input[data-id]')].find(input=>input.dataset.id===rd);
+ if(match){match.closest('.os-choice')?.scrollIntoView({block:'center'});match.closest('.os-choice')?.classList.add('os-target-row');}
+}
+window.SFWOrderSheet=Object.freeze({open:onOpen,openForRD,close,collect:allRows,makePages});
 })();
