@@ -46,6 +46,7 @@ function unlock(method){loggedIn=true;mode=method;sessionStorage.setItem(SESSION
 async function emailLogin(email,password){
  const api=(localStorage.getItem(KEY)||'').trim();
  if(!api)throw new Error('Email login is not configured. Sign in offline, then set the Firebase Web API Key in Settings → Security.');
+ if(/^https?:\/\//i.test(api)||api.includes('script.google.com'))throw new Error('Firebase API Key is incorrect: an Apps Script URL was entered. Open Firebase Console → Project settings → Web app config → apiKey.');
  if(!navigator.onLine)throw new Error('Internet is required for email login. Use the offline password instead.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
@@ -75,12 +76,26 @@ async function changePIN(){const old=$('sfw-pin-old').value, fresh=$('sfw-pin-ne
  try{if(!await check(old))throw new Error('Current password is incorrect.');if(!/^\d{6,12}$/.test(fresh))throw new Error('New password must contain 6–12 digits.');if(fresh===DEFAULT)throw new Error('Choose a password different from the default.');if(fresh!==confirm)throw new Error('The confirmation password does not match.');
  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);const salt=bufferHex(bytes);const row={salt,hash:await hashed(fresh,salt),iterations:180000,version:1};localStorage.setItem(STORE,JSON.stringify(row));$('sfw-pin-old').value='';$('sfw-pin-new').value='';$('sfw-pin-confirm').value='';status.textContent='Password changed on this device.';status.classList.remove('sfw-error');
  }catch(e){status.textContent=e.message;status.classList.add('sfw-error');}}
-function saveEmailKey(){const val=($('sfw-firebase-key')?.value||'').trim();if(val)localStorage.setItem(KEY,val);else localStorage.removeItem(KEY);$('sfw-email-key-status').textContent=val?'Firebase API Key saved on this device. Create/enable users in Firebase Console.':'Email sign-in disabled on this device.';}
+function saveEmailKey(){
+ const val=($('sfw-firebase-key')?.value||'').trim();
+ const status=$('sfw-email-key-status');
+ if(val && (/^https?:\/\//i.test(val)||val.includes('script.google.com'))){
+   status.textContent='This is a URL, not a Firebase API key. Use Firebase Console → Project Settings → General → Your apps → Web app configuration → apiKey (normally starts with AIza).';
+   status.classList.add('sfw-error');return;
+ }
+ if(val && (val.length<20 || !/^[A-Za-z0-9_-]+$/.test(val))){
+   status.textContent='Invalid API key format. Use the Firebase Web API Key, not an email password or Apps Script URL.';
+   status.classList.add('sfw-error');return;
+ }
+ if(val)localStorage.setItem(KEY,val);else localStorage.removeItem(KEY);
+ status.classList.remove('sfw-error');
+ status.textContent=val?'Firebase API Key saved on this device. Enable Email/Password and create a user in Firebase Authentication.':'Email sign-in disabled on this device.';
+}
 function renderSecuritySettings(){const el=$('sfw-security-settings');if(!el)return;el.innerHTML=`<p>Offline password is stored only as a salted PBKDF2 hash in this browser. Your files are not encrypted.</p>
  <div class="sfw-security-grid"><label>Current offline password <input type="password" id="sfw-pin-old" autocomplete="off"></label><label>New password (6–12 digits) <input type="password" id="sfw-pin-new" autocomplete="new-password" inputmode="numeric"></label><label>Confirm new password <input type="password" id="sfw-pin-confirm" autocomplete="new-password" inputmode="numeric"></label></div>
  <button type="button" class="sfw-extra-action" id="sfw-change-password">Change Offline Password</button><p id="sfw-pin-status" role="status"></p>
  <hr><label>Firebase Web API Key (optional Email + Password Login)<input type="text" id="sfw-firebase-key" autocomplete="off" placeholder="Enter your Firebase project Web API Key"></label>
- <p>This connects to a Firebase Authentication project where the Email/Password provider and the authorized user must already be created. The key is a public project identifier, not a cloud access secret.</p>
+ <p>Use the <strong>apiKey</strong> from Firebase Console → Project settings → General → Your apps → Web configuration (usually starts with AIza). <strong>Do NOT paste a script.google.com URL</strong> or Google Sheets access key here. Enable Email/Password in Firebase Authentication → Sign-in method, then create a user in Authentication → Users. The Firebase user password is separate from your email inbox password. The API key is a public project identifier, not a cloud access secret.</p>
  <button type="button" class="sfw-extra-action" id="sfw-save-firebase-key">Save Email Login Configuration</button><p id="sfw-email-key-status" role="status"></p>
  <hr><button type="button" class="sfw-extra-action" id="sfw-lock-workspace">Lock / Logout</button><p>Warning: a static-site login cannot prevent someone from reading published JavaScript or locally stored documents. Restrict your Apps Script backend separately.</p>`;
  $('sfw-firebase-key').value=localStorage.getItem(KEY)||'';

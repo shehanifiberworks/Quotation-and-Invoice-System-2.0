@@ -117,3 +117,24 @@ body.sfw-workspace-dark .draft-manager-box,body.sfw-workspace-dark .upload-secti
 .sfw-templates-footer{padding:13px 22px;border-top:1px solid #dce6ef;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#4c6983;font-weight:700;font-size:12px}
 @media(max-width:600px){.sfw-template-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}.sfw-templates-heading{padding:14px}.sfw-template-card{min-height:115px}.sfw-dialog-actions{justify-content:stretch}.sfw-dialog-actions button{flex:1}}
 @media print {#sfw-workspace,#sfw-workspace-toggle,#sfw-workspace-backdrop,#sfw-dialog-backdrop,#sfw-templates-backdrop{display:none!important}body:not(.print-do-mode){margin:0!important;padding:0!important;max-width:none!important}body:not(.print-do-mode) .main-wrapper{margin:0!important;max-width:none!important}body:not(.print-do-mode) .preview-viewport>.preview-container{transform:none!important}}
+
+/* STEP 56: compact workspace nav, avoid vertical scrollbar on ordinary desktop sizes.
+   On unusually small windows retain keyboard and touch scrolling, but hide chrome. */
+@media screen and (min-width:901px){
+  #sfw-workspace .sfw-ws-heading{padding:7px 8px 6px 11px!important;min-height:40px!important}
+  #sfw-workspace .sfw-ws-heading strong{font-size:13px!important}
+  #sfw-workspace .sfw-ws-heading small{font-size:8px!important;margin-top:0!important}
+  #sfw-workspace .sfw-ws-scroll{overflow-y:auto;scrollbar-width:none!important;padding-bottom:2px!important}
+  #sfw-workspace .sfw-ws-scroll::-webkit-scrollbar,#sfw-workspace .sfw-ws-bottom::-webkit-scrollbar{display:none!important}
+  #sfw-workspace .sfw-ws-label{padding:6px 10px 2px!important;font-size:8px!important}
+  #sfw-workspace .sfw-ws-links{margin-bottom:0!important}
+  #sfw-workspace .sfw-ws-link{margin:0 5px!important;padding:4px 6px!important;min-height:27px!important;gap:6px!important;width:calc(100% - 10px)!important;font-size:10.5px!important}
+  #sfw-workspace .sfw-ws-icon{font-size:14px!important;width:18px!important}
+  #sfw-workspace .sfw-ws-cloud{margin:3px 7px 2px!important;padding:3px 6px!important;font-size:9px!important}
+  #sfw-workspace .sfw-ws-bottom{padding:5px 6px!important;overflow-y:auto!important;scrollbar-width:none!important;max-height:46vh!important}
+  #sfw-workspace .sfw-ws-bottom-title{font-size:8px!important;margin:0 0 4px!important}
+  #sfw-workspace .bottom-btns{gap:4px!important}
+  #sfw-workspace .bottom-btns>button{min-height:29px!important;padding:4px!important;font-size:9px!important}
+  #sfw-workspace .sfw-ws-danger{min-height:29px!important;margin-top:4px!important}
+  #sfw-workspace.sfw-collapsed .sfw-ws-link{justify-content:center!important}
+}

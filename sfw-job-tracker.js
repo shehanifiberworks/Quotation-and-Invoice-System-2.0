@@ -55,7 +55,7 @@
     );
   }
 
-  const validRecord=d=>!!d && typeof d==='object' && String(d.docType||'QUOTATION').toUpperCase()!=='INVOICE';
+  const validRecord=d=>!!d && typeof d==='object'; // Include invoice-only jobs so totals match the shared Job Register.
   const currency=new Intl.NumberFormat('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
   function records(){
     const registry=window.SFWQuotationRegistry;
@@ -72,13 +72,14 @@
       // Advance can be recorded on the quotation or on a matching invoice.
       // Do not add the same job's advances twice: use the greatest recorded amount.
       let received=Math.max(num(f['in-advance-received']?.value),num(f['inv-advance-amount']?.value));
-      for(const inv of registry?.invoicesForRD?.(d.rdno,all) || []){
+      for(const inv of (registry?.invoicesForRD?.(d.rdno) || []).filter(x=>String(x.data.qno||'').trim()===String(d.qno||'').trim())){
         const amount=num(inv.data.fields?.['inv-advance-amount']?.value);
         received=Math.max(received,amount);
       }
       received=round2(received);
       const advance=[requested,received>0?'Received Rs '+currency.format(received):''].filter(Boolean).join(' · ') || '—';
-      const paid=own(o,'paid')?!!o.paid:(own(p,'paid')?!!p.paid:!!d.paid);
+      const relatedKeys=Object.values((all.find(x=>x.key===key)?.variants)||{}).map(x=>x.key);
+      const paid=own(o,'paid')?!!o.paid:(own(p,'paid')?!!p.paid:(relatedKeys.some(k=>safeRead(PAYMENT_KEY)[k]?.paid===true)||!!d.paid));
       return {key,quote:String(d.qno||key),customer:String(d.address||''),isAuto:!!isAuto,
         jobDate:cleanDate(niceDate(d.date)), po:String(d.pono||d.poNo||d.prNo||''),
         rd:String(d.rdno||''),orderQty:rawQty(d),deliveryQty:completedDOQty(d),
@@ -186,7 +187,7 @@
     const fragment=document.createDocumentFragment();
     if(!visible.length){
       const empty=make('div','sfw-jt-empty');
-      empty.append(make('strong',null,all.length?'No matching quotations':'No saved quotations yet'),document.createTextNode(all.length?'Try another search or filter.':'Save a quotation first; the tracker will automatically list it here.'));
+      empty.append(make('strong',null,all.length?'No matching jobs':'No saved jobs yet'),document.createTextNode(all.length?'Try another search or filter.':'Save a quotation or invoice first; the tracker will list the job here.'));
       fragment.append(empty);
     } else visible.forEach(row=>fragment.append(drawCard(row)));
     list.replaceChildren(fragment);
@@ -199,8 +200,8 @@
     $('sfw-jt-pending-jobs').textContent=String(all.filter(r=>!r.complete).length);
     $('sfw-jt-paid').textContent=amount(paidCents/100);
     $('sfw-jt-pending').textContent=amount(Math.max(0,totalCents-paidCents)/100);
-    $('sfw-jt-count').textContent=`Showing ${visible.length} / ${all.length} quotation${all.length===1?'':'s'}`;
-    $('sfw-jt-summary-caption').textContent=`Totals across all ${all.length} quotations, including recovered auto drafts`;
+    $('sfw-jt-count').textContent=`Showing ${visible.length} / ${all.length} unique job${all.length===1?'':'s'}`;
+    $('sfw-jt-summary-caption').textContent=`Totals across ${all.length} unique jobs (Quotation + Invoice counted once per RD / No.)`;
     renderFormerList();
     previousDraftJSON=localStorage.getItem(DRAFT_KEY);
   }
@@ -234,7 +235,7 @@
   });
   function csv(){
     const rows=records();
-    const head=['Quotation No','Job date','PO / PR No','RD No','Order qty','Delivery qty','Complete date','Advance request / received','Advance received (Rs)','Price (Rs)','Job complete (automatic)','Paid'];
+    const head=['Job Document No','Job date','PO / PR No','RD No','Order qty','Delivery qty','Complete date','Advance request / received','Advance received (Rs)','Price (Rs)','Job complete (automatic)','Paid'];
     const esc=v=>{let s=String(v??'');if(/^[=+@\-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
     const body=rows.map(r=>[r.quote,r.jobDate,r.po,r.rd,r.orderQty,r.deliveryQty,r.completeDate,r.advance,r.advanceReceived,r.price,r.complete?'Yes':'No',r.paid?'Yes':'No']);
     const text='\ufeff'+[head,...body].map(r=>r.map(esc).join(',')).join('\r\n');

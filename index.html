@@ -23,7 +23,7 @@
 <link rel="icon" href="favicon-32x32.png?v=51" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon-16x16.png?v=51" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=51" sizes="180x180">
-<link rel="manifest" href="site.webmanifest?v=54"><script src="sfw-quotation-registry.js?v=55"></script>    <script src="image/qrcode-offline.js?v=43"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
+<link rel="manifest" href="site.webmanifest?v=54"><script src="sfw-quotation-registry.js?v=56"></script>    <script src="image/qrcode-offline.js?v=43"></script>    <script src="image/html2pdf.bundle.min.js"></script>    <script src="cloud/cloud-client.js?v=18"></script>    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>    <style>
         :root {
             --dark-blue: #004085;
             --light-gray: #e9ecef;
@@ -1157,7 +1157,7 @@
 
 /* Step45 — align QR bottom closer to the SHEHANI FIBER WORKS sign-off line. */
 .preview-container #qrcode-wrap { position:relative;top:3.4mm; }
-    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=53"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53">
+    .sfw-number-edit{font-size:10px;padding:2px 5px;border:1px solid #bad2e5;background:#eff7ff;color:#004085;border-radius:5px;cursor:pointer;margin-left:5px}#in-qno[readonly]{background:#f2f7fc!important;cursor:pointer}</style><link rel="stylesheet" href="sfw-step54.css?v=55"><link rel="stylesheet" href="sfw-mould.css?v=54"><link rel="stylesheet" href="sfw-workspace.css?v=56"><link rel="stylesheet" href="sfw-job-tracker.css?v=54"><link rel="stylesheet" href="sfw-templates.css?v=53"><link rel="stylesheet" href="sfw-security-design.css?v=44"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=56"></script><script defer src="sfw-theme-design.js?v=45"></script><link rel="stylesheet" href="sfw-step41.css?v=44"><script defer src="sfw-stamp-library.js?v=41"></script><script defer src="sfw-step41-ui.js?v=44"></script><link rel="stylesheet" href="sfw-mobile-fit.css?v=53">
 </head><body>
 <aside class="no-print" id="sfw-workspace" aria-label="SFW workspace, document tools and actions">
   <div class="sfw-ws-heading"><div class="sfw-ws-brand"><strong>WORKSPACE</strong><small>SFW Quotation &amp; Invoice</small></div><button type="button" id="sfw-ws-collapse" class="sfw-ws-collapse" onclick="SFWWorkspace37.collapse()" aria-label="Collapse workspace" title="Collapse workspace">❮</button><button class="sfw-ws-close" type="button" onclick="SFWWorkspace37.close()" aria-label="Close workspace">×</button></div>
@@ -1289,8 +1289,8 @@
             </section>
             <div class="row" style="margin-top: 10px;">                <label>Value added Tax:</label>                 <input type="number" id="in-tax" value="0" oninput="sync(); checkAutoSave();" style="width: 80px; flex: none;">                <label style="width: auto; font-size: 11px;">                    <input type="checkbox" id="chk-show-tax" onchange="sync(); checkAutoSave();"> Show in Quote                </label>            </div>
             <div class="terms-box" id="quotation-terms-box">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="chk-est" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="chk-req" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-1">At the Request of Mr. </span><input type="text" id="in-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-1"></span></div>                <div><input type="checkbox" id="chk-price" onchange="sync(); checkAutoSave();" checked> <span id="sfw-q-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="chk-adv" onchange="sync(); checkAutoSave();"> <span id="sfw-q-prefix-3">Please give </span><input type="text" id="in-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-q-suffix-3">% Advance payment.</span></div>                <div class="sfw-advance-received-field"><label for="in-advance-received">Advance Received (Rs)</label><input type="number" id="in-advance-received" min="0" step="0.01" value="0" inputmode="decimal" oninput="sync(); checkAutoSave();" aria-label="Actual advance payment received in rupees"><small>Recorded payment for Job Tracker; not a delivery charge</small></div><div id="custom-quotation-terms"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
-            <div class="terms-box" id="invoice-terms-box" style="display: none;">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="inv-chk-1" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="inv-chk-2" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-1">At the Request of Mr. </span><input type="text" id="inv-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="onInvoiceRequestNameInput(this)"><span id="sfw-i-suffix-1"></span></div>                <div><input type="checkbox" id="inv-chk-3" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="inv-chk-4" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-3">Please give </span><input type="text" id="inv-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-i-suffix-3">% Advance payment.</span></div>                <div style="margin-top: 5px;"><label style="width: auto; font-weight: bold;">Advance Amount:</label> <input type="number" id="inv-advance-amount" value="0" oninput="sync(); checkAutoSave();" style="width: 100px;"></div>                <div id="custom-invoice-notes"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="inv-chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
-            <div class="draft-manager-box" id="sfw-drafts-section">                <p style="margin: 0 0 5px 0; font-size: 12px; font-weight: bold;">Saved Drafts Manager <span class="sfg-draft-tag">AUTO SAVE</span></p>                <div style="display: flex; gap: 5px; margin-bottom: 5px;">                    <select id="draft-select" style="flex: 1; padding: 4px; font-size: 12px;" onchange="loadSelectedDraft()">                        <option value="">-- Select Saved Draft --</option>                    </select>                    <button class="btn-del" onclick="promptDeleteSelectedDraft()" style="padding: 4px 10px; font-size: 11px; margin: 0;">Delete</button>                </div>                <div style="display: flex; gap: 5px;">                    <button class="draft-btn" onclick="exportDraftsFile()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#28a745, #218838);">📥 Export Backup File</button>                    <button class="draft-btn" onclick="document.getElementById('import-file-input').click()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#17a2b8, #138496);">📤 Import Backup File</button>                    <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDraftsFile(event)">                </div>            </div>
+            <div class="terms-box" id="invoice-terms-box" style="display: none;">                <p style="margin-bottom: 5px;">TERMS & CONDITIONS</p>                <div><input type="checkbox" id="inv-chk-1" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-0">Above information is an estimate of goods / services</span></div>                <div><input type="checkbox" id="inv-chk-2" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-1">At the Request of Mr. </span><input type="text" id="inv-req-name" style="width: 100px; border-bottom: 1px solid #000; border-top:none; border-left:none; border-right:none;" oninput="onInvoiceRequestNameInput(this)"><span id="sfw-i-suffix-1"></span></div>                <div><input type="checkbox" id="inv-chk-3" onchange="sync(); checkAutoSave();" checked> <span id="sfw-i-text-2">Pricing Including of all material charges.</span></div>                <div><input type="checkbox" id="inv-chk-4" onchange="sync(); checkAutoSave();"> <span id="sfw-i-prefix-3">An advance payment of </span><input type="text" id="inv-adv-val" style="width: 30px;" oninput="sync(); checkAutoSave();"><span id="sfw-i-suffix-3">% has been received for this order.</span></div>                <div style="margin-top: 5px;"><label style="width: auto; font-weight: bold;">Advance Amount:</label> <input type="number" id="inv-advance-amount" value="0" oninput="sync(); checkAutoSave();" style="width: 100px;"></div>                <div id="custom-invoice-notes"></div><div style="margin-top: 5px; color: #004085;"><input type="checkbox" id="inv-chk-show-qr" onchange="sync(); checkAutoSave();" checked> <strong>Include QR Code</strong></div>            </div>
+            <div class="draft-manager-box" id="sfw-drafts-section">                <p style="margin: 0 0 5px 0; font-size: 12px; font-weight: bold;">Saved Drafts Manager <span id="sfw-draft-job-count" class="sfg-draft-tag" aria-live="polite">0 Jobs</span> <span class="sfg-draft-tag">AUTO SAVE</span></p>                <div style="display: flex; gap: 5px; margin-bottom: 5px;">                    <select id="draft-select" style="flex: 1; padding: 4px; font-size: 12px;" onchange="loadSelectedDraft()">                        <option value="">-- Select Saved Draft --</option>                    </select>                    <button class="btn-del" onclick="promptDeleteSelectedDraft()" style="padding: 4px 10px; font-size: 11px; margin: 0;">Delete</button>                </div>                <div style="display: flex; gap: 5px;">                    <button class="draft-btn" onclick="exportDraftsFile()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#28a745, #218838);">📥 Export Backup File</button>                    <button class="draft-btn" onclick="document.getElementById('import-file-input').click()" style="flex: 1; padding: 4px 10px; font-size: 11px; margin: 0; background: linear-gradient(#17a2b8, #138496);">📤 Import Backup File</button>                    <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDraftsFile(event)">                </div>            </div>
             <div class="upload-section">                <label style="font-size: 12px; font-weight: bold;">Upload stamp:</label><br>                <div class="upload-controls">                    <input type="file" id="in-stamp-file" accept="image/*" onchange="handleStamp(event)" style="font-size: 11px; width: 100%;">
                     <button class="btn-img-del" onclick="deleteStamp()">Delete Image</button>
                 </div>
@@ -1308,16 +1308,16 @@
             <div class="sfg-dashboard-logo" aria-hidden="true">SFG</div>
             <div><p class="sfg-dashboard-kicker">SHEHANI FIBER WORKS</p>
               <h3 id="sfg-dashboard-heading">Document Dashboard</h3>
-              <p class="sfg-dashboard-caption">Manage saved quotations and invoices</p>
+              <p class="sfg-dashboard-caption">One job per matching RD No + Document No · quotations and invoices remain available</p>
             </div>
           </div>
           <button type="button" class="sfg-dashboard-close" onclick="closeDashboardModal()" aria-label="Close dashboard">×</button>
         </header>
         <div class="sfg-dashboard-body">
           <div class="sfg-dashboard-stats" aria-label="Document statistics">
-            <div class="sfg-stat"><span>Total documents</span><strong id="dash-stat-total">0</strong></div>
-            <div class="sfg-stat"><span>Quotations</span><strong id="dash-stat-quotations">0</strong></div>
-            <div class="sfg-stat"><span>Invoices</span><strong id="dash-stat-invoices">0</strong></div>
+            <div class="sfg-stat"><span>Total Jobs</span><strong id="dash-stat-total">0</strong></div>
+            <div class="sfg-stat"><span>With Quotation</span><strong id="dash-stat-quotations">0</strong></div>
+            <div class="sfg-stat"><span>With Invoice</span><strong id="dash-stat-invoices">0</strong></div>
             <div class="sfg-stat"><span>Complete</span><strong id="dash-stat-complete">0</strong></div>
           </div>
           <div class="sfg-dashboard-toolbar">
@@ -1506,14 +1506,21 @@
                     <div class="settings-note">Edit an existing entry directly, or add a new customer/address. Changes are saved in this browser.</div>
                 </div>
 
+                <div class="settings-section" aria-label="Terms editor shortcuts">
+                    <div class="settings-section-title">TERMS & CONDITIONS — QUICK EDIT</div>
+                    <div class="settings-field" style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button type="button" class="settings-small-btn settings-add" onclick="document.getElementById('settings-terms-list').scrollIntoView({behavior:'smooth',block:'center'})">Edit Quotation Terms</button>
+                        <button type="button" class="settings-small-btn settings-add" onclick="document.getElementById('settings-notes-list').scrollIntoView({behavior:'smooth',block:'center'})">Edit Invoice Terms</button>
+                    </div>
+                </div>
                 <div class="settings-section">
-                    <div class="settings-section-title">QUOTATION — TERMS & CONDITIONS (Edit / Add)</div>
+                    <div class="settings-section-title">QUOTATION — TERMS & CONDITIONS (Edit / Add)</div><p class="settings-note">Separate from Invoice terms. Changes here affect quotation templates only.</p>
                     <div id="settings-terms-list"></div>
                     <button type="button" class="settings-small-btn settings-add" onclick="addSettingsTerm()">+ Add Term</button>
                 </div>
 
                 <div class="settings-section">
-                    <div class="settings-section-title">INVOICE — TERMS & CONDITIONS (Edit / Add)</div>
+                    <div class="settings-section-title">INVOICE — TERMS & CONDITIONS (Edit / Add)</div><p class="settings-note">Separate from Quotation terms. Keep {advance} in the advance sentence to retain the percentage box.</p>
                     <div id="settings-notes-list"></div>
                     <button type="button" class="settings-small-btn settings-add" onclick="addSettingsNote()">+ Add Invoice Term</button>
                 </div>
@@ -2894,10 +2901,13 @@
         select.innerHTML='<option value="">-- Select Saved Draft --</option>';
         const records=window.SFWQuotationRegistry?.records?.()||[];
         records.sort((a,b)=>compareDocumentNumbers(a.data,b.data));
+        const count=document.getElementById('sfw-draft-job-count');if(count)count.textContent=records.length+' Jobs';
         for(const {key,data,isAuto} of records){
             const opt=document.createElement('option');opt.value=key;
             opt.dataset.auto=String(!!isAuto);
-            opt.textContent=`${data.qno||'No No'} - ${String(data.docType||'QUOTATION').toUpperCase()} - RD ${data.rdno||'No RD'} - ${(data.subject||data.address||'New Draft').substring(0,40)} - ${data.date||'No Date'}${isAuto?' (Auto Draft)':''}`;
+            const job=window.SFWQuotationRegistry?.findByKey?.(key);
+            const types=job?.hasQuotation&&job?.hasInvoice?'Quotation + Invoice':(job?.hasInvoice?'Invoice':'Quotation');
+            opt.textContent=`${data.qno||'No No'} - ${types} - RD ${data.rdno||'No RD'} - ${(data.subject||data.address||'New Draft').substring(0,40)} - ${data.date||'No Date'}${isAuto?' (Auto Draft)':''}`;
             opt.style.color=data.cdate?'green':'#963a15';
             select.appendChild(opt);
         }
@@ -2916,11 +2926,11 @@
         const all=window.SFWQuotationRegistry?.records?.() || Object.entries(readDraftStore('sfg_all_drafts')).map(([key,data])=>({key,data,isAuto:false}));
         const stat=(id,n)=>{const el=document.getElementById(id);if(el)el.textContent=String(n);};
         stat('dash-stat-total',all.length);
-        stat('dash-stat-quotations',all.filter(x=>String(x.data.docType||'QUOTATION').toUpperCase()!=='INVOICE').length);
-        stat('dash-stat-invoices',all.filter(x=>String(x.data.docType||'').toUpperCase()==='INVOICE').length);
+        stat('dash-stat-quotations',all.filter(x=>x.hasQuotation ?? String(x.data.docType||'QUOTATION').toUpperCase()!=='INVOICE').length);
+        stat('dash-stat-invoices',all.filter(x=>x.hasInvoice ?? String(x.data.docType||'').toUpperCase()==='INVOICE').length);
         stat('dash-stat-complete',all.filter(x=>window.SFWQuotationRegistry?.isComplete?.(x.data) ?? !!x.data.cdate).length);
         const q=String(document.getElementById('dashboard-search')?.value||'').trim().toLowerCase();
-        const filtered=all.filter(({key,data:d})=>!q||[key,d.label,d.subject,d.rdno,d.qno,d.date].some(v=>String(v||'').toLowerCase().includes(q)));
+        const filtered=all.filter(job=>!q||[job.key,...Object.values(job.variants||{}).flatMap(({key,data:d})=>[key,d.label,d.subject,d.address,d.rdno,d.qno,d.date])].some(v=>String(v||'').toLowerCase().includes(q)));
         const sortBy=document.getElementById('dashboard-sort')?.value||'qno-asc';
         filtered.sort((a,b)=>{
             const da=a.data,db=b.data;
@@ -2931,7 +2941,7 @@
             const na=String(da.subject||da.label||a.key),nb=String(db.subject||db.label||b.key);
             return sortBy==='name-desc'?nb.localeCompare(na):na.localeCompare(nb);
         });
-        const count=document.getElementById('dash-results-text');if(count)count.textContent=`Showing ${filtered.length} of ${all.length} documents (manual saves + recovered auto drafts)`;
+        const count=document.getElementById('dash-results-text');if(count)count.textContent=`Showing ${filtered.length} of ${all.length} unique jobs (RD No + Document No; Quotation/Invoice kept separately)`;
         if(!filtered.length){const empty=document.createElement('div');empty.className='sfg-dashboard-empty';
             empty.textContent=all.length?'No saved documents match your search.':'No manually saved documents yet. Press Save to add a quotation or invoice.';root.appendChild(empty);return;}
         filtered.forEach(({key,data:d,isAuto},index)=>{
@@ -2940,7 +2950,7 @@
             const number=document.createElement('span');number.className='sfg-card-index';number.textContent=String(index+1).padStart(2,'0');
             const content=document.createElement('div');content.className='sfg-card-content';
             const top=document.createElement('div');top.className='sfg-card-top';
-            const badge=document.createElement('span');badge.className='sfg-card-type '+(type==='Invoice'?'invoice':'quotation');badge.textContent=type+(isAuto?' · Auto Draft':'');
+            const badge=document.createElement('span');badge.className='sfg-card-type '+(type==='Invoice'?'invoice':'quotation');const job=window.SFWQuotationRegistry?.findByKey?.(key);badge.textContent=job?.hasQuotation&&job?.hasInvoice?'Quotation + Invoice'+(isAuto?' · Auto Draft':''):type+(isAuto?' · Auto Draft':'');
             const complete=window.SFWQuotationRegistry?.isComplete?.(d) ?? !!d.cdate;
             const status=document.createElement('span');status.className='sfg-card-status '+(complete?'complete':'pending');status.textContent=complete?'● Complete':'● In progress';
             top.append(badge,status);
@@ -2949,9 +2959,12 @@
             for(const t of [`No: ${d.qno||'—'}`,`RD: ${d.rdno||'—'}`,`Date: ${d.date||'—'}`]){const el=document.createElement('span');el.textContent=t;meta.appendChild(el);}
             content.append(top,heading,meta);
             const actions=document.createElement('div');actions.className='sfg-card-actions';
-            const open=document.createElement('button');open.type='button';open.className='sfg-card-open';open.textContent='Open';open.addEventListener('click',()=>openDraftFromDashboard(key,isAuto));
-            const del=document.createElement('button');del.type='button';del.className='sfg-card-delete';del.textContent='Delete';del.addEventListener('click',()=>deleteDraftFromDashboard(key));
-            actions.append(open,del);card.append(number,content,actions);root.appendChild(card);
+            const variants=job?.variants||{[type.toUpperCase()]:{key,isAuto}};
+            for(const subtype of ['QUOTATION','INVOICE']){const record=variants[subtype];if(!record)continue;
+              const open=document.createElement('button');open.type='button';open.className='sfg-card-open';open.textContent=job?.hasQuotation&&job?.hasInvoice?'Open '+subtype.slice(0,4):'Open';open.addEventListener('click',()=>openDraftFromDashboard(record.key,record.isAuto));actions.append(open);
+              const del=document.createElement('button');del.type='button';del.className='sfg-card-delete';del.textContent=job?.hasQuotation&&job?.hasInvoice?'Delete '+subtype.slice(0,4):'Delete';del.title='Delete only this original document, not the other version';del.addEventListener('click',()=>deleteDraftFromDashboard(record.key));actions.append(del);
+            }
+            card.append(number,content,actions);root.appendChild(card);
         });
     }
 
@@ -3033,22 +3046,23 @@
 
     function closeCustomWarningModal() { document.getElementById('custom-warning-modal').style.display = 'none'; }
 
-    function promptDeleteSelectedDraft() {        
-        const select = document.getElementById('draft-select');
-        const key = select ? select.value : '';
-        if (!key) return showCustomAlert("Please select a draft!", "Notice");
-        showCustomWarning(() => {
-            let drafts = JSON.parse(localStorage.getItem('sfg_all_drafts') || '{}');
-            delete drafts[key];
-            localStorage.setItem('sfg_all_drafts', JSON.stringify(drafts)); window.SFWJobTracker?.refresh?.(true);
-            const autos = readDraftStore(AUTO_DRAFTS_KEY);
-            delete autos[key];
-            localStorage.setItem(AUTO_DRAFTS_KEY, JSON.stringify(autos));
-            if (currentDraftKey === key) { currentDraftKey = null; localStorage.removeItem('sfg_current_draft_key'); }
-            updateDraftDropdown();
-            if(window.SFGCloud?.enabled())window.SFGCloud.write('delete',key).then(result=>showCustomAlert(result.ok?'Deleted locally and in cloud.':'Deleted locally; cloud deletion not verified.','Delete Result'));
-            else showCustomAlert('Deleted in this browser.','Deleted');
-        });
+    function promptDeleteSelectedDraft() {
+        const select=document.getElementById('draft-select');
+        const key=select?.value||'';
+        if(!key)return showCustomAlert('Please select a job.','Notice');
+        const job=window.SFWQuotationRegistry?.findByKey?.(key);
+        const linked=Object.values(job?.variants||{});
+        const keys=linked.length?linked.map(x=>x.key):[key];
+        const warning=`Delete Job No ${job?.data.qno||'—'}, RD ${job?.data.rdno||'—'}?\n\nThis deletes ${keys.length} original quotation/invoice document(s) locally. Export a backup first. The deletion is not reversible here.`;
+        if(!window.confirm(warning))return;
+        const drafts=readDraftStore('sfg_all_drafts'),autos=readDraftStore(AUTO_DRAFTS_KEY);
+        for(const id of keys){delete drafts[id];delete autos[id];}
+        try{localStorage.setItem('sfg_all_drafts',JSON.stringify(drafts));localStorage.setItem(AUTO_DRAFTS_KEY,JSON.stringify(autos));}catch(e){showCustomAlert('Deletion not saved. Check browser storage.','Error');return;}
+        if(keys.includes(currentDraftKey)){currentDraftKey=null;localStorage.removeItem('sfg_current_draft_key');}
+        updateDraftDropdown();window.SFWJobTracker?.refresh?.(true);
+        if(window.SFGCloud?.enabled()){
+            Promise.all(keys.map(id=>window.SFGCloud.write('delete',id).catch(()=>({ok:false})))).then(res=>showCustomAlert(res.every(x=>x.ok)?'Job removed locally and cloud deletes verified.':'Removed locally; one or more cloud deletions could not be verified.','Delete Result'));
+        }else showCustomAlert('Job removed from this browser. Export a backup before further changes.','Deleted');
     }
 
     // Block identifiers already used by OTHER saved documents, not repeated
@@ -3235,10 +3249,16 @@
     async function saveDraft() {const ok=await saveDraftAutoSilent(true,true);if(ok)sfgManualSaveFeedback();}
     async function saveCurrentDocument() {const ok=await saveDraftAutoSilent(true,true);if(ok)sfgManualSaveFeedback();}
 
-    function loadSelectedDraft() {        
-        const select = document.getElementById('draft-select');
-        if (!select.value) return;
-        openDraftFromDashboard(select.value, select.selectedOptions[0]?.dataset.auto==='true');
+    function loadSelectedDraft() {
+        const select=document.getElementById('draft-select');
+        if(!select?.value)return;
+        const job=window.SFWQuotationRegistry?.findByKey?.(select.value);
+        if(job?.hasQuotation&&job?.hasInvoice){
+            const invoice=window.confirm('This job has both Quotation and Invoice.\n\nOK: Open Quotation\nCancel: Open Invoice');
+            const variant=invoice?job.variants.QUOTATION:job.variants.INVOICE;
+            return openDraftFromDashboard(variant.key,variant.isAuto);
+        }
+        openDraftFromDashboard(select.value,select.selectedOptions[0]?.dataset.auto==='true');
     }
 
     async function exportDraftsFile() {        
@@ -3431,7 +3451,7 @@
         'Above information is an estimate of goods / services',
         'At the Request of Mr. {request_name}',
         'Pricing Including of all material charges.',
-        'Please give {advance}% Advance payment.'
+        'An advance payment of {advance}% has been received for this order.'
     ];
 
     function getSettings() {
@@ -3439,11 +3459,11 @@
         try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch(e) { saved = {}; }
         const customers = Array.isArray(saved.customers) && saved.customers.length ? saved.customers : Array.from(document.querySelectorAll('#customer-list option')).map(o => o.value);
         const addresses = Array.isArray(saved.addresses) && saved.addresses.length ? saved.addresses : Array.from(document.querySelectorAll('#address-list option')).map(o => o.value);
-        // Migrate only the old stock invoice advance sentence. User-customized
-        // terms must remain untouched.
+        // Migrate only the previous stock invoice advance sentence. Quotation
+        // terms and customized invoice terms remain unchanged.
         if(Array.isArray(saved.notes)){
-            saved.notes=saved.notes.map(t=>t==='An advance payment of {advance}% has been received for this order.'
-                ? 'Please give {advance}% Advance payment.' : t);
+            saved.notes=saved.notes.map((line,i)=>i===3 && String(line).trim()==='Please give {advance}% Advance payment.'
+                ? 'An advance payment of {advance}% has been received for this order.' : line);
         }
         return {
             quotationNumber: saved.quotationNumber || '1000',
@@ -3972,8 +3992,10 @@
         if(params.get('view')!=='sheet') return false;
         document.body.classList.add('sheet-view');
         try{await loadDocumentsFromGoogleSheet();}catch(e){console.warn('Cloud preview sync unavailable',e);}
-        const docs=window.SFWQuotationRegistry?.records?.()||[];
-        const target=key?docs.find(x=>x.key===key || getDocumentKey(x.data)===key):null;
+        const registry=window.SFWQuotationRegistry;
+        // Lookup the actual document variant, not the job's primary (quotation)
+        // when the requested sheet key belongs to the invoice.
+        const target=key?(registry?.documents?.()||[]).find(x=>x.key===key || getDocumentKey(x.data)===key):null;
         if(target){
             currentDraftKey=target.key;
             localStorage.setItem('sfg_current_draft_key',target.key);
@@ -4364,7 +4386,7 @@
     }
 
 </script>
-<script defer src="sfw-workspace.js?v=41"></script><script defer src="sfw-job-tracker.js?v=55"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
+<script defer src="sfw-workspace.js?v=41"></script><script defer src="sfw-job-tracker.js?v=56"></script><style>#sfw-install-pwa[hidden]{display:none!important}</style>
 <script defer src="sfw-pwa.js?v=46"></script>
 </body>
 </html>

@@ -51,15 +51,15 @@ td{padding:9px;border-bottom:1px solid #ddd;vertical-align:middle}tbody tr:hover
 .cloud-status{font-size:12px;color:#526b83;background:#f0f6fc;border:1px solid #dbe6f4;padding:9px 12px;border-radius:9px;margin:8px 0 12px}
 @media(max-width:760px){.cloud-status{font-size:11px}}
 </style>
-<link rel="stylesheet" href="sfw-security-design.css?v=38"><script src="sfw-quotation-registry.js?v=55"></script>
-<script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script></head>
+<link rel="stylesheet" href="sfw-security-design.css?v=38"><script src="sfw-quotation-registry.js?v=56"></script>
+<script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=56"></script></head>
 <body>
 <div class="wrap">
-  <div class="head"><h2>Quotation &amp; Invoice Sheets</h2><button class="btn" onclick="closeSheets()">Close</button></div>
+  <div class="head"><h2>Quotation &amp; Invoice Sheets <small id="sfw-register-job-count" style="font-size:12px;color:#667d94;font-weight:600">0 Jobs</small></h2><button class="btn" onclick="closeSheets()">Close</button></div>
   <div class="tools"><input id="search" placeholder="Search date, subject, RD No, quotation/invoice No..." oninput="render()" aria-label="Search documents"><button class="btn" onclick="loadDocs()">↻ Refresh</button></div>
   <div class="tabs"><button id="tab-all" class="tab active" onclick="setTab('ALL')">All</button><button id="tab-quotation" class="tab" onclick="setTab('QUOTATION')">Quotation</button><button id="tab-invoice" class="tab" onclick="setTab('INVOICE')">Invoice</button></div>
   <p id="cloud-info" class="cloud-status" role="status">☁ Cloud: not configured. Saved files are stored in this browser until you connect Google Sheets in the main editor Settings.</p>
-  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  <p class="notice">Each row is one job, matched only when RD No and Quotation / Invoice No both match. Original Quotation and Invoice files remain available separately through Preview / Edit buttons.</p><p id="notice" class="notice" role="status" aria-live="polite"></p>
   <div class="table-wrap"><table><thead><tr>
     <th>No.</th><th><button onclick="sortBy('date')">Date <span id="sort-date" class="sort-mark"></span></button></th>
     <th><button onclick="sortBy('subject')">Subject <span id="sort-subject" class="sort-mark"></span></button></th>
@@ -105,7 +105,16 @@ async function loadDocs(){
   try{const merged={...local};for(const d of map.values())merged[d.key]=d;writeJSON(DOCUMENTS_KEY,merged)}
   catch(e){notice('Browser storage is full. Changes may not persist.','error')}
   const visible=window.SFWQuotationRegistry?.records?.() || [];
-  docs=visible.filter(({key})=>!deleted[key]).map(({key,data,isAuto})=>({...data,key,isAuto,...(payments[key]||{})}));
+  docs=visible.filter(job=>Object.values(job.variants).some(v=>!deleted[v.key])).map(job=>{
+    const versions=Object.fromEntries(Object.entries(job.variants).filter(([,v])=>!deleted[v.key]));
+    const primary=versions.QUOTATION||versions.INVOICE;
+    if(!primary)return null;
+    const pay=Object.values(versions).map(v=>payments[v.key]||{});
+    const paid=pay.some(p=>p.paid===true)||Object.values(versions).some(v=>v.data.paid===true);
+    const paidDate=pay.map(p=>p.paidDate).find(Boolean)||'';
+    return {...primary.data,key:primary.key,isAuto:primary.isAuto,variants:versions,paid,paidDate};
+  }).filter(Boolean);
+  const count=document.getElementById('sfw-register-job-count');if(count)count.textContent=docs.length+' Jobs';
   render();
 }
 function setTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+(tab==='ALL'?'all':tab.toLowerCase())).classList.add('active');render()}
@@ -121,7 +130,7 @@ function td(label,html,css=''){const el=document.createElement('td');el.dataset.
 function button(text,css,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.className='btn btn-small '+css;b.addEventListener('click',handler);return b}
 function render(){
  const filter=String(document.getElementById('search').value||'').toLowerCase();const body=document.getElementById('rows');body.replaceChildren();
- const list=docs.filter(d=>(activeTab==='ALL'||typeOf(d)===activeTab)&&[d.date,d.subject,d.rdno,d.qno,typeOf(d)].join(' ').toLowerCase().includes(filter)).sort(compare);
+ const list=docs.filter(d=>(activeTab==='ALL'||!!d.variants?.[activeTab])&&[d.date,d.subject,d.rdno,d.qno,typeOf(d)].join(' ').toLowerCase().includes(filter)).sort(compare);
  ['date','subject','rdno','qno','status'].forEach(key=>{const el=document.getElementById('sort-'+key);if(el)el.textContent=sortKey===key?(sortDir==='asc'?'▲':'▼'):''});
  if(!list.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="10" class="empty">No quotation / invoice sheets found.</td>';body.appendChild(tr);return}
  list.forEach((d,i)=>{
@@ -130,7 +139,7 @@ function render(){
    tr.appendChild(td('Date',fmt(d.date)));
    tr.appendChild(td('Subject',safe(String(d.subject||'').substring(0,90))));
    tr.appendChild(td('RD No',safe(d.rdno)));
-   tr.appendChild(td('Document No','<span class="type-badge '+(typ==='INVOICE'?'type-invoice':'type-quotation')+'">'+typ+'</span> '+safe(d.qno)));
+   tr.appendChild(td('Document No',(d.variants?.QUOTATION?'<span class="type-badge type-quotation">QUOTATION</span> ':'')+(d.variants?.INVOICE?'<span class="type-badge type-invoice">INVOICE</span> ':'')+safe(d.qno)));
    tr.appendChild(td('Status',d.cdate?'Complete':'Pending',d.cdate?'status-complete':'status-pending'));
    tr.appendChild(td('Total Amount','LKR '+total(d).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),'amount'));
    const paidCell=document.createElement('td');paidCell.dataset.label='Paid';paidCell.className='paid-cell';
@@ -138,7 +147,10 @@ function render(){
    const paidDateCell=document.createElement('td');paidDateCell.dataset.label='Paid Date';
    const date=document.createElement('input');date.type='date';date.className='paid-date';date.value=/^\d{4}-\d{2}-\d{2}$/.test(String(d.paidDate||''))?d.paidDate:'';date.disabled=busyKeys.has(key);date.setAttribute('aria-label','Paid Date: '+String(d.qno||''));date.addEventListener('change',()=>updatePayment(key,{paid:date.value?true:!!d.paid,paidDate:date.value}));paidDateCell.append(date);tr.append(paidDateCell);
    const actions=document.createElement('td');actions.className='actions';actions.dataset.label='Actions';
-   actions.append(button('Preview (New Tab)','btn-preview',()=>openSheet(d)),button('Edit','btn-edit',()=>editSheet(d)),button('Delete','btn-delete',()=>deleteSheet(d)));tr.append(actions);
+   for(const subtype of ['QUOTATION','INVOICE']){const v=d.variants?.[subtype];if(!v)continue;const item={...v.data,key:v.key};
+      const label=d.variants.QUOTATION&&d.variants.INVOICE?(subtype==='QUOTATION'?'Quote':'Invoice'):'';
+      actions.append(button('Preview '+label,'btn-preview',()=>openSheet(item)),button('Edit '+label,'btn-edit',()=>editSheet(item)),button('Delete '+label,'btn-delete',()=>deleteSheet(item)));
+   }tr.append(actions);
    body.appendChild(tr);
  });
 }
@@ -151,13 +163,27 @@ async function saveCloud(payload){
 }
 async function updatePayment(key,change){
  const d=docs.find(x=>x.key===key);if(!d||busyKeys.has(key))return;
- const next={...d,...change};const payments=readJSON(PAYMENT_KEY),saved=readJSON(DOCUMENTS_KEY);
- try{payments[key]={paid:!!next.paid,paidDate:next.paidDate||''};saved[key]=next;writeJSON(PAYMENT_KEY,payments);writeJSON(DOCUMENTS_KEY,saved)}catch(e){notice('Cannot save payment information in browser storage.','error');render();return}
+ const next={...d,...change},payments=readJSON(PAYMENT_KEY),saved=readJSON(DOCUMENTS_KEY),auto=readJSON(AUTO_KEY);
+ try{
+   // Store payment against both document keys, without replacing either original
+   // quotation or invoice body. Two files remain independent inside one job.
+   for(const variant of Object.values(d.variants||{})){
+      payments[variant.key]={paid:!!next.paid,paidDate:next.paidDate||''};
+      if(saved[variant.key])saved[variant.key]={...saved[variant.key],paid:!!next.paid,paidDate:next.paidDate||''};
+      if(auto[variant.key])auto[variant.key]={...auto[variant.key],paid:!!next.paid,paidDate:next.paidDate||''};
+   }
+   writeJSON(PAYMENT_KEY,payments);writeJSON(DOCUMENTS_KEY,saved);writeJSON(AUTO_KEY,auto);
+ }catch(e){notice('Cannot save payment information in browser storage.','error');render();return}
  Object.assign(d,next);render();
  busyKeys.add(key);notice('Paid details saved in this browser. Checking Google Sheets…');
- const ok=await saveCloud({action:'save',key,data:next});
+ let savedCloud=0;
+ for(const variant of Object.values(d.variants||{})){
+    if(saved[variant.key]){
+      try{if(await saveCloud({action:'save',key:variant.key,data:saved[variant.key]}))savedCloud++}catch(_){}
+    }
+ }
  busyKeys.delete(key);render();
- notice(ok?'Paid details saved in browser and verified in Google Sheets.':'Paid details saved in this browser. Cloud save is not configured or was not verified.',ok?'success':'error');
+ notice(savedCloud?'Payment updated in browser and '+savedCloud+' document(s) verified in Google Sheets.':'Payment updated in browser. Google Sheets save not verified.',savedCloud?'success':'error');
 }
 async function deleteSheet(d){
  if(!confirm(`Delete ${typeOf(d)} ${d.qno||''} (RD ${d.rdno||''})?\n\nThis will remove the saved file from this browser.`))return;
@@ -165,7 +191,7 @@ async function deleteSheet(d){
  delete saved[key];delete auto[key];delete payment[key];deleted[key]=new Date().toISOString();
  try{writeJSON(DOCUMENTS_KEY,saved);writeJSON(AUTO_KEY,auto);writeJSON(PAYMENT_KEY,payment);writeJSON(DELETED_KEY,deleted);if(localStorage.getItem('sfg_current_draft_key')===key)localStorage.removeItem('sfg_current_draft_key')}
  catch(e){notice('Could not delete from browser storage.','error');return}
- docs=docs.filter(x=>x.key!==key);render();
+ docs=docs.filter(x=>x.key!==key);await loadDocs();
  notice('Document deleted in this browser. Checking Google Sheets deletion…');
  await saveCloud({action:'delete',key});
  // Do not report an unverified deletion as permanent: the Apps Script backend is not bundled.
