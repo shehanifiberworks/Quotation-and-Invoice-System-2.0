@@ -95,7 +95,31 @@ function verifyForSavedDocument(){return new Promise(resolve=>{
  root.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const b=root.querySelector('button[type=submit]');b.disabled=true;try{if(await check(root.querySelector('#sfw-recheck-pin').value)){done(true);return;}root.querySelector('#sfw-recheck-message').textContent='Incorrect offline password.';}catch(err){root.querySelector('#sfw-recheck-message').textContent=err.message;}finally{b.disabled=false;}});
  root.querySelector('input').focus();
 });}
-const api=Object.freeze({isLoggedIn:()=>loggedIn,verifyForSavedDocument,lock,renderSecuritySettings,checkPIN:check});window.SFWAuth=api;
+function authorizeNumberChange(previous,suggested){return new Promise(resolve=>{
+ if(!loggedIn){resolve(null);return;}
+ const root=document.createElement('div');root.id='sfw-number-auth';root.className='sfw-saved-auth no-print';
+ const panel=document.createElement('form');panel.className='sfw-saved-auth-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+ panel.innerHTML=`<h2>Change Quotation / Invoice Number</h2><p>Previous: <b id="sfw-number-old"></b><br>Recommended next: <b id="sfw-number-suggested"></b></p><label>New number <input id="sfw-number-new" type="text" maxlength="40" autocomplete="off" required></label><label>Offline password <input id="sfw-number-pin" type="password" inputmode="numeric" autocomplete="off" required></label><p id="sfw-number-error" role="status"></p><div><button type="button" id="sfw-number-cancel">Cancel</button><button type="submit">Authorize Number Change</button></div>`;
+ root.append(panel);document.body.append(root);
+ panel.querySelector('#sfw-number-old').textContent=String(previous||'—');
+ panel.querySelector('#sfw-number-suggested').textContent=String(suggested||'—');
+ const input=panel.querySelector('#sfw-number-new');input.value=String(previous||suggested||'');
+ let finished=false;
+ const done=v=>{if(finished)return;finished=true;root.remove();resolve(v);};
+ panel.querySelector('#sfw-number-cancel').addEventListener('click',()=>done(null));
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();done(null);}});
+ panel.addEventListener('submit',async e=>{
+   e.preventDefault();const button=panel.querySelector('button[type=submit]');button.disabled=true;
+   try{
+     const value=input.value.trim();
+     if(!value || value.length>40)throw Error('Enter a document number (up to 40 characters).');
+     if(!await check(panel.querySelector('#sfw-number-pin').value))throw Error('Incorrect offline password.');
+     done(value);
+   }catch(error){panel.querySelector('#sfw-number-error').textContent=error.message;button.disabled=false;}
+ });
+ input.focus();input.select();
+});}
+const api=Object.freeze({isLoggedIn:()=>loggedIn,verifyForSavedDocument,authorizeNumberChange,lock,renderSecuritySettings,checkPIN:check});window.SFWAuth=api;
 function init(){makeUI();if(getJSON(STORE)){$('sfw-auth-hint')?.remove();}if(sessionOK()){try{const s=JSON.parse(sessionStorage.getItem(SESSION));unlock(s.mode);}catch(e){lock();}}else lock();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

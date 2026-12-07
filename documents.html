@@ -51,7 +51,8 @@ td{padding:9px;border-bottom:1px solid #ddd;vertical-align:middle}tbody tr:hover
 .cloud-status{font-size:12px;color:#526b83;background:#f0f6fc;border:1px solid #dbe6f4;padding:9px 12px;border-radius:9px;margin:8px 0 12px}
 @media(max-width:760px){.cloud-status{font-size:11px}}
 </style>
-<link rel="stylesheet" href="sfw-security-design.css?v=38"><script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script></head>
+<link rel="stylesheet" href="sfw-security-design.css?v=38"><script src="sfw-quotation-registry.js?v=55"></script>
+<script>document.documentElement.classList.add("sfw-login-pending");</script><script defer src="sfw-security.js?v=38"></script></head>
 <body>
 <div class="wrap">
   <div class="head"><h2>Quotation &amp; Invoice Sheets</h2><button class="btn" onclick="closeSheets()">Close</button></div>
@@ -99,8 +100,12 @@ async function loadDocs(){
       if(!older||Date.parse(d.savedAt||0)>Date.parse(older.savedAt||0))map.set(key,{...d,key});
     });
   }catch(e){notice('Showing browser documents. Cloud could not be loaded: '+e.message,'error')}
-  docs=[...map.values()].map(d=>({...d,...(payments[d.key]||{})}));
-  try{const merged={...local};docs.forEach(d=>{merged[d.key]=d});writeJSON(DOCUMENTS_KEY,merged)}catch(e){notice('Browser storage is full. Changes may not persist.','error')}
+  // Update cloud documents in the manual store, then use the same canonical
+  // registry as Dashboard, Drafts and Tracker (auto-only documents included).
+  try{const merged={...local};for(const d of map.values())merged[d.key]=d;writeJSON(DOCUMENTS_KEY,merged)}
+  catch(e){notice('Browser storage is full. Changes may not persist.','error')}
+  const visible=window.SFWQuotationRegistry?.records?.() || [];
+  docs=visible.filter(({key})=>!deleted[key]).map(({key,data,isAuto})=>({...data,key,isAuto,...(payments[key]||{})}));
   render();
 }
 function setTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+(tab==='ALL'?'all':tab.toLowerCase())).classList.add('active');render()}
@@ -172,7 +177,7 @@ async function deleteSheet(d){
 function closeSheets(){if(window.opener)window.close();else location.href='index.html'}
 function refreshCloudInfo(){const el=document.getElementById('cloud-info');if(el)el.textContent=window.SFGCloud?.enabled()?'☁ Cloud connection configured for this device. Refresh to synchronize.':'☁ Cloud: not configured. To access files on another device, connect Google Sheets in main editor → Settings.';}
 refreshCloudInfo();
-window.addEventListener('storage',event=>{if([DOCUMENTS_KEY,PAYMENT_KEY,DELETED_KEY].includes(event.key))loadDocs()});
+window.addEventListener('storage',event=>{if([DOCUMENTS_KEY,AUTO_KEY,PAYMENT_KEY,DELETED_KEY].includes(event.key))loadDocs()});
 loadDocs();
 // Keep existing live refresh while avoiding replacement of an actively edited Paid Date input.
 setInterval(()=>{if(!document.activeElement?.matches('.paid-date,.paid-check'))loadDocs()},15000);
