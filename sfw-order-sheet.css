@@ -135,3 +135,62 @@
 #sfw-os-overlay.os-preview-focused .os-side{display:none!important}
 #sfw-os-overlay.os-preview-focused .os-view{display:flex!important;min-width:0;min-height:0}
 #sfw-os-overlay .os-choice .os-pick small{max-width:100%;font-variant-numeric:tabular-nums}
+
+/* Step 62.11 — visual-only Payment Details split: wide, readable A4 preview.
+   Do not change printed A4 sizing, RD selections, payment handlers or small-screen layout. */
+@media (min-width:1101px){
+  #sfw-os-overlay{padding:8px}
+  #sfw-os-overlay .os-window{
+    width:min(1920px,calc(100vw - 16px));
+    height:min(1040px,calc(100dvh - 24px));
+    max-height:calc(100dvh - 24px)
+  }
+  #sfw-os-overlay .os-content{
+    grid-template-columns:minmax(465px,32%) minmax(0,1fr)
+  }
+  #sfw-os-overlay .os-side{min-width:0}
+  #sfw-os-overlay .os-filters{padding:9px 12px;gap:7px}
+  #sfw-os-overlay .os-choice{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) max-content;
+    justify-content:stretch;
+    column-gap:6px;
+    min-height:37px;
+    padding:3px 9px
+  }
+  #sfw-os-overlay .os-pick{
+    width:auto;max-width:none;min-width:0;
+    gap:5px
+  }
+  #sfw-os-overlay .os-pick>span{
+    flex:1;min-width:0;max-width:none;
+  }
+  #sfw-os-overlay .os-pick small{
+    overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+  }
+  #sfw-os-overlay .os-dot{width:7px;height:7px}
+  #sfw-os-overlay .os-receipt-row{flex-wrap:nowrap;gap:5px;padding:0}
+  #sfw-os-overlay .os-receipt-row label{
+    flex:0 0 120px;width:120px;min-width:120px;max-width:120px
+  }
+  #sfw-os-overlay .os-receipt-row input[type=date]{
+    width:120px;min-width:120px;max-width:120px
+  }
+  #sfw-os-overlay .os-receipt-row .os-btn{
+    flex:none;min-width:83px;padding:3px 6px;white-space:nowrap
+  }
+  #sfw-os-overlay .os-preview-scroll{padding:9px 10px}
+  #sfw-os-overlay .os-toolbar{padding:7px 12px;min-height:37px}
+  #sfw-os-overlay .os-hint{padding:7px 10px}
+}
+@media (min-width:1101px) and (max-width:1440px){
+  #sfw-os-overlay .os-content{
+    grid-template-columns:minmax(450px,34%) minmax(0,1fr)
+  }
+  #sfw-os-overlay .os-receipt-row label{
+    flex-basis:110px;width:110px;min-width:110px;max-width:110px
+  }
+  #sfw-os-overlay .os-receipt-row input[type=date]{
+    width:110px;min-width:110px;max-width:110px
+  }
+}
