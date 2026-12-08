@@ -127,8 +127,6 @@ const SCRIPT_URL=""; // Runtime-configured SFGCloud only
 const DOCUMENTS_KEY='sfg_all_drafts', AUTO_KEY='sfg_auto_drafts_v1';
 const PAYMENT_KEY='sfg_document_payment_metadata_v1', DELETED_KEY='sfg_documents_hidden_v1';
 let docs=[],activeTab='ALL',sortKey='qno',sortDir='asc',busyKeys=new Set();
-let mainJobsSnapshot=null,mainJobsArrived=false;
-
 // The in-app register and its main editor must always read/write the same
 // local source store, including when an embedded browser partitions iframe storage.
 function registerStore(){
@@ -149,43 +147,28 @@ async function fetchRemote(){return window.SFGCloud?.enabled()?await window.SFGC
 // block the local register or make a populated register appear as 0 Jobs.
 function loadDocs(){
   const payments=readJSON(PAYMENT_KEY);
-  // Embedded registers must consume the parent's canonical saved-job snapshot.
-  // An iframe's separate storage/registry is never proof that the main Job
-  // Tracker has 0 jobs. A 0-job snapshot from the parent *is* authoritative.
-  let visible=mainJobsArrived?mainJobsSnapshot:(window.SFWQuotationRegistry?.records?.()||[]);
-  // Only use direct parent access as a temporary fallback on a genuine same-origin
-  // browser; explicit postMessage below works even with partitioned frame storage.
-  if(!mainJobsArrived){try{
-    const main=window.parent!==window?window.parent:window.opener;
-    if(main&&!main.closed && main.location.origin===location.origin){
+  let visible=window.SFWQuotationRegistry?.records?.()||[];
+  // Match the actual current jobs in the main Job Tracker. A stale deletion
+  // tombstone may block an old cloud record, but cannot hide an existing local
+  // saved quotation/invoice. Deletion removes it from the local source store.
+  try{
+    const main=window.parent!==window ? window.parent : window.opener;
+    if(main && !main.closed && main.location.origin===location.origin){
       const parentJobs=main.SFWQuotationRegistry?.records?.();
       if(Array.isArray(parentJobs))visible=parentJobs;
     }
-  }catch(_){}}
-  docs=(Array.isArray(visible)?visible:[]).map(job=>{
-    const versions=job.variants||{};
+  }catch(_){/* independent page or inaccessible parent: keep local records */}
+  docs=visible.map(job=>{
+    const versions=Object.fromEntries(Object.entries(job.variants||{}));
     const primary=versions.QUOTATION||versions.INVOICE;
-    if(!primary||!primary.data)return null;
+    if(!primary)return null;
     const pay=Object.values(versions).map(v=>payments[v.key]||{});
-    const paid=pay.some(x=>x.paid===true)||Object.values(versions).some(v=>v.data?.paid===true);
-    const paidDate=pay.map(x=>x.paidDate).find(Boolean)||Object.values(versions).map(v=>v.data?.paidDate).find(Boolean)||'';
+    const paid=pay.some(x=>x.paid===true)||Object.values(versions).some(v=>v.data.paid===true);
+    const paidDate=pay.map(x=>x.paidDate).find(Boolean)||Object.values(versions).map(v=>v.data.paidDate).find(Boolean)||'';
     return {...primary.data,key:primary.key,isAuto:primary.isAuto,variants:versions,paid,paidDate};
   }).filter(Boolean);
   updateSummary();render();
 }
-function requestMainJobs(){
- if(window.parent===window)return;
- try{window.parent.postMessage({type:'SFW_REGISTER_REQUEST_DOCS'},location.origin)}
- catch(error){console.warn('Register to main quotation sync:',error)}
-}
-window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==window.parent)return;
- if(event.data?.type!=='SFW_REGISTER_DOCS_SNAPSHOT')return;
- const jobs=event.data.jobs;
- if(!Array.isArray(jobs))return;
- mainJobsSnapshot=jobs;mainJobsArrived=true;
- loadDocs();
-});
 function updateSummary(){
   const count=document.getElementById('sfw-register-job-count');if(count)count.textContent=docs.length+' Jobs';
   const total=document.getElementById('sfw-register-count-total');if(total)total.textContent=docs.length;
@@ -214,11 +197,6 @@ function mergeCloudBatch(batch){
 }
 async function refreshCloud(initial=false){
   if(cloudLoadRunning)return;
-  if(window.parent!==window){
-    requestMainJobs();
-    notice('Showing '+docs.length+' jobs from the main SFW saved-job register. Cloud updates are managed by the main app.','success');
-    return;
-  }
   if(!window.SFGCloud?.enabled()){
     if(!initial)notice('Showing '+docs.length+' browser jobs. Google Sheets is not configured on this device.','');
     return;
@@ -239,7 +217,7 @@ async function refreshCloud(initial=false){
     loadDocs();notice('Showing '+docs.length+' browser jobs. Cloud refresh unavailable: '+String(e.message||e),'error');
   }finally{cloudLoadRunning=false;if(refreshButton)refreshButton.disabled=false}
 }
-function refreshSheets(){requestMainJobs();loadDocs();void refreshCloud(false)}
+function refreshSheets(){loadDocs();void refreshCloud(false)}
 function setTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+(tab==='ALL'?'all':tab.toLowerCase())).classList.add('active');render()}
 function sortBy(key){if(sortKey===key)sortDir=sortDir==='asc'?'desc':'asc';else{sortKey=key;sortDir='asc'}render()}
 function compare(a,b){
@@ -374,11 +352,11 @@ function closeSheets(){closeInlinePreview();if(window.parent!==window){window.pa
 function refreshCloudInfo(){const el=document.getElementById('cloud-info');if(el)el.textContent=window.SFGCloud?.enabled()?'☁ Cloud connection configured for this device. Refresh to synchronize.':'☁ Cloud: not configured. To access files on another device, connect Google Sheets in main editor → Settings.';}
 refreshCloudInfo();
 window.addEventListener('storage',event=>{if([DOCUMENTS_KEY,AUTO_KEY,PAYMENT_KEY,DELETED_KEY].includes(event.key))loadDocs()});
-loadDocs();requestMainJobs();
+loadDocs();
 // Fetch optional cloud data without delaying first local render.
 setTimeout(()=>{void refreshCloud(true)},50);
 // Recheck only local data: never start a 66-document cloud download every 15 seconds.
-setInterval(()=>{if(!document.activeElement?.matches('.paid-date,.paid-check')){requestMainJobs();loadDocs()}},15000);
+setInterval(()=>{if(!document.activeElement?.matches('.paid-date,.paid-check'))loadDocs()},15000);
 </script>
 <script defer src="sfw-pwa.js?v=51"></script>
 </body>
