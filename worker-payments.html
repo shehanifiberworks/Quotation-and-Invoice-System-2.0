@@ -630,6 +630,12 @@ async function syncMainJobs({force=false,silent=false,snapshot=null}={}){
   const signature=JSON.stringify(current);
   if(!force && signature===lastMainSignature)return;
   const sourceDocs=Object.keys(current.savedDrafts).length+Object.keys(current.autoDrafts).length;
+  // Never archive paid production items if the parent knows there are jobs but
+  // the snapshot arrived empty (mixed versions, cache or a broken data bridge).
+  if(Number(current.expectedJobs)>0 && sourceDocs===0){
+    if(!silent)await themedAlert('Quotation sync source mismatch',`${current.expectedJobs} jobs exist in the Main Job Tracker, but no saved quotation documents were transferred. Sync was blocked; Worker Payments remain untouched. Reload the updated main app and retry.`);
+    return;
+  }
   const incoming=importJobs(current,{allowEmpty:true});
   // A source containing documents but no recognizable item lines probably means
   // an unsupported form or empty Qty/Description, not a deletion of all work.
